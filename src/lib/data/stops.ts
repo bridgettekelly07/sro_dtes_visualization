@@ -757,14 +757,6 @@ export interface FrontFace {
   piers?: boolean
   /** A tall arch round each bay, from the first floor to below the top storey. */
   giant?: boolean
-  /**
-   * The hotel's photograph laid on this front in place of drawn windows. `quad` is the front's four corners
-   * in the photograph, as shares of its width and height from the top left: bottom left, bottom right, top
-   * right, top left, as seen from the street. The photograph is squared up to the wall through them, so it
-   * sits on the model in the model's own perspective. `band` is the part of the wall's height the
-   * photograph shows (0 the pavement, 1 the top), when it does not show all of it.
-   */
-  photo?: { quad: [number, number][]; band?: [number, number] }
 }
 export interface Front {
   /** Storeys, counting the ground floor. */
@@ -773,14 +765,12 @@ export interface Front {
   cornice?: 'heavy' | 'light'
   /** A turret with a pointed roof on the corner between two fronts. */
   turret?: boolean
-  /** Where the photograph laid on the fronts is fetched from; set when the model is sent to the map. */
-  photoUrl?: string
 }
 
 /**
  * What a step of a side story puts on the map, so the history is seen where it happened: the name over the
  * door that year (it stays until a later step changes it), other places named, each on a stem; a path
- * walked from one place to another, as a red dashed line; figures walking away from the building, for
+ * walked from one place to another, as a black dashed line; figures walking away from the building, for
  * people put out (they stand for people, they are not a count); and the building's ground burned.
  */
 export interface StoryScene {
@@ -796,14 +786,12 @@ export interface SideStory {
   /** The button on the card. */
   label: string
   pick: Pickable
-  /** The years the slider runs between. */
+  /** The years the story runs between. */
   span: [number, number]
   /** Each step is told from its `year` until the next step's. */
   steps: { year: number; kicker: string; title: string; text: string[]; sourceId?: string; scene?: StoryScene }[]
   /** The years over which the building goes up: before them only its plot is drawn, after them it stands whole. */
   rise?: [number, number]
-  /** The year of the photograph on its front: laid on the model only from then, the front drawn in line before. */
-  photoFrom?: number
   /**
    * How the scene is drawn in a given year, read from the written record: how much of the building is up
    * (`plot` only its plot, `frame` its bare structural frame of that many storeys, `whole` as it stands),

@@ -75,6 +75,7 @@
   export function bridges(on) { d3 && d3.setBridges(on); }
   export function dots(list) { d3 && d3.setDots(list); }
   export function screenOf(lon, lat, h) { return d3 ? d3.screenOf(lon, lat, h) : null; }
+  export function lonLatAt(x, y) { return d3 ? d3.lonLatAt(x, y) : null; }
   export function streetFill(lines, w, style) { d3 && d3.setStreetFill(lines, w, style); }
   export function edges(e) { d3 && d3.setModelEdge(e); }
   export function burnReach(m) { d3 && d3.setBurnReach(m); }

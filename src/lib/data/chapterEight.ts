@@ -67,7 +67,7 @@ const models: [string, string, string?][] = [
   ['viaducts', 'viaducts-1972'],
   ['guideway', 'skytrain-1985'],
   ['woodwards-w', 'woodwards-w-tower'],
-  ['woodwards-w', 'woodwards-w', RED],
+  ['woodwards-w', 'woodwards-w', DARK],
 ]
 const LIST = `The buildings are those of the 2024 SRO Tenant Survey's list (Appendix B), transcribed from the report: 143 buildings and ${fmt(sum(survey))} rooms. ${listed.length} of them have a footprint in the project and are drawn; the figures are the survey's totals over all 143. The Regent, closed since 2018, is pale grey, and the Balmoral, demolished by 2024, is gone; pale grey too are the ${shut.length} buildings on the list that the survey found closed (${shut.map((b) => b.name.replace(/\w\S*/g, (w) => w[0] + w.slice(1).toLowerCase())).join(', ')}): their ${fmt(sum(shut))} rooms are still in the survey's totals. Three more are on the list as designated under the by-law but not run as SROs. BC Place is still drawn with the dome it lost in 2010.`
 const MAP = `${LIST} ${CITY} ${GUIDEWAY} ${BRIDGES86} ${SHORE}`
@@ -96,7 +96,7 @@ const CLASS: Record<string, string> = { A: 'class A (primary significance)', B: 
 const nice = (name: string) => name.replace(/\w\S*/g, (w) => w[0] + w.slice(1).toLowerCase())
 const chosen = listed.filter((h) => h.built != null && h.built <= 1914 && hotelPhotos[h.name] && hotelFronts[h.name] && heritage[h.name])
 const isChosen = new Set(chosen.map((h) => h.name))
-const boomHotels: Pickable[] = chosen.map((h) => {
+export const boomHotels: Pickable[] = chosen.map((h) => {
   const b = byName.get(h.name)
   const parts = h.parts.filter((p) => p.kind === 'prism').map((p) => ({ ring: p.ring as Ring, h: p.h }))
   const tall = Math.max(...parts.map((p) => p.h))

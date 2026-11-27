@@ -56,7 +56,7 @@ const models: [string, string, string?][] = [
   ['viaducts', 'viaducts-1972'],
   ['guideway', 'skytrain-1985'],
   ['woodwards-w', 'woodwards-w-tower'],
-  ['woodwards-w', 'woodwards-w', RED],
+  ['woodwards-w', 'woodwards-w', DARK],
 ]
 const PICKED = `The Balmoral, the Regent and the Winters are not in the 2024 survey's list of SRO buildings, having closed or burned; each is the footprint nearest its address's place along its block, at its LiDAR height, not confirmed against a plan.`
 const MAP = `${CITY} BC Place is still drawn with the dome it lost in 2010. ${PICKED} ${GUIDEWAY} ${BRIDGES86} ${SHORE}`
@@ -124,7 +124,7 @@ export const chapterSeven: MapChapter = {
       clear: { old: landmark('woodwards-1903'), then: woodwardsNew, fill: DARK, at: 3000, ms: 3200 },
       stat: { value: '200 of 736', label: 'homes are non-market; the squat demanded all of them', after: 9500 },
       context: context(
-        `Checked 20 November 2026: the count of homes is The Tyee's (25 February 2015): 536 market condominiums and 200 below-market units, 125 of them single rooms at the shelter rate and 75 with rent geared to income. An earlier version said about a fifth, CBC's figure, which may be measured differently. The dark store that comes down is Woodward's as Goad's 1912 atlas draws it, at an assumed 20 m. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The red "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm. The dates and the developer's selection are as CBC News gave them in 2022.`,
+        `Checked 20 November 2026: the count of homes is The Tyee's (25 February 2015): 536 market condominiums and 200 below-market units, 125 of them single rooms at the shelter rate and 75 with rent geared to income. An earlier version said about a fifth, CBC's figure, which may be measured differently. The dark store that comes down is Woodward's as Goad's 1912 atlas draws it, at an assumed 20 m. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The dark "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm. The dates and the developer's selection are as CBC News gave them in 2022.`,
         'cbc-woodsquat-2022',
       ),
       eventId: 'olympics-woodwards',

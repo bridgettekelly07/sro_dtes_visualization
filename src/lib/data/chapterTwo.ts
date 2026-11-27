@@ -30,7 +30,9 @@ const hotels = (sroByYear.buildings as unknown as GrowthBuilding[]).map((h, i) =
 })
 const streets = streets1887.edges
 
+// red is kept for the SRO hotels; public and commercial landmarks are picked out in dark grey
 const RED = '#8e4233'
+const DARK = '#3b3b3b'
 const landmark = (id: string, name: string, fill?: string): GrowthBuilding[] => {
   const m = buildingModels.find((x) => x.id === id)
   if (!m || !m.anchor) return []
@@ -39,8 +41,8 @@ const landmark = (id: string, name: string, fill?: string): GrowthBuilding[] => 
 /** Whether an atlas building stands where one of today's hotels does: the hotel is drawn instead. */
 const underHotel = (b: { lon: number; lat: number }) => hotels.some((h) => h.parts.some((p) => inRing(b.lon, b.lat, p.ring)))
 
-// The Hastings card: the district to 1903, with Woodward's and the Carnegie Library last, in red.
-const hastingsRise: GrowthBuilding[] = [...districtTo(1903), ...landmark('carnegie-1903', 'Carnegie Library', RED), ...landmark('woodwards-1903', "Woodward's", RED)]
+// The Hastings card: the district to 1903, with Woodward's and the Carnegie Library last, in dark grey.
+const hastingsRise: GrowthBuilding[] = [...districtTo(1903), ...landmark('carnegie-1903', 'Carnegie Library', DARK), ...landmark('woodwards-1903', "Woodward's", DARK)]
 // The hotels card: the district on to 1914, with today's SRO hotels picked out in red as they go up.
 const hotelsRise: GrowthBuilding[] = [
   ...districtTo(1914, underHotel),
@@ -177,7 +179,7 @@ export const chapterTwo: MapChapter = {
       land: '1887',
       shoreLabel: { text: 'SHORELINE 1903', near: [-123.1075, 49.2861] },
       // Hastings Street is named first; then the district rises, year by year, to 1903, when the two
-      // anchors come up in red and are named
+      // anchors come up in dark grey and are named
       models: [],
       lettering: [
         { text: 'HASTINGS STREET', at: [-123.1040, 49.28146], along: [[-123.1040, 49.28146], [-123.0999, 49.28135]], px: 11, colour: '#2b2b2b', tracking: 0.35 },
@@ -283,7 +285,7 @@ export const chapterTwo: MapChapter = {
             sourceId: 'crhp-europe',
           },
         ],
-        note: "Drag the year to move through the building's life. What is drawn interprets the written record. Until 1908 a wooden hotel stands beside the flatiron's plot: it is a frame hotel of the 1880s drawn as a type (gable to the street behind a false front, a porch, clapboards), since no picture of Calori's building is in the project, and it is placed on the lot next door because the sources put the new hotel beside the old. In 1886 the ground of the old townsite is shown burned, as on the fire's own card. In 1908 the flatiron is a bare frame of six floors, for the reinforced concrete the sources describe; its columns are spaced by rule. From 1909 it stands whole, its point rounded as in the photograph. The lower block beside it is drawn from 1908 only because the wooden hotel is drawn until then: neither the year the wooden hotel went nor the block's own date is known. Around it are today's buildings that the property records say were standing by the year chosen: the ones since demolished are missing, so the early years look emptier than they were. The photograph beside the map is of 2019. Each step is from the page named under it; the 2024 figures are the survey's list. Nothing here covers the years between 1909 and 1983: who stayed, who owned it after Calori, and how it came to need restoring are not on the pages read. The Dictionary of Canadian Biography calls the 1908 addition four storeys; the register and the building say six.",
+        note: "Choose a numbered place to move through the building's life. What is drawn interprets the written record. Until 1908 a wooden hotel stands beside the flatiron's plot: it is a frame hotel of the 1880s drawn as a type (gable to the street behind a false front, a porch, clapboards), since no picture of Calori's building is in the project, and it is placed on the lot next door because the sources put the new hotel beside the old. In 1886 the ground of the old townsite is shown burned, as on the fire's own card. In 1908 the flatiron is a bare frame of six floors, for the reinforced concrete the sources describe; its columns are spaced by rule. From 1909 it stands whole, its point rounded as in the photograph. The lower block beside it is drawn from 1908 only because the wooden hotel is drawn until then: neither the year the wooden hotel went nor the block's own date is known. Around it are today's buildings that the property records say were standing by the year chosen: the ones since demolished are missing, so the early years look emptier than they were. The photograph beside the map is of 2019. Each step is from the page named under it; the 2024 figures are the survey's list. Nothing here covers the years between 1909 and 1983: who stayed, who owned it after Calori, and how it came to need restoring are not on the pages read. The Dictionary of Canadian Biography calls the 1908 addition four storeys; the register and the building say six.",
       },
       // framed from the station and pier in the west to the hotels east of Main
       view: { lon: -123.1065, lat: 49.2852, dist: 2300, theta: SOUTH, phi: 0.8 },
@@ -320,7 +322,7 @@ export const chapterTwo: MapChapter = {
         'Hastings and Carrall is the crossroads of the city.',
       ],
       view: { lon: -123.1046, lat: 49.2813, dist: 500, theta: SOUTH, phi: 0.8 },
-      // the terminal in red, named on a stem; the rest of the atlas in white, no hotels picked out
+      // the terminal in dark grey, named on a stem; the rest of the atlas in white, no hotels picked out
       sites: ['bcer'],
       context: {
         lines: [],
@@ -332,7 +334,7 @@ export const chapterTwo: MapChapter = {
       },
       land: '1912',
       edges: { width: 0.55, colour: '#7a7a7a' },
-      models: [['bcer', 'bcer-1912', '#8e4233'], ['carnegie', 'carnegie-1903'], ['woodwards', 'woodwards-1903']],
+      models: [['bcer', 'bcer-1912', DARK], ['carnegie', 'carnegie-1903'], ['woodwards', 'woodwards-1903']],
       growth: { from: 1912, to: 1912, buildings: districtTo(1912, (b) => b.kind === 'brick' && b.i === bcerIndex) },
       routes: ['cpr-main', 'bcer-track'],
       eventId: 'interurban-terminal',

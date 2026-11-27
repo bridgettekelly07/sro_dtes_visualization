@@ -23,6 +23,10 @@
   import { chapters } from '../data/chapters'
   import { sourceById } from '../data/sources'
   import { models as buildingModels, type Part } from '../data/models'
+  import AskBox from '../ask/AskBox.svelte'
+  import { hotelAt, hotelsInView, hotelsNear, metresBetween, pickFor, standingBy } from '../ask/hotels'
+  import PhotoStudy from '../study/PhotoStudy.svelte'
+  import type { PhotoContext, PlacedPhoto } from '../ask/types'
 
   let { story }: { story: MapChapter[] } = $props()
 
@@ -104,7 +108,7 @@
   const ready = $derived(!!(data && proj && data.surveyed.length && data.foot))
   const colourOf = () => hexOf(css('--m3-bldg'))
 
-  let map = $state<{ fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][]) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void }>()
+  let map = $state<{ fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][]) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void; lonLatAt: (x: number, y: number) => { lon: number; lat: number } | null }>()
   let mapReady = $state(false)
   let fail = $state('')
   let active = $state(0)
@@ -214,15 +218,15 @@
       const reach = Math.max(...p.parts.flatMap((q) => q.ring.map(([lon, lat]) => (lon - p.lon) * kx * n[0] + (lat - p.lat) * 111_200 * n[1])))
       return { n, reach }
     })
-    // a building followed through the years: how much of it is up in the year chosen, whether its photograph
-    // has been taken yet, and what stands around it then
+    // a building followed through the years: how much of it is up in the year chosen, and what stands
+    // around it then
     const st = sideNow
     const tall = Math.max(...p.parts.map((q) => q.h))
     const stage = st?.story.stage?.(st.year)
     const frame = stage && typeof stage.built === 'object' ? stage.built.frame : 0
     const up = stage ? (stage.built === 'plot' ? 0 : 1) : st?.story.rise ? Math.max(0, Math.min(1, (st.year - st.story.rise[0]) / Math.max(1e-6, st.story.rise[1] - st.story.rise[0]))) : 1
-    // the fronts are drawn in line; the photograph stays in the panel beside the map and is not laid on the model
-    const front = p.front && up >= 1 && !frame ? { ...p.front, faces: p.front.faces.map(({ photo: _, ...f }) => f) } : null
+    // the fronts are drawn in line; the photograph stays in the panel beside the map
+    const front = p.front && up >= 1 && !frame ? p.front : null
     const look = { fill: '#ffffff', faint: false, ...(frame ? { frame } : front ? { front } : up >= 1 ? { detail: true } : {}) }
     const parts = p.parts.map((q) => ({ kind: 'prism' as const, x: 0, y: 0, ring: q.ring, h: q.h === tall ? Math.max(0.05, q.h * up) : stage && stage.lower === false ? 0.05 : q.h }))
     // what else the year's record calls for: a building that stood there before
@@ -240,7 +244,10 @@
   }
   /** The pickable building under a point of the window, if any: the one whose outline on screen is smallest. */
   /** The side stories a card carries. */
-  const talesOf = (stop: (typeof stops)[number] | undefined): SideStory[] => (stop ? [...(stop.sideStory ? [stop.sideStory] : []), ...(stop.sideStories ?? [])] : [])
+  // The hotels' side stories are switched off for now, while they are being rethought: their data
+  // (hotelStories.ts) and everything that tells them here is kept, and setting this to true brings them back.
+  const SIDE_STORIES = false
+  const talesOf = (stop: (typeof stops)[number] | undefined): SideStory[] => (SIDE_STORIES && stop ? [...(stop.sideStory ? [stop.sideStory] : []), ...(stop.sideStories ?? [])] : [])
   const pickAt = (x: number, y: number): Pickable | null => {
     // the buildings that can be chosen on this card: those it lists, and the hotel of each of its side stories
     const list = [...(stops[active]?.pickable ?? []), ...talesOf(stops[active]).map((t) => t.pick)]
@@ -267,7 +274,7 @@
   let sideFrom: number | undefined
   const focusOn = (p: Pickable, from?: number, subject?: { lon: number; lat: number; size: number; tall: number }) => {
     focus = focusNow = p
-    map?.models(withFocus(lastSent))
+    map?.models(dress(lastSent))
     const tall = Math.max(...p.parts.map((q) => q.h))
     const main = p.parts.filter((q) => q.h >= tall * 0.7)   // the building itself, not a low wing behind it
     const kx = 111_320 * Math.cos((p.lat * Math.PI) / 180)
@@ -311,24 +318,275 @@
     const poly = s.story.stage?.(s.year).burn ?? (s.story.steps[stepAt(s.story, s.year)].scene?.burn ? ring : undefined)
     map?.burn(poly ? { poly, from: poly[0], colour: '#2a2a2a', opacity: 0.42, reach: 1e6 } : null)
   }
-  /** The year chosen on a side story's slider: the building and what stands round it are drawn for that year. */
+  /** The year of the step chosen in a side story: the building and what stands round it are drawn for that year. */
   const setYear = (year: number) => {
     if (!sideNow) return
     side = sideNow = { ...sideNow, year }
     // a year can ask to be seen from another side (the burned town lies west of the wooden hotel)
     const from = sideNow.story.stage?.(year).from
-    if (from !== sideFrom) { sideFrom = from; focusOn(sideNow.story.pick, from, sideNow.story.stage?.(year).subject) } else map?.models(withFocus(lastSent))
+    if (from !== sideFrom) { sideFrom = from; focusOn(sideNow.story.pick, from, sideNow.story.stage?.(year).subject) } else map?.models(dress(lastSent))
     burnFor(sideNow)
     sceneFor(sideNow)
   }
+  // ---- A side story told by its places ----
+  // Every step of a hotel's story is a numbered marker on the map: at the place the step names, where it
+  // names one, and otherwise on the hotel itself, the steps told there stacked up its height, oldest lowest.
+  // They can be visited in any order, and the map can be moved, turned and zoomed while the story is open.
+  type StoryPlace = { k: number; lon: number; lat: number; h: number; where: string; atHotel: boolean }
+  const placesOf = (story: SideStory): StoryPlace[] => {
+    const p = story.pick
+    const tall = Math.max(...p.parts.map((q) => q.h))
+    const away = (s: SideStory['steps'][number]) => {
+      const place = s.scene?.places?.[0]
+      if (place) return { lon: place.lon, lat: place.lat, where: place.label }
+      const end = s.scene?.path?.at(-1)
+      return end ? { lon: end[0], lat: end[1], where: 'Away from the hotel' } : null
+    }
+    const home = story.steps.filter((s) => !away(s)).length
+    let i = 0
+    return story.steps.map((s, k) => {
+      const a = away(s)
+      return a ? { k, ...a, h: 16, atHotel: false } : { k, lon: p.lon, lat: p.lat, h: (tall * (i++ + 0.5)) / home, where: 'At the hotel', atHotel: true }
+    })
+  }
+  const sidePlaces = $derived(side ? placesOf(side.story) : [])
+  // where each marker falls on the screen, followed as the camera moves
+  let pins = $state<{ k: number; x: number; y: number; on: boolean }[]>([])
+  $effect(() => {
+    const places = sidePlaces
+    if (!places.length) { pins = []; return }
+    let frame = 0
+    let last = ''
+    const tick = () => {
+      const next = places.map((pl) => {
+        const q = map?.screenOf(pl.lon, pl.lat, pl.h)
+        return { k: pl.k, x: Math.round(q?.x ?? 0), y: Math.round(q?.y ?? 0), on: !!q?.on, atHotel: pl.atHotel }
+      })
+      // the markers on the hotel keep clear of one another when the building is small on the screen
+      let below: number | null = null
+      for (const pin of next) {
+        if (!pin.atHotel) continue
+        if (below != null) pin.y = Math.min(pin.y, below - 26)
+        below = pin.y
+      }
+      const key = next.map((q) => `${q.x},${q.y},${q.on}`).join(';')
+      if (key !== last) { last = key; pins = next }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  })
+  /** Go to a step of the side story: its year's scene is drawn, and the camera goes to where it is told. */
+  const visit = (k: number) => {
+    if (!sideNow) return
+    const step = sideNow.story.steps[k]
+    setYear(step.year)
+    // a step told at the hotel is seen from its street again, wherever the map has been moved to
+    if (!(step.scene?.places?.length || step.scene?.path?.length || step.scene?.leaving)) focusOn(sideNow.story.pick, sideFrom, sideNow.story.stage?.(step.year).subject)
+  }
+
   const unfocus = () => {
     if (!focusNow) return
     focus = focusNow = null
     if (sideNow) { map?.burn(null); dotsRun++; map?.dots([]); if (lastMarks) map?.marks(...lastMarks) }
     side = sideNow = null
-    map?.models(lastSent)
+    map?.models(dress(lastSent))
     if (lastFly) map?.fly({ ...lastFly.view, offsetX: lastFly.offsetX }, 1600)
   }
+
+  // ---- Asking the map (src/lib/ask): an answer can pick hotels out, go to a card, or go to one hotel ----
+  // Questions are answered by a function on a server. The dev server has one; the published site has one
+  // only where VITE_ASK_URL names it at build time. Without one (or without an API key behind it), the box
+  // runs as a demonstration, answering its example questions from prewritten replies (src/lib/ask/demo.ts).
+  const askUrl: string = import.meta.env.VITE_ASK_URL || (import.meta.env.DEV ? '/api/ask' : '')
+  // The question box is switched off for now: the study of a photograph (src/lib/study) is the page's one
+  // AI component. The box, its server and everything that answers it here are kept; true brings it back.
+  const ASK_BOX = false
+  const TODAY = 'rooms-today'   // chapter 8, and its first card: today's hotels, all drawn
+  const ASK_RED = '#8e4233'
+  const ASK_PALE = '#e3d9d5'
+  // the hotels an answer picks out, and the words for them in the map's key
+  let asked = $state<{ label: string } | null>(null)
+  let askedNames: Set<string> | null = null
+  let askedFrom = -1
+  // the cards an answer's colours belong on: moving to any other lets go of them
+  let askedKeep: (i: number) => boolean = () => true
+  let pendingPick: Pickable | null = null
+  /** Everything on its way to the map: an answer's hotels red and the other listed hotels pale, then any chosen building's own look. */
+  const dress = <T extends { lon: number; lat: number }>(list: T[]): T[] => {
+    const names = askedNames
+    if (!names) return withFocus(list)
+    return withFocus(
+      list.map((m) => {
+        const name = (m as { faint?: boolean }).faint ? undefined : hotelAt(m)
+        return name ? { ...m, fill: names.has(name) ? ASK_RED : ASK_PALE } : m
+      }),
+    )
+  }
+  const inToday = () => chapterOf[active]?.chapterId === TODAY
+  const jumpTo = (id: string) => sections[stops.findIndex((s) => s.id === id)]?.scrollIntoView({ behavior: 'instant', block: 'center' })
+  const showAsked = (names: Set<string>, label: string) => {
+    unfocus()
+    askedNames = names
+    asked = { label }
+    askedFrom = active
+    askedKeep = (i) => chapterOf[i]?.chapterId === TODAY
+    // today's hotels are drawn on the cards of chapter 8: stay on one of them, or go to the first
+    if (inToday()) map?.models(dress(lastSent))
+    else jumpTo(TODAY)
+  }
+  const clearAsked = () => {
+    if (!askedNames) return
+    askedNames = null
+    asked = null
+    map?.models(dress(lastSent))
+  }
+  const goCard = (id: string) => {
+    unfocus()
+    jumpTo(id)
+  }
+  const goHotel = (name: string) => {
+    const p = pickFor(name)
+    if (!p) return false
+    unfocus()
+    if (inToday()) focusOn(p)
+    else {
+      pendingPick = p
+      jumpTo(TODAY)
+    }
+    return true
+  }
+  $effect(() => {
+    const today = chapterOf[active]?.chapterId === TODAY
+    // a hotel asked for from another chapter is gone to once today's card has arrived and drawn its city
+    if (pendingPick && today) {
+      const p = pendingPick
+      pendingPick = null
+      setTimeout(() => focusOn(p), 1500)
+    }
+    // an answer's colours belong to the cards they were made for: moving on to another lets go of them
+    if (asked && !askedKeep(active) && active !== askedFrom) untrack(clearAsked)
+    // a photograph's place is gone to once its card has arrived
+    if (pendingView && active === pendingView.at) {
+      const view = pendingView.view
+      pendingView = null
+      setTimeout(() => map?.fly(view, 1800), 1600)
+    }
+    // a side story near a photograph is opened once its card has arrived
+    if (pendingTale && stops[active]?.id === pendingTale.card) {
+      const tale = pendingTale.tale
+      pendingTale = null
+      setTimeout(() => follow(tale), 1500)
+    }
+  })
+
+  // ---- A photograph studied (src/lib/study): the map is built around its year, its place and its view ----
+  // The map goes to the latest card at or before the photograph's year (the city as the story draws it
+  // then), turns the SRO hotels standing by that year red, stands the photograph where it was taken and,
+  // where the camera's direction is known, stands behind that place looking the same way, with the view
+  // drawn on the ground as a wedge.
+  let photo = $state<PlacedPhoto | null>(null)
+  let photoPin = $state<{ x: number; y: number; on: boolean; wedge: string } | null>(null)
+  const VIEW_HALF = 28   // degrees either side of the camera's bearing
+  const VIEW_REACH = 150   // metres the wedge is drawn out to
+  // a click on the map is being waited for, to say where a photograph was taken
+  let placing = $state<((at: { lon: number; lat: number }) => void) | null>(null)
+  let pendingView: { at: number; view: object } | null = null
+  let pendingTale: { card: string; tale: SideStory } | null = null
+  /** The year a card shows: the year its buildings stand in, or the first year in its date line. */
+  const yearOf = (i: number) => {
+    const to = stops[i]?.growth?.to
+    if (to && to > 1800) return to
+    const m = /\b(1[89]\d\d|20\d\d)\b/.exec(stops[i]?.kicker ?? '')
+    return m ? Number(m[1]) : (chapters.find((c) => c.id === chapterOf[i]?.chapterId)?.period.start ?? 0)
+  }
+  const pickPlace = (done: (at: { lon: number; lat: number }) => void) => {
+    placing = done
+    return () => { placing = null }
+  }
+  const placePhoto = (p: PlacedPhoto): PhotoContext => {
+    unfocus()
+    photo = p
+    // the latest card at or before the photograph's year; the first card, for a year before them all
+    let at = 0
+    stops.forEach((_, i) => { if (yearOf(i) <= p.year && yearOf(i) > yearOf(at)) at = i })
+    const names = standingBy(p.year)
+    askedNames = names
+    asked = { label: `SRO hotels standing by ${p.year}` }
+    askedFrom = active
+    askedKeep = (i) => i === at
+    const kx = 111_320 * Math.cos((p.lat * Math.PI) / 180)
+    const b = p.bearing == null ? null : (p.bearing * Math.PI) / 180
+    // the card steps aside while a photograph is on the map and the study's panel is on the right, so the
+    // place sits left of the middle of the window
+    const offsetX = -0.14
+    // with no direction, from above; with one, from behind the camera's place, low, looking a little way down its view
+    const view =
+      b == null
+        ? { lon: p.lon, lat: p.lat, dist: 520, theta: Math.PI / 2, phi: 0.95, offsetX }
+        : { lon: p.lon + (Math.sin(b) * 90) / kx, lat: p.lat + (Math.cos(b) * 90) / 111_200, dist: 400, theta: Math.atan2(Math.cos(b), -Math.sin(b)), phi: 1.02, offsetX }
+    if (active === at) {
+      map?.models(dress(lastSent))
+      map?.fly(view, 1800)
+    } else {
+      pendingView = { at, view }
+      sections[at]?.scrollIntoView({ behavior: 'instant', block: 'center' })
+    }
+    // the other cards nearest in time, and the side stories of hotels within a few blocks
+    const others = stops.map((s, i) => ({ id: s.id, gap: Math.abs(yearOf(i) - p.year), i })).filter((c) => c.i !== at).sort((a, b) => a.gap - b.gap).slice(0, 3).map((c) => c.id)
+    const tales = stops.flatMap((s) => talesOf(s).map((tale) => ({ card: s.id, tale, metres: Math.round(metresBetween(p, tale.pick)) }))).filter((t) => t.metres <= 400).sort((a, b) => a.metres - b.metres)
+    return {
+      card: stops[at].id,
+      cardYear: yearOf(at),
+      standing: names.size,
+      inView: p.bearing == null ? [] : hotelsInView(p, p.bearing, p.year),
+      hotels: hotelsNear(p, p.year),
+      cards: others,
+      tales: tales.filter((t, k) => tales.findIndex((q) => q.tale.pick.name === t.tale.pick.name) === k).map((t) => ({ name: t.tale.pick.name, span: t.tale.span, metres: t.metres, card: t.card })),
+    }
+  }
+  const openTale = (card: string, name: string) => {
+    const tale = talesOf(stops.find((s) => s.id === card)).find((t) => t.pick.name === name)
+    if (!tale) return
+    unfocus()
+    if (stops[active]?.id === card) follow(tale)
+    else {
+      pendingTale = { card, tale }
+      jumpTo(card)
+    }
+  }
+  const clearPhoto = () => {
+    photo = null
+    placing = null
+    clearAsked()
+  }
+  // where the photograph stands on the screen, followed as the camera moves
+  $effect(() => {
+    const p = photo
+    if (!p) { photoPin = null; return }
+    let frame = 0
+    let last = ''
+    const tick = () => {
+      const q = map?.screenOf(p.lon, p.lat, 0)
+      // the view as a wedge on the ground, from the camera's place out along its bearing
+      let wedge = ''
+      if (p.bearing != null && q) {
+        const kx = 111_320 * Math.cos((p.lat * Math.PI) / 180)
+        const arc = [-1, -0.5, 0, 0.5, 1].map((k) => {
+          const a = ((p.bearing! + k * VIEW_HALF) * Math.PI) / 180
+          return map?.screenOf(p.lon + (Math.sin(a) * VIEW_REACH) / kx, p.lat + (Math.cos(a) * VIEW_REACH) / 111_200, 0)
+        })
+        if (arc.every((c) => c?.on)) wedge = [q, ...arc].map((c) => `${Math.round(c!.x)},${Math.round(c!.y)}`).join(' ')
+      }
+      const next = { x: Math.round(q?.x ?? 0), y: Math.round(q?.y ?? 0), on: !!q?.on, wedge }
+      const key = `${next.x},${next.y},${next.on},${wedge}`
+      if (key !== last) { last = key; photoPin = next }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  })
+  const cardsById = $derived(new Map(story.flatMap((c) => c.stops.map((s) => [s.id, { title: s.title, kicker: s.kicker, chapter: numberOf(c.chapterId) }] as const))))
   let lastShown: { lon: number; lat: number; bearing: number; parts: Part[]; minBase: number; piles?: boolean; fill?: string; faint?: boolean }[] = []
 
   /** The first `share` of a line, by length, ending on an interpolated point. */
@@ -580,7 +838,7 @@
     // everything goes to the map through here, so a chosen building keeps its look while the card animates
     const send = (list: Shown[]) => {
       lastSent = list
-      mapNow.models(withFocus(list))
+      mapNow.models(dress(list))
     }
     const showModels = (list: Shown[]) => {
       current = list
@@ -1139,8 +1397,8 @@
 </script>
 
 <div class="relative bg-[var(--m3-sky)] text-[var(--ink)]">
-  <!-- The map: fixed behind everything, and deaf to the pointer -->
-  <div class="pointer-events-none sticky top-0 h-dvh w-full overflow-hidden">
+  <!-- The map: fixed behind everything, and deaf to the pointer, except while a side story is open, when it can be moved -->
+  <div class="{side ? 'pointer-events-auto' : 'pointer-events-none'} sticky top-0 h-dvh w-full overflow-hidden">
     {#if ready}
       <Map3D
         bind:this={map}
@@ -1176,14 +1434,19 @@
       <p class="font-display pointer-events-none absolute right-8 bottom-6 text-7xl font-semibold tracking-tight text-[var(--ink)]/75 tabular-nums">{yearShown}</p>
     {/if}
     <!-- what a card's colours stand for -->
-    {#if stops[active]?.legend?.length && !focus}
+    {#if asked && !focus}
+      <ul class="font-display pointer-events-none absolute top-6 right-8 max-w-xs space-y-1.5 bg-[#1f1f1f] px-3 py-2.5 text-xs tracking-wide text-white uppercase">
+        <li class="flex items-center gap-2"><span class="inline-block h-3 w-3 shrink-0 border border-white/60" style:background={ASK_RED}></span>{asked.label}</li>
+        <li class="flex items-center gap-2"><span class="inline-block h-3 w-3 shrink-0 border border-white/60" style:background={ASK_PALE}></span>The other SRO buildings</li>
+      </ul>
+    {:else if stops[active]?.legend?.length && !focus}
       <ul class="font-display pointer-events-none absolute top-6 right-8 space-y-1.5 bg-[#1f1f1f] px-3 py-2.5 text-xs tracking-wide text-white uppercase">
         {#each stops[active].legend ?? [] as item (item.label)}
           <li class="flex items-center gap-2"><span class="inline-block h-3 w-3 border border-white/60" style:background={item.colour}></span>{item.label}</li>
         {/each}
       </ul>
     {/if}
-    {#if statShown && !focus}
+    {#if statShown && !focus && !asked}
       <div class="font-display pointer-events-none absolute right-8 bottom-6 text-right text-[var(--ink)]">
         <p class="text-6xl font-semibold tracking-tight tabular-nums opacity-80">{statShown.value}</p>
         <p class="mt-1 max-w-xs text-xs tracking-wide uppercase opacity-70">{statShown.label}</p>
@@ -1195,6 +1458,42 @@
       </p>
     {/if}
   </div>
+
+  <!-- a photograph placed on the map: it stands on a stem where it was taken, and follows the map -->
+  {#if photo && photoPin?.wedge}
+    <svg class="pointer-events-none fixed inset-0 z-10 h-full w-full" aria-hidden="true">
+      <polygon points={photoPin.wedge} fill="#1f1f1f" fill-opacity="0.1" stroke="#1f1f1f" stroke-width="1.2" stroke-dasharray="6 4" />
+    </svg>
+  {/if}
+  {#if photo && photoPin?.on}
+    <div class="pointer-events-none fixed z-20" style="left: {photoPin.x}px; top: {photoPin.y}px">
+      <div class="absolute bottom-0 left-0 flex -translate-x-1/2 flex-col items-center">
+        <img src={photo.url} alt="The photograph placed here, {photo.year}" class="h-24 w-auto max-w-40 border-2 border-white object-cover shadow-md grayscale" />
+        <span class="font-display bg-[#1f1f1f] px-1.5 py-0.5 text-[10px] tracking-wide text-white tabular-nums">{photo.year}</span>
+        <span class="block h-10 w-px bg-[#1f1f1f]"></span>
+        <span class="block h-1.5 w-1.5 rounded-full bg-[#1f1f1f]"></span>
+      </div>
+    </div>
+  {/if}
+
+  <!-- a side story's places, as numbered markers that follow the map -->
+  {#if side}
+    {@const at = stepAt(side.story, side.year)}
+    <div class="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+      {#each pins as pin (pin.k)}
+        {#if pin.on}
+          <button
+            type="button"
+            onclick={() => visit(pin.k)}
+            style="left: {pin.x}px; top: {pin.y}px"
+            title="{side.story.steps[pin.k].kicker}: {side.story.steps[pin.k].title}"
+            aria-label="{pin.k + 1}. {side.story.steps[pin.k].title}"
+            class="font-display pointer-events-auto absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#8e4233] text-xs font-semibold tabular-nums shadow-sm transition-transform {pin.k === at ? 'z-10 scale-125 bg-[#8e4233] text-white' : 'bg-white text-[#8e4233] hover:scale-110'}"
+          >{pin.k + 1}</button>
+        {/if}
+      {/each}
+    </div>
+  {/if}
 
   <!-- a building chosen on the map: what is recorded about it, and the way back -->
   {#if focus}
@@ -1213,24 +1512,21 @@
         {@const at = stepAt(side.story, side.year)}
         {@const step = side.story.steps[at]}
         {@const src = step.sourceId ? sourceById.get(step.sourceId) : null}
-        {@const [y0, y1] = side.story.span}
         <div class="mt-5 border-t border-[var(--rule-soft)] pt-4">
-          <!-- the year, dragged: the steps, the building and what stands round it follow -->
-          <div class="flex items-baseline justify-between">
-            <label for="side-year" class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase">Drag the year</label>
-            <output for="side-year" class="font-display text-3xl font-semibold tracking-tight text-[#8e4233] tabular-nums">{side.year}</output>
-          </div>
-          <div class="relative mt-2">
-            <input id="side-year" type="range" min={y0} max={y1} step="1" value={side.year} oninput={(e) => setYear(Number(e.currentTarget.value))} class="side-year w-full" aria-valuetext="{side.year}: {step.title}" />
-            <!-- a mark at each step's year; choosing one goes to it -->
-            <div class="relative mt-1 h-7">
-              {#each side.story.steps as s, k (s.year)}
-                <button type="button" onclick={() => setYear(s.year)} style="left: calc({((s.year - y0) / (y1 - y0)) * 100}% * 0.94 + 3%)" class="font-display absolute top-0 -translate-x-1/2 cursor-pointer text-[10px] tabular-nums {k === at ? 'font-semibold text-[#8e4233]' : 'text-[var(--ink-3)]'}" aria-label="Go to {s.year}: {s.title}">
-                  <span class="mx-auto block h-1.5 w-px {k === at ? 'bg-[#8e4233]' : 'bg-[var(--ink-3)]'}"></span>{#if k === at || k === 0 || (s.year - side.story.steps[k - 1].year) / (y1 - y0) > 0.09}{s.year}{/if}
+          <!-- the story's places: every step is a numbered marker on the map, and a line here; either goes to it -->
+          <p class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase">Choose a number on the map, or here</p>
+          <ol class="mt-2 space-y-0.5">
+            {#each side.story.steps as s, k (s.year)}
+              <li>
+                <button type="button" onclick={() => visit(k)} aria-current={k === at ? 'step' : undefined} class="flex w-full cursor-pointer items-baseline gap-2 px-1.5 py-1 text-left text-xs {k === at ? 'bg-[#8e4233] text-white' : 'text-[var(--ink-2)] hover:bg-[#8e4233]/10'}">
+                  <span class="font-display w-4 shrink-0 text-center font-semibold tabular-nums">{k + 1}</span>
+                  <span class="min-w-0 flex-1 truncate">{s.title}</span>
+                  <span class="font-display max-w-[42%] shrink-0 truncate text-[10px] tracking-wide uppercase opacity-70" title={sidePlaces[k]?.where}>{sidePlaces[k]?.where}</span>
                 </button>
-              {/each}
-            </div>
-          </div>
+              </li>
+            {/each}
+          </ol>
+          <p class="mt-2 text-[11px] text-[var(--ink-3)]">The map is yours to move: drag to move, shift-drag to turn, scroll to zoom.</p>
           <p class="font-display mt-3 text-xs tracking-wide text-[#8e4233] uppercase tabular-nums">{step.kicker}</p>
           <h3 class="font-display mt-1 text-lg font-semibold tracking-tight">{step.title}</h3>
           {#each step.text as paragraph (paragraph)}
@@ -1257,10 +1553,16 @@
       <button type="button" onclick={unfocus} class="font-display mt-5 cursor-pointer bg-[#1f1f1f] px-3 py-1.5 text-xs tracking-wide text-white uppercase">← Back to the map</button>
     </aside>
   {/if}
+  {#if mapReady}
+    <PhotoStudy cards={cardsById} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onCard={goCard} onHotel={goHotel} />
+  {/if}
+  {#if mapReady && ASK_BOX}
+    <AskBox endpoint={askUrl} cards={cardsById} onShow={showAsked} onClear={clearAsked} onCard={goCard} onHotel={goHotel} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onTale={openTale} />
+  {/if}
   <ChapterRail
     {chapters}
     current={chapterOf[active]?.chapterId ?? ''}
-    cards={(chapterOf[active]?.stops ?? []).map((s) => ({ title: s.title, kicker: s.kicker, tale: !!(s.sideStory || s.sideStories?.length) }))}
+    cards={(chapterOf[active]?.stops ?? []).map((s) => ({ title: s.title, kicker: s.kicker, tale: talesOf(s).length > 0 }))}
     active={active - stops.indexOf(chapterOf[active]?.stops[0])}
     onGo={(i) => sections[stops.indexOf(chapterOf[active]?.stops[0]) + i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
     onChapter={(id) => {
@@ -1273,9 +1575,15 @@
   <!-- The story: one tall section per stop, pulled up over the map -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="relative -mt-[100dvh] {overPick ? 'cursor-pointer' : ''}"
+    class="relative -mt-[100dvh] {placing ? 'cursor-crosshair' : overPick ? 'cursor-pointer' : ''} {side ? 'pointer-events-none' : ''}"
     onclick={(e) => {
       if (offMap(e)) return
+      if (placing) {
+        // a click that says where a photograph was taken
+        const at = map?.lonLatAt(e.clientX, e.clientY)
+        if (at) { const done = placing; placing = null; done(at) }
+        return
+      }
       const p = pickAt(e.clientX, e.clientY)
       const tale = p && talesOf(stops[active]).find((t) => t.pick === p)
       if (tale) follow(tale)
@@ -1289,7 +1597,7 @@
       {@const source = stop.sourceId ? sourceById.get(stop.sourceId) : null}
       <section bind:this={sections[i]} data-index={i} class="flex min-h-dvh snap-center snap-always items-center px-4 py-24 md:pr-10 md:pl-16 lg:pl-56">
         <article
-          class="w-full max-w-sm rounded-lg bg-white/92 p-6 shadow-sm backdrop-blur-sm transition-opacity duration-500 {focus ? 'pointer-events-none opacity-0' : i === active ? 'opacity-100' : 'opacity-40'}"
+          class="w-full max-w-sm rounded-lg bg-white/92 p-6 shadow-sm backdrop-blur-sm transition-opacity duration-500 {focus || photo ? 'pointer-events-none opacity-0' : i === active ? 'opacity-100' : 'opacity-40'}"
         >
           {#if firstOf.includes(i)}
             <p class="font-display mb-4 text-xs font-semibold tracking-wide text-[var(--ink-3)] uppercase">Chapter {numberOf(chapterOf[i].chapterId)} · {chapterOf[i].title}</p>
@@ -1309,7 +1617,7 @@
               <span class="flex flex-col justify-center px-3 py-2">
                 <span class="font-display text-[10px] tracking-widest text-[#8e4233] uppercase group-hover:text-white">◆ Side story</span>
                 <span class="font-display text-base leading-tight font-semibold">{tale.pick.name}</span>
-                <span class="mt-0.5 text-xs text-[var(--ink-3)] group-hover:text-white">{tale.span[0]} to {tale.span[1]} · follow it through the years →</span>
+                <span class="mt-0.5 text-xs text-[var(--ink-3)] group-hover:text-white">{tale.span[0]} to {tale.span[1]} · explore its places on the map →</span>
               </span>
             </button>
           {/each}
@@ -1368,7 +1676,3 @@
 
   </div>
 </div>
-
-<style>
-  .side-year { accent-color: #8e4233; cursor: ew-resize; }
-</style>

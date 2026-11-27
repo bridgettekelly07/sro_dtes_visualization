@@ -67,7 +67,7 @@ export const hotelStories: Record<string, SideStory[]> = {
         S(2024, '2024', 'Still rooms', 'The 2024 survey lists it with 32 rooms, privately owned and rented on the market.', 'sro-tenant-survey-2024'),
         S(2026, '2026', 'Changing hands', "In February 2026 the building passes to new owners, and The Tyee reports creditors beginning foreclosure against it. The neighbourhood's SRO Collaborative says it is worried for the tenants.", 'tyee-sros-hands-2026'),
       ],
-      note: 'The year it became United Rooms is given only as a range. Its builder and architect are not recorded on the pages read. The slider stops at 2024; the last step is of 2026.',
+      note: 'The year it became United Rooms is given only as a range. Its builder and architect are not recorded on the pages read. The story stops at 2024; the last step is of 2026.',
     }),
   ],
   uprooting: [
@@ -123,7 +123,7 @@ export const hotelStories: Record<string, SideStory[]> = {
         S(1990, '1990', 'Unlimited growth increases the divide', 'Council turns down the extra floor space Hydro asks for, and only one tower is built. The artist Kathryn Walter, working with Riste, sets a line of copper letters across the front of the hotel.', 'ptm-delmar', { places: [{ label: "BC Hydro's one tower", ...HYDRO_BLOCK, stem: 22 }] }),
         S(2010, '2010 to today', 'Still in the family', 'Riste dies in 2010 at 89; his will says the building is not to be sold. His family still owns it and runs it as rooms, at a loss.', 'tyee-delmar-2024'),
       ],
-      note: "The Tyee gives 1973 for Riste's purchase, the Heritage Foundation 1972. The refusals are dated only to the 1980s; the slider puts them at 1981 for want of a year. The Del Mar is outside the fair's grounds and its story is not about the fair: it sits on this card as the same decade's pressure on the same kind of building.",
+      note: "The Tyee gives 1973 for Riste's purchase, the Heritage Foundation 1972. The refusals are dated only to the 1980s; the story puts them at 1981 for want of a year. The Del Mar is outside the fair's grounds and its story is not about the fair: it sits on this card as the same decade's pressure on the same kind of building.",
     }),
   ],
   evictions: [

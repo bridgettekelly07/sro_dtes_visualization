@@ -1,0 +1,7 @@
+name = "sro-dtes-ask"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# the only site whose pages may ask
+ALLOWED_ORIGIN = "https://bridgettekelly07.github.io"

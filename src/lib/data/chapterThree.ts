@@ -19,7 +19,9 @@ import districts from './districts1907.json'
 import { chapterThreePhotos } from './chapterThreePhotos'
 
 const SOUTH = Math.PI / 2
+// red is kept for the SRO hotels; a neighbourhood's other buildings are picked out in mid grey
 const RED = '#8e4233'
+const MID = '#8c8c8c'
 const hotels = (sroByYear.buildings as unknown as GrowthBuilding[]).map((h, i) => {
   const ground = (sroGround.ground as number[])[i]
   return { ...h, ground, built: h.built == null ? null : Math.max(h.built, ground) }
@@ -43,7 +45,7 @@ const cityHallIndex = footprintAt('brick', -123.10025, 49.28073)
 const cityHall = (b: (typeof district)[number]) => b.kind === 'brick' && b.i === cityHallIndex
 const inAny = (b: { lon: number; lat: number }) => inRing(b.lon, b.lat, chinatown) || inRing(b.lon, b.lat, paueruGai) || inRing(b.lon, b.lat, hogansAlley)
 const neighbourhoodsRise: GrowthBuilding[] = [
-  ...districtTo(1912, (b) => underHotel(b) || bcer(b)).map((b) => (inAny(b) ? { ...b, fill: RED } : b)),
+  ...districtTo(1912, (b) => underHotel(b) || bcer(b)).map((b) => (inAny(b) ? { ...b, fill: MID } : b)),
   ...landmarks(),
   ...hotels.map((h) => (inAny(h) ? { ...h, fill: RED } : h)),
 ]
@@ -106,7 +108,7 @@ export const chapterThree: MapChapter = {
       // east along Hastings to Main, north to Powell and east along Powell into Paueru Gai
       points: [[-123.1001, 49.2810], corner.mainHastings, corner.carrallHastings, corner.carrallPender, [-123.1030, 49.28035], corner.carrallPender, corner.carrallHastings, corner.mainHastings, corner.mainPowell, corner.dunlevyPowell, corner.jacksonPowell],
       drawIn: true,
-      colour: '#8e4233',
+      colour: '#1f1f1f',
       located: false,
       basis: "The accounts have the crowd rally at city hall, move on Chinatown along Hastings and Carrall, then march to Powell Street. The streets taken between are not given; the line is drawn on the direct ones.",
       caveat: 'The route is drawn on the direct streets between the places the accounts name; the streets the crowd actually took are not recorded here.',
@@ -137,7 +139,7 @@ export const chapterThree: MapChapter = {
       land: '1900',
       edges: { width: 0.55, colour: '#7a7a7a' },
       models: [],
-      // the three neighbourhoods fill in year by year, their buildings in red, as the count runs to 1941
+      // the three neighbourhoods fill in year by year, their buildings in grey (hotels red), as the count runs to 1941
       // each fill arrives a year before the buildings on it
       growth: { from: 1900, to: 1941, ms: 10000, delay: 1200, buildings: neighbourhoodsRise, landAt: [[1911, '1912'], [1916, '1917']] },
       context: {
@@ -166,7 +168,7 @@ export const chapterThree: MapChapter = {
       edges: { width: 0.55, colour: '#7a7a7a' },
       // city hall, where the rally was, in the dark of the chapter's public buildings
       models: [['city-hall-1907', 'city-hall-1907', '#3b3b3b']],
-      growth: { from: 1907, to: 1907, buildings: [...districtTo(1907, (b) => underHotel(b) || bcer(b) || cityHall(b)).map((b) => (inRing(b.lon, b.lat, chinatown) || inRing(b.lon, b.lat, paueruGai) ? { ...b, fill: RED } : b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1907)] },
+      growth: { from: 1907, to: 1907, buildings: [...districtTo(1907, (b) => underHotel(b) || bcer(b) || cityHall(b)).map((b) => (inRing(b.lon, b.lat, chinatown) || inRing(b.lon, b.lat, paueruGai) ? { ...b, fill: MID } : b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1907)] },
       // the crowd's way named along Hastings
       lettering: [{ text: 'THE CROWD, 7 SEPTEMBER 1907', at: corner.carrallHastings, along: [corner.carrallHastings, corner.mainHastings], px: 8, colour: '#2b2b2b', tracking: 0.25 }],
       context: {
@@ -174,7 +176,7 @@ export const chapterThree: MapChapter = {
         names: [],
         streets,
         streetStyle: { width: 0.8, colour: '#8c8c8c', opacity: 0.8 },
-        note: `Checked 20 November 2026: the card now follows The Canadian Encyclopedia's page: 5,000 men at the parade, windows broken in Chinatown, a second attack with guns, and Japanese residents holding the mob off from their rooftops. An earlier version said nearly every building in Chinatown was damaged and that Ottawa paid compensation and negotiated limits on Japanese immigration; those are not on the page and were taken out until a source for them is read. The red buildings are those of the 1912 atlas within the two neighbourhoods' outlines, standing for the neighbourhoods the crowd attacked; which buildings were damaged is not mapped here. The dark building is the city hall of the day, the old market hall on Westminster Avenue behind the Carnegie Library, as the atlas marks it, at an assumed height. The red dashed line is the crowd's way as the accounts give it, from city hall to Chinatown and on to Powell Street, drawn on the direct streets. ${OUTLINES} ${ATLAS} ${SHORE}`,
+        note: `Checked 20 November 2026: the card now follows The Canadian Encyclopedia's page: 5,000 men at the parade, windows broken in Chinatown, a second attack with guns, and Japanese residents holding the mob off from their rooftops. An earlier version said nearly every building in Chinatown was damaged and that Ottawa paid compensation and negotiated limits on Japanese immigration; those are not on the page and were taken out until a source for them is read. The grey buildings are those of the 1912 atlas within the two neighbourhoods' outlines, standing for the neighbourhoods the crowd attacked; which buildings were damaged is not mapped here. The dark building is the city hall of the day, the old market hall on Westminster Avenue behind the Carnegie Library, as the atlas marks it, at an assumed height. The black dashed line is the crowd's way as the accounts give it, from city hall to Chinatown and on to Powell Street, drawn on the direct streets. ${OUTLINES} ${ATLAS} ${SHORE}`,
         sourceId: 'tce-1907-riot',
       },
       eventId: 'riot-1907',

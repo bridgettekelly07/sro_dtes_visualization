@@ -42,7 +42,7 @@ export function landmarkPick(key: 'balmoral' | 'regent' | 'winters', name: strin
   }
 }
 
-const SURVIVORS = "Around it are today's buildings that the property records say were standing by the year chosen; what has been demolished since is missing, so the early years look emptier than they were. The name over the building is the one it had in the year chosen, where a source gives it. Figures walking away stand for people put out; they are not a count. A red dashed line joins two places in a straight line, not along the streets taken."
+const SURVIVORS = "Around it are today's buildings that the property records say were standing by the year of the step chosen; what has been demolished since is missing, so the early years look emptier than they were. The name over the building is the one it had in that year, where a source gives it. Figures walking away stand for people put out; they are not a count. A black dashed line joins two places in a straight line, not along the streets taken."
 
 /** One hotel's story: the years it runs over, when it was built (and, if it is gone, when it came down), and its steps. */
 export function story(pick: Pickable, o: { label: string; built: number; gone?: number; from?: number; /** The compass side to see it from, for a building with no drawn front to say. */ face?: number; steps: SideStory['steps']; note: string }): SideStory {
@@ -54,7 +54,7 @@ export function story(pick: Pickable, o: { label: string; built: number; gone?: 
     steps: o.steps,
     stage: (year) => ({ built: year < o.built || (o.gone != null && year >= o.gone) ? ('plot' as const) : ('whole' as const), lower: year >= o.built && !(o.gone != null && year >= o.gone), from: o.face }),
     around: aroundOf(pick),
-    note: `Drag the year to move through the building's life. Before ${o.built} only its plot is drawn${o.gone != null ? `, and again from ${o.gone}, when it came down` : ''}. ${SURVIVORS} ${o.note}`,
+    note: `Choose a numbered place to move through the building's life. Before ${o.built} only its plot is drawn${o.gone != null ? `, and again from ${o.gone}, when it came down` : ''}. ${SURVIVORS} ${o.note}`,
   }
 }
 

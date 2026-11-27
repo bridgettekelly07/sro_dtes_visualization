@@ -668,8 +668,8 @@ export class District3D {
     // base map: the marks for named sites (a solid ring and stem) and the dashed paths between them
     this.matMark = new LineMaterial({ color: 0x1f1f1f, linewidth: 2 });
     this.matMarkPath = new LineMaterial({ color: 0x1f1f1f, linewidth: 1.5, dashed: true, dashScale: 1 });
-    // base map: a path in the accent red, dashed
-    this.matMarkAccent = new LineMaterial({ color: 0x8e4233, linewidth: 2.6, dashed: true, dashScale: 1 });
+    // base map: an accented path, dashed, in black (red is kept for the SRO hotels)
+    this.matMarkAccent = new LineMaterial({ color: 0x1f1f1f, linewidth: 2.6, dashed: true, dashScale: 1 });
     this.matMarkLine = new LineMaterial({ color: 0x1f1f1f, linewidth: 1.6 });
     this.matMarkDot = new LineMaterial({ color: 0x3a3a3a, linewidth: 1.2 });
     // base map: a dotted stem from a building's roof up to its name
@@ -1655,7 +1655,7 @@ export class District3D {
     // base map: a model marked `detail` is drawn with its floors and windows, as the SROs of the main map are
     const detailItems = [];
     // base map: a model with a `front` has its street fronts drawn from its photograph instead (hotelFront.js)
-    const frontLines = [], frontSkins = [];
+    const frontLines = [];
     // base map: a model may carry its own fill colour (`fill`, a hex string); the rest are white
     const tris = new Map();
     let tri = [];
@@ -1715,7 +1715,6 @@ export class District3D {
             for (const v of g.tris) tri.push(v);
             for (const v of g.edges) edge.push(v);
             for (const v of g.lines) frontLines.push(v);
-            if (m.front.photoUrl) for (const sk of g.skins) frontSkins.push({ ...sk, url: m.front.photoUrl });
           }
           // base map: a footprint marked `piles` that stands over the water is held at the model's floor
           // (minBase), with a post down to the water at each corner
@@ -1798,22 +1797,6 @@ export class District3D {
     if (l) this.gModels.add(l);
     const lf = this.fatLines(new Float32Array(edgeFaint), this.matModelEdgeFaint);
     if (lf) this.gModels.add(lf);
-    // base map: a hotel's photograph laid on its front, squared up to the wall (hotelFront.js)
-    this.skinTex = this.skinTex || new Map();
-    frontSkins.forEach((sk) => {
-      let mat = this.skinTex.get(sk.url);
-      if (!mat) {
-        let tex;
-        tex = new THREE.TextureLoader().load(sk.url, () => { this.dirty = true; });
-        tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-        mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-        this.skinTex.set(sk.url, mat);
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(sk.pos, 3));
-      geo.setAttribute("uv", new THREE.Float32BufferAttribute(sk.uv, 2));
-      this.gModels.add(new THREE.Mesh(geo, mat));
-    });
     if (frontLines.length) {
       const win = this.fatLines(new Float32Array(frontLines), this.matWin);
       if (win) this.gModels.add(win);
@@ -1999,6 +1982,12 @@ export class District3D {
     return this.ndc;
   }
   groundPoint(e) { return this.groundPointAt(this.ndcOf(e)); }
+  // base map: the place on the ground under a point of the window, as { lon, lat }; null off the ground
+  lonLatAt(clientX, clientY) {
+    if (!this.ready || !this.proj) return null;
+    const g = this.groundPoint({ clientX, clientY });
+    return g ? { lon: this.proj.lon(g.x), lat: this.proj.lat(g.z) } : null;
+  }
   groundPointAt(ndc) {
     this.ray.setFromCamera(ndc, this.camera);
     const hits = this.ray.intersectObject(this.ground, false);

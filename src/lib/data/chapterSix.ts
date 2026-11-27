@@ -115,7 +115,7 @@ const models: [string, string, string?][] = [
   ['viaducts', 'viaducts-1972'],
   ['guideway', 'skytrain-1985'],
   ['woodwards-w', 'woodwards-w-tower'],
-  ['woodwards-w', 'woodwards-w', RED],
+  ['woodwards-w', 'woodwards-w', DARK],
 ]
 const MAP = `${CITY} The fair's pavilions are gone; the Expo Centre (Science World), BC Place and Canada Place stay as modelled in chapter 5. ${GUIDEWAY} ${BRIDGES86} ${SHORE}`
 const context = (note: string, sourceId: string) => ({ lines: rail, names: [], streets, streetFill, streetStyle, note: `${note} ${MAP}`, sourceId })
@@ -141,10 +141,10 @@ export const chapterSix: MapChapter = {
       id: 'march-path',
       points: [[landmarks.carnegie.lon, landmarks.carnegie.lat], oppenheimer, [-123.0916, 49.2841]],
       drawIn: true,
-      colour: RED,
+      colour: '#1f1f1f',
       located: false,
       basis: 'A line joining the three places the march is known to keep, in the order it keeps them.',
-      caveat: "The red dashed line joins the Carnegie, Oppenheimer Park and the Japanese Language Hall in the march's order. It is not the route: the streets the march walks between them, and its stops on the way, are not in the sources read.",
+      caveat: "The black dashed line joins the Carnegie, Oppenheimer Park and the Japanese Language Hall in the march's order. It is not the route: the streets the march walks between them, and its stops on the way, are not in the sources read.",
     },
   ],
   stops: [
@@ -163,7 +163,7 @@ export const chapterSix: MapChapter = {
       faint: backdrop(1992),
       growth: { from: 1992, to: 1992, buildings: city(1992, { carnegie: DARK, hotels: null }) },
       context: context(
-        `The red dashed line joins the march's three known places in order, straight across the blocks so that it is not mistaken for the streets walked. The march's own notices give where it gathers (the Carnegie Community Centre, at Main and Hastings), the healing circle in Oppenheimer Park and the feast at the Japanese Language Hall, 487 Alexander Street, and say that it stops where women were last seen or found; none of the pages read names the streets it walks. The parking lot of the 1992 gathering, off Powell Street, is not located and is not marked. The hall is placed by its street number. The Carnegie is dark; the hotels are white on this card.`,
+        `The black dashed line joins the march's three known places in order, straight across the blocks so that it is not mistaken for the streets walked. The march's own notices give where it gathers (the Carnegie Community Centre, at Main and Hastings), the healing circle in Oppenheimer Park and the feast at the Japanese Language Hall, 487 Alexander Street, and say that it stops where women were last seen or found; none of the pages read names the streets it walks. The parking lot of the 1992 gathering, off Powell Street, is not located and is not marked. The hall is placed by its street number. The Carnegie is dark; the hotels are white on this card.`,
         'tce-memorial-march',
       ),
       eventId: 'memorial-march',

@@ -145,7 +145,7 @@ export const chapterFour: MapChapter = {
       // Carrall through Chinatown, then east along Prior
       points: [[-123.1200, 49.2882], [-123.1150, 49.2868], [-123.1100, 49.2850], [-123.1060, 49.2840], [-123.1042, 49.2834], [-123.1044, 49.2805], [-123.1046, 49.2770], [-123.1000, 49.2765], [-123.0950, 49.2762], [-123.0850, 49.2758], [-123.0770, 49.2755]],
       drawIn: true,
-      colour: '#8e4233',
+      colour: '#1f1f1f',
       // drawn, held, and erased again: proposed and never built
       undrawAfter: 2500,
       located: false,
@@ -297,7 +297,7 @@ export const chapterFour: MapChapter = {
         names: [],
         streets,
         streetStyle,
-        note: `The red dashed line is the freeway of the 1967 plan as the accounts describe it, drawn on the streets they name: along the waterfront, through Maple Tree Square, down Carrall and east along Prior. It is drawn in and then erased: proposed, and never built. The route is as the Vancouver Heritage Foundation describes it: an elevated freeway along the waterfront, cut south-east across Maple Tree Square and through Chinatown, and east along Prior toward Highway 1. Other accounts put parts of it on Main, Gore, Union or Adanac, and the plan's own drawings are not traced. Council approved the Carrall Street freeway on 18 October 1967 and rescinded it on 10 January 1968 (John Mackie's account); what ended the wider plan is told differently, as Ottawa declining to pay in 1967 or 1972, or the new council elected in 1972. ${SURVIVORS.replace(' Today\'s SRO hotels are red.', '')} The hotels are white on this card. ${SHORE}`,
+        note: `The black dashed line is the freeway of the 1967 plan as the accounts describe it, drawn on the streets they name: along the waterfront, through Maple Tree Square, down Carrall and east along Prior. It is drawn in and then erased: proposed, and never built. The route is as the Vancouver Heritage Foundation describes it: an elevated freeway along the waterfront, cut south-east across Maple Tree Square and through Chinatown, and east along Prior toward Highway 1. Other accounts put parts of it on Main, Gore, Union or Adanac, and the plan's own drawings are not traced. Council approved the Carrall Street freeway on 18 October 1967 and rescinded it on 10 January 1968 (John Mackie's account); what ended the wider plan is told differently, as Ottawa declining to pay in 1967 or 1972, or the new council elected in 1972. ${SURVIVORS.replace(' Today\'s SRO hotels are red.', '')} The hotels are white on this card. ${SHORE}`,
         sourceId: 'ptm-georgia-viaduct',
       },
       eventId: 'freeway-fight',

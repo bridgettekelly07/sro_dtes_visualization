@@ -9,17 +9,15 @@
 // elevation is drawn, not the building's own mouldings.
 //
 // it: { xz: ring in scene units (not closed), base: scene y of the ground, h: metres, front }
-// Returns { lines, edges, tris } as flat position arrays: window lines, inked edges and white faces; and
-// { skins }: for each front that carries the photograph, a fine grid of triangles over the wall with the
-// photograph's coordinates at every corner, worked out through the four points that pin it to the wall.
+// Returns { lines, edges, tris } as flat position arrays: window lines, inked edges and white faces.
 
 const LIFT = 0.06;       // metres the lines sit off the wall
 const GROUND = 1.35;     // the ground storey, as a multiple of an upper one
 
 export function frontGeometry(it, mPerUnit) {
   const u = 1 / mPerUnit, F = it.front, ring = it.xz, H = it.h, n = ring.length;
-  const lines = [], edges = [], tris = [], skins = [];
-  if (!F || n < 3 || !(H > 0)) return { lines, edges, tris, skins };
+  const lines = [], edges = [], tris = [];
+  if (!F || n < 3 || !(H > 0)) return { lines, edges, tris };
   let area = 0;
   for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
   const sgn = area > 0 ? 1 : -1;
@@ -47,32 +45,6 @@ export function frontGeometry(it, mPerUnit) {
       const a0 = Math.PI * k / 8, a1 = Math.PI * (k + 1) / 8;
       seg(lines, e, c - r * Math.cos(a0), ys + r * Math.sin(a0), c - r * Math.cos(a1), ys + r * Math.sin(a1), out);
     }
-  };
-
-  // A photograph on a wall. The four corners of the wall in the photograph give the mapping from the wall
-  // (s across, t up, each 0 to 1) to the photograph; it is not a straight stretch, since the photograph was
-  // taken at an angle, so the wall is cut into a grid fine enough for straight pieces to follow it.
-  const mapping = (photo) => {
-    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = photo.quad;
-    const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
-    const den = dx1 * dy2 - dy1 * dx2 || 1e-9, g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
-    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, k = y3 - y0 + h * y3;
-    return (s, t) => { const w = g * s + h * t + 1; return [(a * s + b * t + x0) / w, 1 - (d * s + k * t + y0) / w]; };
-  };
-  const skin = (e, photo, H) => {
-    const at = mapping(photo);
-    // seen from the street, does the wall run left to right from its first corner? (scene x east, z south)
-    const fromLeft = e.tx * e.nz - e.tz * e.nx > 0;
-    const [b0, b1] = photo.band || [0, 1], N = 20, pos = [], uv = [];
-    const corner = (i, j) => { const s = i / N, t = j / N; return { p: P(e, (fromLeft ? s : 1 - s) * e.L, (b0 + (b1 - b0) * t) * H, LIFT * 0.6), q: at(s, t) }; };
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const A = corner(i, j), B = corner(i + 1, j), C = corner(i + 1, j + 1), D = corner(i, j + 1);
-      [A, B, C, A, C, D].forEach((c) => { pos.push(...c.p); uv.push(...c.q); });
-    }
-    // an inked frame round the photograph
-    const c00 = corner(0, 0).p, c10 = corner(N, 0).p, c11 = corner(N, N).p, c01 = corner(0, N).p;
-    edges.push(...c00, ...c10, ...c10, ...c11, ...c11, ...c01, ...c01, ...c00);
-    return { pos, uv };
   };
 
   // the storeys: even floors under the parapet, the ground floor taller
@@ -111,8 +83,7 @@ export function frontGeometry(it, mPerUnit) {
 
   // A rounded front: the wall bowed out in a half-circle on its whole width, as the point of a flatiron is.
   // Around it, each upper floor has three lights; at the street, columns and a door, with a balcony over
-  // them; at the top the cornice carries round. With a photograph, the picture is wrapped round the curve
-  // instead: it was taken looking straight at the point, so across the picture is across the half-circle.
+  // them; at the top the cornice carries round.
   const bow = (e, f, H, Hh, f1) => {
     const r = e.L / 2, N = 12, pk = S > 1 ? (Hh - f1) / (S - 1) : Hh, fl = (k) => (k <= 0 ? 0 : f1 + (k - 1) * pk);
     const at = (a, y, extra = 0) => P(e, r - (r + extra) * Math.cos(a), y, (r + extra) * Math.sin(a) * 0.95);
@@ -124,18 +95,6 @@ export function frontGeometry(it, mPerUnit) {
       tris.push(...at(a0, H), ...at(a1, H), ...P(e, r, H, 0));
     }
     arc(edges, 0, Math.PI, 0, 0); arc(edges, 0, Math.PI, H, 0);
-    if (f.photo) {
-      // the photograph round the curve
-      const map = mapping(f.photo), [b0, b1] = f.photo.band || [0, 1], M = 24, pos = [], uv = [];
-      const fromLeft = e.tx * e.nz - e.tz * e.nx > 0;
-      const corner = (i, j) => { const a = Math.PI * i / M, t = j / M, s = (1 - Math.cos(a)) / 2; return { p: at(fromLeft ? a : Math.PI - a, (b0 + (b1 - b0) * t) * H, LIFT * 0.6), q: map(s, t) }; };
-      for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
-        const A = corner(i, j), B = corner(i + 1, j), C = corner(i + 1, j + 1), D = corner(i, j + 1);
-        [A, B, C, A, C, D].forEach((c) => { pos.push(...c.p); uv.push(...c.q); });
-      }
-      skins.push({ pos, uv });
-      return;
-    }
     // the street floor: columns round the curve, the door in the middle, a fascia over them
     if (S > 1) {
       arc(edges, 0, Math.PI, f1); arc(lines, 0, Math.PI, f1 - 0.6); arc(lines, 0, Math.PI, f1 - 0.72);
@@ -176,18 +135,12 @@ export function frontGeometry(it, mPerUnit) {
     // this wall's own height above its street, and its floors within it
     const H = it.h - e.up, Hh = Math.max(1, H - parapet), floor1 = GROUND * Hh / (S - 1 + GROUND);
     if (f.kind === "bow") { if (longest) bow(e, f, H, Hh, floor1); return; }
-    // the photograph in place of drawing, squared up to the wall and laid a little off it; where it stops
-    // short (a ground floor out of the picture, a front it does not show) the wall is drawn in line to meet it
-    const band = f.photo ? (f.photo.band || [0, 1]).map((v) => v * H) : null;
-    if (f.photo) { if (!longest) return; skins.push(skin(e, f.photo, H)); }
-    const shown = (ya, yb) => !band || yb <= band[0] + 0.3 || ya >= band[1] - 0.3;
-    // a photograph that starts a storey or more above the pavement marks where the ground floor ends
-    const f1 = band && band[0] > 3 ? band[0] : floor1;
+    const f1 = floor1;
     const pk = S > 1 ? (Hh - f1) / (S - 1) : Hh, fl = (k) => (k <= 0 ? 0 : f1 + (k - 1) * pk);
-    if (S > 1 && shown(f1 - 0.1, f1)) seg(edges, e, 0, f1, L, f1);        // the band over the shopfronts
+    if (S > 1) seg(edges, e, 0, f1, L, f1);        // the band over the shopfronts
 
     // ---- the ground floor: shopfronts between pilasters, each with its door, stallriser and transom lights ----
-    if (S > 1 && shown(0, f1)) {
+    if (S > 1) {
       const per = Math.max(1, Math.round(5.2 / span)), shops = Math.ceil(bays / per), pw = 0.24;
       const fascia = f1 - 0.6, glassTop = f1 > 4 ? f1 - 1.45 : fascia - 0.15, stall = 0.55;
       seg(lines, e, 0, fascia, L, fascia); seg(lines, e, 0, fascia - 0.1, L, fascia - 0.1);
@@ -220,8 +173,8 @@ export function frontGeometry(it, mPerUnit) {
     }
 
     // ---- the upper floors ----
-    const upper = S > 1 && shown(f1, Hh);
-    for (let k = 2; k < S; k++) if (shown(fl(k) - 0.2, fl(k))) { seg(lines, e, 0, fl(k), L, fl(k)); seg(lines, e, 0, fl(k) - 0.14, L, fl(k) - 0.14); }   // a string course at each floor
+    const upper = S > 1;
+    for (let k = 2; k < S; k++) { seg(lines, e, 0, fl(k), L, fl(k)); seg(lines, e, 0, fl(k) - 0.14, L, fl(k) - 0.14); }   // a string course at each floor
     for (let j = 0; j < bays; j++) {
       const c = span * (j + 0.5);
       if (f.kind === "oriel" && upper) {
@@ -245,7 +198,6 @@ export function frontGeometry(it, mPerUnit) {
         continue;
       }
       for (let k = 1; k < S; k++) {
-        if (!shown(fl(k), fl(k) + pk)) continue;
         const y0 = fl(k) + 0.85, y1 = Math.min(fl(k) + pk - 0.5, y0 + 1.9);
         if (y1 - y0 < 0.6) continue;
         if (f.kind === "pair") {
@@ -292,7 +244,6 @@ export function frontGeometry(it, mPerUnit) {
       } else if (f.kind !== "oriel" && L > 6) { seg(lines, e, 0.35, f1, 0.35, Hh); seg(lines, e, L - 0.35, f1, L - 0.35, Hh); }
     }
     // ---- the top of the wall ----
-    if (!shown(Hh, H)) return;
     if (!F.cornice) { seg(lines, e, 0, H - 0.25, L, H - 0.25); seg(lines, e, 0, Hh, L, Hh); return; }   // a coping and a band under it
     // the cornice: a shelf standing out from the top of the wall, on brackets where it is a heavy one
     {
@@ -338,7 +289,7 @@ export function frontGeometry(it, mPerUnit) {
       }
     }
   }
-  return { lines, edges, tris, skins };
+  return { lines, edges, tris };
 }
 
 // The compass bearing a camera should stand off at to see the fronts: toward the one front, or between two.
