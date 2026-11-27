@@ -258,8 +258,8 @@ export const placeStories: Record<string, PlaceStory> = {
   // Garden", by Bridgette Kelly and Tristan Jumeau. The account is the dossier's, shortened; its statements
   // were not checked again for this demonstration. The council minutes are given as the dossier's annotated
   // bibliography quotes them. The photographs are the dossier's, each captioned there only "Vancouver
-  // Archives" and a year: their reference numbers and rights are not recorded, so the images are kept out of
-  // the repository (.gitignore) and are on the machine this was made on only.
+  // Archives" and a year: their reference numbers and rights are not recorded, and still need tracing to
+  // their archive records.
   vandusen: {
     city: 'Vancouver, BC',
     title: 'Underneath the garden',

@@ -10,10 +10,3 @@ node_modules
 dist
 *.local
 *.log
-
-# a photograph on trial in the study, kept out of the repository until its archive record and rights are known
-public/images/study/ioco-refinery.jpg
-
-# images taken from a site history dossier for the study's VanDusen demo: kept out of the repository until each
-# is traced to its archive record and its rights are known
-public/images/study/vandusen/

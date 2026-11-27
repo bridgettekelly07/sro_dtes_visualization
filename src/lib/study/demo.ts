@@ -32,8 +32,7 @@ export interface Reading {
 
 // A third photograph, of a place outside the Downtown Eastside, to try the study on a map drawn from open
 // data (scripts/build-place.mjs). Its archive record has not been given: the credit is only what is stamped
-// on the print. Until its source and rights are recorded the image is kept out of the repository (.gitignore),
-// so it is on the machine it was tried on and not on the published site, where this sample is left out.
+// on the print, and its source and rights still need recording.
 const ioco: { photo: Photo; reading: Reading } = {
   photo: {
     file: 'study/ioco-refinery.jpg',
@@ -102,7 +101,7 @@ export const dtesSamples: { photo: Photo; reading: Reading }[] = [
 
 // A photograph from a site history dossier (Kelly and Jumeau, "Underneath VanDusen Botanical Garden"), to try
 // the study on a second place. The dossier captions it only "Vancouver Archives, 1980": its reference
-// number and rights are not recorded, so the image is kept out of the repository (.gitignore).
+// number and rights are not recorded, and still need tracing to its archive record.
 const vandusen: { photo: Photo; reading: Reading } = {
   photo: {
     file: 'study/vandusen/garden-aerial-1980.jpg',
