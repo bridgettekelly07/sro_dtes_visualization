@@ -15,19 +15,35 @@ npm run check    # type-check
 
 ## Study a photograph
 
-The page's one AI component, for now. A visitor adds an archival photograph and the map retraces it, in
-three steps (`src/lib/study/PhotoStudy.svelte`):
+The page's one AI component, for now (`src/lib/study/PhotoStudy.svelte`). A visitor adds an archival
+photograph and the map is built around it at once, with no steps between:
 
-1. **Add** a photograph, or try one of two from the project's own archive.
-2. **Check** what was read from it, and the year, place and direction proposed; correct anything.
-3. **Retrace**: the map goes to the city of that year, stands where the camera stood and looks the way it
-   looked, with the SRO hotels of that year in red; the panel lists the hotels in front of the camera and
-   what each is now, the hotels nearby, and the cards of that time.
+- In the Downtown Eastside, the story's map goes to the city of that year, stands where the camera stood
+  and looks the way it looked, with the SRO hotels of that year in red; the panel lists the hotels in front
+  of the camera and what each is now, the hotels nearby, and the cards of that time.
+- Anywhere else, a map of that place drawn from open data, with a handful of numbered points picked out on
+  it. Choosing a point tells what the sources say of it (`src/lib/study/places.ts`, each statement with its
+  source and how the point was placed).
 
-The reading in step 2 is meant to be an AI model's, and no model is connected yet. The two archive
-photographs carry readings written by hand ahead of time (`src/lib/study/demo.ts`), marked DEMO; a
-visitor's own photograph is not read, stays in their browser, and takes its year and place from them.
-Step 3 is worked out from the project's own data (`placePhoto` in `MapStory.svelte`).
+A place's storyline runs along the bottom of its map as a line of numbered points, the chapter rail turned
+on its side. Choosing a point redraws the place as it stood then (`src/lib/study/scenes.ts`): forest where
+it had not been cut, only the streets and buildings there yet, and what has since gone put back; "Today"
+ends the line. The scenes are staged by rule from the sources' account, not surveyed, and each says what it
+assumes.
+
+Where and when a photograph was taken is meant to be read from it by an AI model, and no model is connected
+yet. The sample photographs carry readings written ahead of time (`src/lib/study/demo.ts`), marked DEMO and
+folded away under "How it was placed"; a visitor's own photograph is not read, stays in their browser, and
+they are asked its year and place before the map is built.
+
+A photograph can be dropped anywhere on the page. One taken outside the Downtown Eastside is retraced on
+a map of its own place, drawn from open data in the same manner (`src/lib/study/PlaceMap.svelte`). A place
+is drawn ahead of time by `node scripts/build-place.mjs <slug> "<name>" <west> <south> <east> <north>`,
+which fetches OpenStreetMap and open terrain tiles and writes `public/data/places/<slug>.json`; Ioco is the
+one drawn so far. Such a map shows the ground and what is mapped there today, not what stood in the past:
+the nearest it comes is to draw solid the buildings inside a mapped heritage conservation area and the rest
+faint. A map of a photograph's own time would need a plan of that time traced onto the ground, as Goad's
+atlas was for the Downtown Eastside.
 
 Two things are switched off in `MapStory.svelte` while this is developed, each by one flag, with their code
 and data kept: the hotels' side stories (`SIDE_STORIES`) and the question box below (`ASK_BOX`).

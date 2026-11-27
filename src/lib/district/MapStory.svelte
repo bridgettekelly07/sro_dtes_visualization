@@ -482,13 +482,9 @@
 
   // ---- A photograph studied (src/lib/study): the map is built around its year, its place and its view ----
   // The map goes to the latest card at or before the photograph's year (the city as the story draws it
-  // then), turns the SRO hotels standing by that year red, stands the photograph where it was taken and,
-  // where the camera's direction is known, stands behind that place looking the same way, with the view
-  // drawn on the ground as a wedge.
+  // then), turns the SRO hotels standing by that year red and, where the camera's
+  // direction is known, opens from behind the place it was taken, looking the same way.
   let photo = $state<PlacedPhoto | null>(null)
-  let photoPin = $state<{ x: number; y: number; on: boolean; wedge: string } | null>(null)
-  const VIEW_HALF = 28   // degrees either side of the camera's bearing
-  const VIEW_REACH = 150   // metres the wedge is drawn out to
   // a click on the map is being waited for, to say where a photograph was taken
   let placing = $state<((at: { lon: number; lat: number }) => void) | null>(null)
   let pendingView: { at: number; view: object } | null = null
@@ -560,32 +556,7 @@
     placing = null
     clearAsked()
   }
-  // where the photograph stands on the screen, followed as the camera moves
-  $effect(() => {
-    const p = photo
-    if (!p) { photoPin = null; return }
-    let frame = 0
-    let last = ''
-    const tick = () => {
-      const q = map?.screenOf(p.lon, p.lat, 0)
-      // the view as a wedge on the ground, from the camera's place out along its bearing
-      let wedge = ''
-      if (p.bearing != null && q) {
-        const kx = 111_320 * Math.cos((p.lat * Math.PI) / 180)
-        const arc = [-1, -0.5, 0, 0.5, 1].map((k) => {
-          const a = ((p.bearing! + k * VIEW_HALF) * Math.PI) / 180
-          return map?.screenOf(p.lon + (Math.sin(a) * VIEW_REACH) / kx, p.lat + (Math.cos(a) * VIEW_REACH) / 111_200, 0)
-        })
-        if (arc.every((c) => c?.on)) wedge = [q, ...arc].map((c) => `${Math.round(c!.x)},${Math.round(c!.y)}`).join(' ')
-      }
-      const next = { x: Math.round(q?.x ?? 0), y: Math.round(q?.y ?? 0), on: !!q?.on, wedge }
-      const key = `${next.x},${next.y},${next.on},${wedge}`
-      if (key !== last) { last = key; photoPin = next }
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  })
+
   const cardsById = $derived(new Map(story.flatMap((c) => c.stops.map((s) => [s.id, { title: s.title, kicker: s.kicker, chapter: numberOf(c.chapterId) }] as const))))
   let lastShown: { lon: number; lat: number; bearing: number; parts: Part[]; minBase: number; piles?: boolean; fill?: string; faint?: boolean }[] = []
 
@@ -1458,23 +1429,6 @@
       </p>
     {/if}
   </div>
-
-  <!-- a photograph placed on the map: it stands on a stem where it was taken, and follows the map -->
-  {#if photo && photoPin?.wedge}
-    <svg class="pointer-events-none fixed inset-0 z-10 h-full w-full" aria-hidden="true">
-      <polygon points={photoPin.wedge} fill="#1f1f1f" fill-opacity="0.1" stroke="#1f1f1f" stroke-width="1.2" stroke-dasharray="6 4" />
-    </svg>
-  {/if}
-  {#if photo && photoPin?.on}
-    <div class="pointer-events-none fixed z-20" style="left: {photoPin.x}px; top: {photoPin.y}px">
-      <div class="absolute bottom-0 left-0 flex -translate-x-1/2 flex-col items-center">
-        <img src={photo.url} alt="The photograph placed here, {photo.year}" class="h-24 w-auto max-w-40 border-2 border-white object-cover shadow-md grayscale" />
-        <span class="font-display bg-[#1f1f1f] px-1.5 py-0.5 text-[10px] tracking-wide text-white tabular-nums">{photo.year}</span>
-        <span class="block h-10 w-px bg-[#1f1f1f]"></span>
-        <span class="block h-1.5 w-1.5 rounded-full bg-[#1f1f1f]"></span>
-      </div>
-    </div>
-  {/if}
 
   <!-- a side story's places, as numbered markers that follow the map -->
   {#if side}
