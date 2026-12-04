@@ -21,7 +21,7 @@
    */
   import { drawnHotels, nearestHotel } from '../ask/hotels'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
-  import { samples, type Reading } from './demo'
+  import { prerun, samples, type Reading } from './demo'
   import type { StudyReply } from './types'
   import type { StoryReply } from './storyTypes'
   import PlaceMap from './PlaceMap.svelte'
@@ -194,6 +194,7 @@
     drawFail = ''
     draft = null
     looking = ''
+    ahead = ''
     drafting = false
     draftFail = ''
     turn++
@@ -354,6 +355,24 @@
     bearing = s.reading.bearing
     build()
   }
+  /** A photograph a model went through ahead of time (demo.ts): its reading, its map and its drafted history are opened as they were kept, and nothing is sent anywhere. */
+  let ahead = $state('')
+  async function tryPrerun(k: number) {
+    reset()
+    const s = prerun[k], mine = turn, from = `${base.replace(/images\/$/, '')}data/places/${s.slug}`
+    try {
+      const [r, d] = await Promise.all([fetch(`${from}.reading.json`), fetch(`${from}.story.json`)])
+      if (!r.ok || mine !== turn) return
+      const c = (await r.json()) as Pick<Kept, 'year' | 'at' | 'bearing' | 'ai' | 'made' | 'undated' | 'assumed'> & { read: string }
+      image = base + s.file
+      caption = { title: s.title, credit: s.credit, url: '' }
+      ai = c.ai; made = c.made; year = c.year; at = c.at; bearing = c.bearing; undated = c.undated; assumed = c.assumed ?? []
+      if (ai) reading = { evidence: ai.evidence, year: c.year, yearNote: ai.yearNote, place: c.at, bearing: c.bearing, caution: ai.caution || undefined }
+      ahead = c.read
+      build()
+      if (d.ok) { draft = (await d.json()) as StoryReply; looking = draft.looking ?? '' }
+    } catch { /* the files are not there: the panel stays as it was */ }
+  }
   // A photograph can be dropped anywhere on the page, whether or not the panel is open.
   let dragging = $state(false)
   const hasFile = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')
@@ -470,11 +489,18 @@
               <span class="mt-1 block text-[11px] leading-snug text-[var(--ink-2)]">{s.photo.title}</span>
             </button>
           {/each}
+          {#each prerun as s, k (s.file)}
+            <button type="button" onclick={() => tryPrerun(k)} class="group cursor-pointer text-left {missing[s.file] ? 'hidden' : ''}">
+              <img src={base + s.file} alt={s.alt} onerror={() => (missing = { ...missing, [s.file]: true })} class="h-24 w-full object-cover grayscale group-hover:opacity-80" />
+              <span class="mt-1 block text-[11px] leading-snug text-[var(--ink-2)]">{s.title} <span class="font-display ml-0.5 bg-[#1f1f1f] px-1 py-0.5 text-[9px] tracking-wide text-white uppercase">Read by AI</span></span>
+            </button>
+          {/each}
         </div>
+        <p class="mt-2 text-[10px] leading-snug text-[var(--ink-3)]">The one marked “Read by AI” was put through an AI model ahead of time: it read the photograph, a map of the place was drawn, and it drafted a site history laid out on that map. It opens as it came out, unchecked, and nothing is sent anywhere when you open it.</p>
         {#if endpoint}
           <p class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">A photograph of your own is sent to an AI model to be read: what its signs say, what can be seen, and what an archive’s record says of it, given by you or searched for. This site’s server keeps no copy; once it is on the map a small copy is kept in this browser, as your collection. The model’s provider handles it under its own terms. The model never gives coordinates: it chooses a place from the project’s own list, or names one for OpenStreetMap’s gazetteer to find, and a map of a place not yet drawn is drawn from open data. Its reading is shown in full, unchecked. The one above was placed ahead of time, by hand.</p>
         {:else}
-          <p class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">No AI model is connected here. This photograph was placed ahead of time, to show how the study works. A photograph of your own is not read, and stays in this browser: you are asked its year and place.</p>
+          <p class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">No AI model is connected here. These photographs were prepared ahead of time, to show how the study works. A photograph of your own is not read, and stays in this browser: you are asked its year and place.</p>
         {/if}
       {:else if view === 'reading'}
         <img src={image} alt="The photograph being read" class="max-h-48 w-full object-contain grayscale" />
@@ -591,10 +617,13 @@
                 The map beneath is the place as mapped today; nothing is redrawn as it stood.
               </p>
               {#if story.note}<details class="mt-1.5"><summary class="font-display cursor-pointer text-[10px] tracking-wide uppercase">What it could not find, and where its pages disagree</summary><p class="mt-1">{story.note}</p></details>{/if}
-              {#if draft.looking}<p class="mt-1.5">Researched around what you said you were looking for. That was treated as questions, not as fact: the note above says which of them the pages bear out.</p>{/if}
+              {#if draft.looking && !ahead}<p class="mt-1.5">Researched around what you said you were looking for. That was treated as questions, not as fact: the note above says which of them the pages bear out.</p>{/if}
+              {#if ahead}<p class="mt-1.5">This photograph was read and its history drafted ahead of time, on {ahead}, and is shown as it came out. {#if draft.looking}What the researcher said they were looking for:{/if}</p>{#if draft.looking}<p class="mt-1 border-l border-black/20 pl-2 italic">{draft.looking}</p>{/if}{/if}
+              {#if storyEndpoint && !ahead}
               <label for="study-looking" class="font-display mt-2 block text-[10px] tracking-wide uppercase">What you are looking for here</label>
               <textarea id="study-looking" bind:value={looking} rows="3" maxlength="1500" placeholder="The argument you expect this place to make, or what you know of it. The next draft is researched around it, and says what it could not support." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-xs leading-snug outline-none placeholder:text-[var(--ink-3)] focus:border-[#8e4233]"></textarea>
               <button type="button" onclick={() => draftStory(turn, true)} disabled={drafting} class="font-display mt-1.5 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)] disabled:opacity-40">{drafting ? 'Drafting again…' : looking.trim() ? 'Draft it again, around this' : 'Draft it again'}</button>
+              {/if}
             </div>
           {/if}
           {#if story && !point}

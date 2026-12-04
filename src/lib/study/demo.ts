@@ -134,3 +134,11 @@ const vandusen: { photo: Photo; reading: Reading } = {
  */
 export const samples: { photo: Photo; reading: Reading }[] = [vandusen]
 export const heldBack = [ioco]
+
+/**
+ * A photograph a model has already been through, kept as it came out: its reading, the map drawn for it and
+ * the site history drafted for it are files beside the place's map (public/data/places/<slug>.reading.json,
+ * .story.json). It shows what the study does with a model connected, on a site that has none. Nothing in it
+ * has been checked, and it says so wherever it is shown.
+ */
+export const prerun = [{ file: ioco.photo.file, title: ioco.photo.title, alt: ioco.photo.alt, credit: `${ioco.photo.credit}, ${ioco.photo.ref}`, slug: 'x-ioco-port-moody-metro-vancouver-regional-distric' }]
