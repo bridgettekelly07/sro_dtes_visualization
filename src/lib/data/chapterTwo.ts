@@ -204,8 +204,8 @@ export const chapterTwo: MapChapter = {
       kicker: '1900 to 1914',
       title: 'The hotels go up',
       text: [
-        'Block by block along Hastings, Cordova, Powell, Carrall and Main, the hotels go up: small single rooms over shops and bars, with shared washrooms down the hall.',
-        'Of the 128 buildings on the City\'s list of SRO hotels whose year of building is recorded, 110 went up between 1901 and 1914. Between them they hold almost 5,000 of today\'s rooms.',
+        'Block by block along Hastings, Cordova, Powell, Carrall and Main, the hotels go up: single rooms over shops and bars, with shared washrooms down the hall.',
+        'Of the 128 SRO hotels whose year of building is recorded, 110 go up between 1901 and 1914. They hold almost 5,000 of today\'s rooms.',
       ],
       view: { lon: -123.0985, lat: 49.2808, dist: 2600, theta: SOUTH, phi: 0.75 },
       sites: [],
@@ -230,8 +230,8 @@ export const chapterTwo: MapChapter = {
       kicker: '1900s',
       title: 'Built for travellers',
       text: [
-        'Vancouver is the end of the line: passengers come off the Canadian Pacific\'s trains and the steamships from Asia. Hundreds of hotels and rooming houses go up within walking distance of the piers to put them up.',
-        'In the years that follow, it is loggers, miners and seamen, working away and coming back between jobs, who make them home.',
+        'Vancouver is the end of the line. Passengers come off the Canadian Pacific\'s trains and the steamships from Asia, and hundreds of hotels and rooming houses go up within walking distance of the piers.',
+        'Soon it is loggers, miners and seamen, back between jobs, who make them home.',
       ],
       // one of those hotels, followed through its own history
       sideStory: {

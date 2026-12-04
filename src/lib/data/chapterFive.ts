@@ -165,6 +165,11 @@ export const GUIDEWAY = `The SkyTrain's elevated guideway is modelled on OpenHis
 const OHM = `The fair is drawn as OpenHistoricalMap's mappers reconstructed it from site plans and photographs (CC0): its pavilions and stands, dark, raised as low blocks at 8 m (or 4.5 m a storey where the map gives storeys), its monorail and people mover as solid lines and its gondolas dashed. The project has not checked it pavilion by pavilion.`
 
 // Hotels the reports of 1986 name as putting tenants out for the fair: the Patricia, the Metropole and the Dominion
+// a loose gathering at the Carnegie's corner door, on the Main and Hastings corner: placed by rule, not from a record
+const carnegieDoor: [number, number][] = Array.from({ length: 34 }, (_, k) => {
+  const a = k * 2.399963, r = 4 + 3.1 * Math.sqrt(k)
+  return [landmarks.carnegie.lon + 0.00017 + (Math.cos(a) * r) / 72_600, landmarks.carnegie.lat + 0.00012 + (Math.sin(a) * r * 0.6) / 111_200]
+})
 const EVICTING = /^(PATRICIA HOTEL|METROPOLE HOTEL|DOMINION HOTEL)$/
 
 export const chapterFive: MapChapter = {
@@ -203,8 +208,8 @@ export const chapterFive: MapChapter = {
       kicker: '1973',
       title: 'Naming the Downtown Eastside',
       text: [
-        'For decades the city has called the district Skid Road. In 1973 the people who live in it form the Downtown Eastside Residents Association, with Bruce Eriksen as its organizer, and give their neighbourhood a name of its own.',
-        'The hotels are its housing, and the association\'s first fight is to make them safe.',
+        'The city calls the district Skid Road. In 1973 the people who live in it form the Downtown Eastside Residents Association, and give their neighbourhood a name of its own.',
+        'The hotels are its housing. The association\'s first fight is to make them safe.',
       ],
       view: { lon: -123.1000, lat: 49.2810, dist: 2400, theta: SOUTH, phi: 0.76 },
       sites: ['skid-road', 'dtes'],
@@ -235,8 +240,8 @@ export const chapterFive: MapChapter = {
       kicker: '1974 to 1976',
       title: 'The Fire By-law',
       text: [
-        'Hotel fires kill tenants, and the residents\' association presses the City to act. From mid-1974 the City enforces its Fire By-law on the hotels: owners must bring their buildings up to the by-law\'s fire safety standards, starting with the Downtown Eastside\'s hotels of more than twenty rooms.',
-        'Most owners pay for the work. Others close their hotels, convert them or tear them down rather than pay, and the rooms go with them.',
+        'Hotel fires kill tenants, and the residents\' association presses the City to act. From mid-1974 the City enforces its Fire By-law, starting with hotels of more than twenty rooms.',
+        'Most owners pay for the work. Others close, convert or demolish their hotels, and the rooms go with them.',
       ],
       view: { lon: -123.0990, lat: 49.2822, dist: 1250, theta: SOUTH, phi: 0.8 },
       sites: [],
@@ -279,13 +284,15 @@ export const chapterFive: MapChapter = {
       models: [['viaducts', 'viaducts-1972']],
       faint: backdrop(1980),
       growth: { from: 1980, to: 1980, buildings: city(1980, DARK) },
+      // people at the doors again: a sign for the centre in use, not a count
+      crowd: { points: carnegieDoor, r: 6, after: 3500 },
       context: {
         lines: [],
         names: [],
         streets,
         streetFill,
         streetStyle,
-        note: `The dark building is the Carnegie, as it stands today; white since it stopped being the main library in 1957, it is dark again here. Today's SRO hotels standing by 1980 are red. The phrase "the living room of the Downtown Eastside" is how the centre has long been described; its first use is not traced here. ${CITY} ${SHORE}`,
+        note: `The dots at the corner are a sign for people using the centre again; they are not a count and no one of them is a person recorded. The dark building is the Carnegie, as it stands today; white since it stopped being the main library in 1957, it is dark again here. Today's SRO hotels standing by 1980 are red. The phrase "the living room of the Downtown Eastside" is how the centre has long been described; its first use is not traced here. ${CITY} ${SHORE}`,
         sourceId: 'cov-carnegie-page',
       },
       eventId: 'carnegie-centre',
@@ -295,8 +302,8 @@ export const chapterFive: MapChapter = {
       kicker: '11 December 1985',
       title: 'The SkyTrain',
       text: [
-        'The city builds for the fair. On 11 December 1985 the SkyTrain opens, from Waterfront to New Westminster: in tunnel under downtown, then up on its guideway past the stadium and out along Terminal Avenue, a few blocks south of the hotels.',
-        'A new Cambie Bridge opens three days before it, and Pacific Boulevard is laid along the north shore of False Creek.',
+        'The city builds for the fair. On 11 December 1985 the SkyTrain opens from Waterfront to New Westminster, passing a few blocks south of the hotels.',
+        'A new Cambie Bridge opens three days before it.',
       ],
       view: { lon: -123.1060, lat: 49.2790, dist: 2800, theta: SOUTH, phi: 0.75 },
       sites: ['waterfront-station', 'main-station'],
@@ -325,7 +332,7 @@ export const chapterFive: MapChapter = {
       kicker: '2 May to 13 October 1986',
       title: 'A world\'s fair',
       text: [
-        'Expo 86 opens on 2 May on 67 hectares along the north and east shores of False Creek: six colour zones of pavilions, theatres and rides, joined by a monorail, with the Canada Pavilion on the inlet at the foot of Howe Street.',
+        'Expo 86 opens on 2 May on 67 hectares along False Creek, with the Canada Pavilion on the inlet.',
         'The fair is a few blocks from the hotels, and millions of visitors are expected.',
       ],
       view: { lon: -123.1070, lat: 49.2790, dist: 2900, theta: SOUTH, phi: 0.74 },
@@ -355,12 +362,12 @@ export const chapterFive: MapChapter = {
       kicker: 'February and March 1986',
       title: 'Evicted for the fair',
       text: [
-        'Long-term tenants are evicted so their rooms can be let to visitors. An estimated 700 to 1,000 residents are put out, mostly in February and March, before the fair opens.',
-        'At the Patricia, some fifty or sixty residents are given a week to go. Olaf Solheim, who had lived there for decades, dies within weeks of being moved.',
+        'Long-term tenants are evicted so their rooms can be let to visitors: an estimated 700 to 1,000 residents, mostly in February and March, before the fair opens.',
         'Almost all the hotels go back to housing within a year. The people who lived in them do not all come back.',
       ],
       view: { lon: -123.1010, lat: 49.2795, dist: 2300, theta: SOUTH, phi: 0.77 },
-      sites: ['patricia'],
+      // no one hotel is picked out for now: the Patricia's mark and the three darker hotels are left off
+      sites: [],
       routes: ['cpr-main-5', ...skytrainIds],
       railLaid: true,
       land: 'today',
@@ -369,7 +376,7 @@ export const chapterFive: MapChapter = {
       models: [['expo-grounds', 'science-world-1986'], ['expo-grounds', 'bc-place-1986'], ['viaducts', 'viaducts-1972'], ['guideway', 'skytrain-1985']],
       arrivals: trains(1500),
       faint: backdrop(1986),
-      growth: { from: 1986, to: 1986, buildings: [...city(1986, undefined, (h) => (EVICTING.test(h.name) ? DARK : RED)), ...pavilions] },
+      growth: { from: 1986, to: 1986, buildings: [...city(1986), ...pavilions] },
       // the residents leave the hotels, walking out away from the fair: one figure for about five people
       scatter: { from: hotelsBy(1986).map((h) => ({ lon: h.lon, lat: h.lat, weight: ((h as { rooms?: number }).rooms ?? 20) * (EVICTING.test(h.name) ? 4 : 1) })), count: 170, away: fairCentre, reach: [500, 1300], ms: 9000, delay: 1800 },
       stat: { value: '700–1,000', label: 'residents evicted, mostly in February and March 1986', after: 2500 },

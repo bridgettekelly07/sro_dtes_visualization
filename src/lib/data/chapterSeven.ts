@@ -12,7 +12,7 @@ import { hotelStories } from './hotelStories'
 import { inRing } from './district1912'
 import landmarks from './landmarks.json'
 import { BRIDGES86, CITY, DARK, GUIDEWAY, RED, SHORE, SOUTH, corner, edges, hotels, lateCity, landmark, rail, skytrainIds, streetFill, streetStyle, streets } from './chapterFive'
-import { redevelopment, woodwardsKept, woodwardsNew } from './chapterSix'
+import { redevelopment, woodwardsKept, woodwardsNew, woodwardsStore } from './chapterSix'
 import { chapterSevenPhotos } from './chapterSevenPhotos'
 
 const { standingBy, backdrop } = lateCity
@@ -40,7 +40,7 @@ const city = (year: number, o: Opts = {}): GrowthBuilding[] => [
   ...standingBy(year).filter((b) => !pickedRings.some((r) => inRing(centre(b).lon, centre(b).lat, r)) && !(year >= 2010 && (b.built ?? 0) >= 2004 && inRing(b.lon, b.lat, woodwardsBlock))),
   ...landmark('carnegie-1903'),
   ...landmark('bcer-1912'),
-  ...(o.store ? landmark('woodwards-1903') : []),
+  ...(o.store ? woodwardsStore() : []),
   ...(year >= 2010 ? redevelopment : []),
   // a building with no year in the records is drawn where a source places it in these years (the Carl Rooms, bought in 2007)
   ...listed.filter((h) => (h.built ?? (wasBought(h) ? 0 : 9999)) <= year).map((h) => ({ ...h, fill: o.bought && wasBought(h) ? DARK : (o.hotels ?? RED) })),
@@ -80,7 +80,7 @@ export const chapterSeven: MapChapter = {
     { id: 'overdose', label: 'Overdose emergency, 2016', ring: 420, lon: corner.mainHastings[0] - 0.0012, lat: corner.mainHastings[1] + 0.0004, located: false, basis: 'A ring over the blocks around Main and Hastings, not a boundary: the emergency was declared for the whole province.' },
     { id: 'balmoral', label: 'Balmoral Hotel', stem: 26, lon: balmoral.lon, lat: balmoral.lat, located: true, basis: 'The Balmoral, 159 East Hastings: the footprint nearest that address along the north side of the block.' },
     { id: 'regent', label: 'Regent Hotel', stem: 14, lon: regent.lon, lat: regent.lat, located: true, basis: 'The Regent, 160 East Hastings: the footprint at that address on the south side of the block.' },
-    { id: 'winters', label: 'Winters Hotel, 203 Abbott', stem: 20, lon: winters.lon, lat: winters.lat, located: true, basis: 'The Winters Hotel, 203 Abbott Street at Water Street: the footprint on the east side of Abbott at the Water Street end of the block, picked by address.' },
+    { id: 'winters', label: 'Winters Hotel, 203 Abbott', stem: 20, lon: winters.lon, lat: winters.lat, located: true, basis: 'The Winters Hotel, 203 Abbott Street at Water Street: the footprint on the west side of Abbott at Water Street, beside the Gastown Hotel, picked by address.' },
     { id: 'encampment', label: 'East Hastings encampment', stem: 12, lon: (corner.mainHastings[0] + columbiaHastings[0]) / 2, lat: corner.mainHastings[1] + 0.0001, located: true, basis: 'East Hastings Street between Columbia and Main streets, the block cleared on the first day of the removal by Global News\'s account.' },
   ],
   routes: [],
@@ -111,8 +111,8 @@ export const chapterSeven: MapChapter = {
       kicker: '2006 to 2010',
       title: "Woodward's rebuilt",
       text: [
-        'Eighteen months after buying the building, the City picks a developer for the block. In 2006 the store is demolished, all but its oldest corner at Hastings and Abbott. In 2010 the block reopens as a mix: two towers of market condominiums, shops, a university arts school and social housing, with a red "W" turning above it again.',
-        'The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are: a little over a quarter.',
+        'In 2006 the store is demolished, all but its oldest corner. In 2010 the block reopens: two towers of market condominiums, shops, a university arts school and social housing.',
+        'The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are.',
       ],
       view: { lon: -123.1079, lat: 49.2829, dist: 640, theta: SOUTH - 0.45, phi: 1.08 },
       sites: ['woodwards-rebuilt'],
@@ -121,10 +121,10 @@ export const chapterSeven: MapChapter = {
       growth: { from: 2010, to: 2010, buildings: [...city(2009).filter((b) => !((b.built ?? 0) >= 2004 && inRing(b.lon, b.lat, woodwardsBlock))), ...woodwardsKept.map((b) => ({ ...b, fill: DARK }))] },   // today's footprints of the new buildings would stand in the way of their rising
       // the store stands dark and comes down around its oldest corner, which stays; the towers, the lower
       // buildings and the W rise in its place
-      clear: { old: landmark('woodwards-1903'), then: woodwardsNew, fill: DARK, at: 3000, ms: 3200 },
+      clear: { old: woodwardsStore(), then: woodwardsNew, fill: DARK, at: 3000, ms: 3200 },
       stat: { value: '200 of 736', label: 'homes are non-market; the squat demanded all of them', after: 9500 },
       context: context(
-        `Checked 20 November 2026: the count of homes is The Tyee's (25 February 2015): 536 market condominiums and 200 below-market units, 125 of them single rooms at the shelter rate and 75 with rent geared to income. An earlier version said about a fifth, CBC's figure, which may be measured differently. The dark store that comes down is Woodward's as Goad's 1912 atlas draws it, at an assumed 20 m. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The dark "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm. The dates and the developer's selection are as CBC News gave them in 2022.`,
+        `Checked 20 November 2026: the count of homes is The Tyee's (25 February 2015): 536 market condominiums and 200 below-market units, 125 of them single rooms at the shelter rate and 75 with rent geared to income. An earlier version said about a fifth, CBC's figure, which may be measured differently. The dark store that comes down is Woodward's as it had grown to stand: the block from Hastings to Cordova, and from Abbott west to the older buildings at the Cambie end, at the height of its surviving corner; neither is from a plan of the store. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The dark "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm. The dates and the developer's selection are as CBC News gave them in 2022.`,
         'cbc-woodsquat-2022',
       ),
       eventId: 'olympics-woodwards',
@@ -162,6 +162,8 @@ export const chapterSeven: MapChapter = {
       sites: ['overdose'],
       ...base,
       faint: backdrop(2016),
+      // the same spreading mark as the emergency of 1997, from the same corner
+      highlight: { from: corner.mainHastings, ms: 6000 },
       growth: { from: 2016, to: 2016, buildings: city(2016) },
       context: context(
         `The ring is a label over the blocks around Main and Hastings, not a boundary: the emergency was declared for all of British Columbia. That it fell hardest on these blocks is the chapter's reading, after the health emergency of 1997; no figure for the neighbourhood is given here, and the hotels are red as where the rooms are, not as a map of deaths.`,
@@ -201,7 +203,7 @@ export const chapterSeven: MapChapter = {
         'The City has the building pulled down within days. During the demolition the bodies of two residents, Mary Ann Garlow and Dennis Guay, are found in the ruins.',
         'A coroner\'s inquest in 2024 hears that the sprinklers, not reset after a fire three days earlier, never came on.',
       ],
-      view: { lon: -123.1064, lat: 49.2834, dist: 620, theta: SOUTH, phi: 0.68 },
+      view: { lon: -123.1068, lat: 49.2835, dist: 560, theta: SOUTH, phi: 0.68 },
       sites: ['winters'],
       ...base,
       faint: backdrop(2022),
@@ -210,7 +212,7 @@ export const chapterSeven: MapChapter = {
       clear: { old: [picked('winters')], then: [], fill: DARK, at: 5200, ms: 2400 },
       stat: { value: '140', label: 'people displaced from the building; two died', after: 8500 },
       context: context(
-        `Checked 20 November 2026: the card now follows the Global News page cited: 140 people displaced from the building, five in hospital, two dead, and sprinklers that never deployed, not having been reset straight after the earlier fire. An earlier version gave 71 residents, which is not on that page. The dark building is the Winters Hotel at 203 Abbott Street, picked by address; the charcoal is the fire, and the building comes down as it was demolished that month. The account is from Global News's reporting of April 2022 and of the coroner's inquest, whose verdict of 5 February 2024 ruled both deaths accidental: the sprinklers had been ordered reset on 8 April and never deployed. One report gives 71 residents displaced from the Winters; another gives 140, counting the hotel next door. CBC's reporting, first used here, could only be read in summary. The Balmoral and the Regent, closed, are grey.`,
+        `Checked 20 November 2026: the card now follows the Global News page cited: 140 people displaced from the building, five in hospital, two dead, and sprinklers that never deployed, not having been reset straight after the earlier fire. An earlier version gave 71 residents, which is not on that page. The dark building is the Winters Hotel at 203 Abbott Street, picked by address: the footprint on the west side of Abbott at Water Street, beside the Gastown Hotel (an earlier version drew it on the Dominion Hotel's footprint, across Abbott, where it could not be seen to come down); the charcoal is the fire, and the building comes down as it was demolished that month. The account is from Global News's reporting of April 2022 and of the coroner's inquest, whose verdict of 5 February 2024 ruled both deaths accidental: the sprinklers had been ordered reset on 8 April and never deployed. One report gives 71 residents displaced from the Winters; another gives 140, counting the hotel next door. CBC's reporting, first used here, could only be read in summary. The Balmoral and the Regent, closed, are grey.`,
         'global-winters-inquest-2024',
         { burnArea: winters.parts[0].ring as Ring, burnFrom: [winters.lon, winters.lat] as [number, number] },
       ),
@@ -224,15 +226,15 @@ export const chapterSeven: MapChapter = {
         'With rooms closed, burned and too dear, people are living in tents along East Hastings. More than a hundred tents line the street.',
         `On 5 April 2023 City crews, with police, begin removing the tents and structures still there, about 80 by the City's count, block by block. Shelters say they are overwhelmed.`,
       ],
-      view: { lon: -123.0996, lat: 49.2815, dist: 1000, theta: SOUTH, phi: 0.62 },
+      view: { lon: -123.1006, lat: 49.2814, dist: 620, theta: SOUTH, phi: 0.62 },
       sites: ['encampment'],
       ...base,
       faint: backdrop(2023),
       growth: { from: 2023, to: 2023, buildings: city(2023, { balmoralRegent: EMPTY, winters: null }) },
-      scatter: { from: along(columbiaHastings, corner.mainHastings, 24), count: 80, away: [-123.0999, 49.2813], reach: [300, 900], ms: 10000, delay: 2500 },
-      stat: { value: '≈ 80', label: 'tents and structures left to remove on 5 April 2023', after: 3500 },
+      scatter: { from: along(columbiaHastings, corner.mainHastings, 24), count: 80, away: [-123.0999, 49.2813], reach: [300, 900], ms: 10000, delay: 4500, standing: true },
+      stat: { value: '≈ 80', label: 'tents and structures left to remove on 5 April 2023', after: 9000 },
       context: context(
-        `Checked 20 November 2026: the card now follows the Global News page cited: more than 100 tents, about 80 tents and structures remaining by the City's count on 5 April, removed block by block from Columbia toward Main with police. An earlier version gave 180 structures at the peak, 94 taken down over two days and about a hundred police; none of those is on the page. Each grey dot is one of the 94 structures the City says its crews took down, leaving East Hastings between Columbia and Main streets, the block Global News reports cleared on the first day; the Globe and Mail gives the stretch as Main to Abbott, and the next day police closed Main to Gore. Their places along the street and where the people went are illustrative. The figures (180 structures at the peak, 94 removed) are the City's, as CBC News reported them, read in summary; the City and police gave falling assaults and fires as their reasons, and residents and advocates said the removal did more harm than good. That people were in tents because rooms were closed, burned or too dear is the chapter's argument, not the sources' wording. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
+        `Checked 20 November 2026: the card now follows the Global News page cited: more than 100 tents, about 80 tents and structures remaining by the City's count on 5 April, removed block by block from Columbia toward Main with police. An earlier version gave 180 structures at the peak, 94 taken down over two days and about a hundred police; none of those is on the page. The grey dots stand along the street before they leave. Each grey dot is one of the 94 structures the City says its crews took down, leaving East Hastings between Columbia and Main streets, the block Global News reports cleared on the first day; the Globe and Mail gives the stretch as Main to Abbott, and the next day police closed Main to Gore. Their places along the street and where the people went are illustrative. The figures (180 structures at the peak, 94 removed) are the City's, as CBC News reported them, read in summary; the City and police gave falling assaults and fires as their reasons, and residents and advocates said the removal did more harm than good. That people were in tents because rooms were closed, burned or too dear is the chapter's argument, not the sources' wording. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
         'global-decampment-2023',
       ),
       eventId: 'hastings-decampment',

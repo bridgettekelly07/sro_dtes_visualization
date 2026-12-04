@@ -18,7 +18,7 @@ const corner = districts.corners as unknown as Record<string, [number, number]>
 const photoOf = (file: string): Photo => Object.values(chapterTwoPhotos).flat().find((p) => p.file === file)!
 
 export interface Reading {
-  evidence: { text: string; kind: 'read' | 'seen' | 'inferred' }[]
+  evidence: { text: string; kind: 'read' | 'seen' | 'record' | 'inferred' }[]
   year: number
   /** How sure the date is, in the archive's words. */
   yearNote: string
@@ -127,5 +127,10 @@ const vandusen: { photo: Photo; reading: Reading } = {
   },
 }
 
-/** The photographs offered to try the study with. */
-export const samples: { photo: Photo; reading: Reading }[] = [ioco, vandusen]
+/**
+ * The photographs offered to try the study with. Ioco is kept above but not offered: its photograph is used to
+ * try the model on instead, so that Ioco is read, mapped and its history drafted from nothing (it is on no list
+ * the model is given, since the gazetteer takes its places from this one).
+ */
+export const samples: { photo: Photo; reading: Reading }[] = [vandusen]
+export const heldBack = [ioco]

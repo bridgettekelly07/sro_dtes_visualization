@@ -130,8 +130,8 @@ export const chapterThree: MapChapter = {
       kicker: '1900 to 1941',
       title: 'Three neighbourhoods',
       text: [
-        'The hotel district shares its streets with Chinatown along Pender and Carrall, with Paueru Gai, the Japanese Canadian neighbourhood along Powell Street, and with Hogan\'s Alley, the city\'s Black community, in the lane between Union and Prior.',
-        'All three grow in the same decades as the hotels, and under the same landlords\' city.',
+        'The hotel district shares its streets with Chinatown along Pender and Carrall, with Paueru Gai, the Japanese Canadian neighbourhood on Powell Street, and with Hogan\'s Alley, the city\'s Black community, between Union and Prior.',
+        'All three grow in the same decades as the hotels.',
       ],
       view: { lon: -123.0985, lat: 49.2800, dist: 1700, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown', 'paueru-gai', 'hogans-alley'],
@@ -158,8 +158,8 @@ export const chapterThree: MapChapter = {
       kicker: '7 September 1907',
       title: 'The riot',
       text: [
-        'On the evening of 7 September 1907 a parade and rally of the Asiatic Exclusion League draws some 5,000 men. The crowd moves on Chinatown, breaking windows along Pender and Carrall, then marches to Powell Street, where Japanese Canadian residents hold the mob off.',
-        'The mob comes back to Chinatown a second time, and this time fires guns.',
+        'On 7 September 1907 a rally of the Asiatic Exclusion League draws some 5,000 men. The crowd moves on Chinatown, breaking windows along Pender and Carrall, then on Powell Street, where Japanese Canadian residents hold it off.',
+        'It comes back to Chinatown a second time, and fires guns.',
       ],
       view: { lon: -123.1000, lat: 49.2815, dist: 1300, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown', 'paueru-gai', 'city-hall-1907', 'powell-grounds'],
@@ -186,8 +186,8 @@ export const chapterThree: MapChapter = {
       kicker: '1 July 1923',
       title: 'Exclusion',
       text: [
-        'Law follows violence. The Chinese Immigration Act of 1 July 1923 bans virtually all Chinese immigration until its repeal in 1947. Chinatown calls the day Humiliation Day.',
-        'It separates families and leaves a bachelor society of men living alone, many of them in rooms along Pender and in the hotels around it.',
+        'Law follows violence. The Chinese Immigration Act of 1 July 1923 bans virtually all Chinese immigration until 1947. Chinatown calls the day Humiliation Day.',
+        'It separates families and leaves men living alone, many in rooms along Pender and in the hotels around it.',
       ],
       view: { lon: -123.1000, lat: 49.2796, dist: 900, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown'],
@@ -214,8 +214,8 @@ export const chapterThree: MapChapter = {
       kicker: '1931 to 1935',
       title: 'The Depression',
       text: [
-        'The Depression fills the district with unemployed men: in the hotels, and in a camp of shacks on the old mill site. In April 1935 about 1,500 strike from the federal relief camps and gather in Vancouver.',
-        'After two months of protest, on 3 June more than 1,000 of them leave on top of freight cars, bound for Ottawa.',
+        'The Depression fills the district with unemployed men: in the hotels, and in a camp of shacks on the old mill site.',
+        'In April 1935 about 1,500 strike from the federal relief camps and gather in Vancouver. On 3 June more than 1,000 leave on top of freight cars, bound for Ottawa.',
       ],
       view: { lon: -123.0960, lat: 49.2785, dist: 2600, theta: SOUTH, phi: 0.75 },
       sites: ['jungle-1931', 'cn-station'],

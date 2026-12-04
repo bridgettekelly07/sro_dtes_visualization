@@ -44,6 +44,8 @@ export interface ArchiveItem {
   /** The point it bears on most. */
   point: string
   kind: 'photograph' | 'recording' | 'newspaper' | 'document' | 'book'
+  /** In a storyline drafted by a model: why it chose this record for the point. */
+  why?: string
 }
 /**
  * A photograph of the place from an archive, shown under the point it bears on. The image is shown from the

@@ -160,7 +160,7 @@ export const chapterFour: MapChapter = {
       kicker: '1950s',
       title: 'The centre moves west',
       text: [
-        'After the war the city\'s centre drifts west, to Granville and Georgia: the department stores, the offices, the new library. Hastings and Main, the crossroads of 1911, is left behind.',
+        'After the war the city\'s centre drifts west, to Granville and Georgia. Hastings and Main, the crossroads of 1911, is left behind.',
         'The district gets a name, Skid Road. Its hotels stop being improved. The men in them are older now, and stay.',
       ],
       view: { lon: -123.1080, lat: 49.2822, dist: 3200, theta: SOUTH, phi: 0.75 },
@@ -249,7 +249,7 @@ export const chapterFour: MapChapter = {
       kicker: '1958 to 1967',
       title: 'Strathcona cleared',
       text: [
-        'In 1958 council adopts a redevelopment plan that would demolish nearly all of Strathcona. Blocks of houses are expropriated and levelled for public housing: the MacLean Park project in 1962, a new park in 1963, Raymur Place after it.',
+        'In 1958 council adopts a plan that would demolish nearly all of Strathcona. Blocks of houses are levelled for public housing: MacLean Park in 1962, a new park in 1963, Raymur Place after it.',
         'By 1967 fifteen blocks are gone. The people in them, many from Chinatown, are moved into the projects or out.',
       ],
       // framed to take in all three blocks, Raymur Place at the east
@@ -280,8 +280,8 @@ export const chapterFour: MapChapter = {
       kicker: '1967',
       title: 'The freeway',
       text: [
-        'In October 1967 council approves an elevated eight-lane freeway down Carrall Street through Chinatown, the first piece of a system along the waterfront and out along Prior Street. Strathcona\'s residents, led by Mary Lee Chan, form the Strathcona Property Owners and Tenants Association.',
-        'They win a federal freeze on renewal funds. In January 1968 council rescinds the Carrall Street route.',
+        'In October 1967 council approves an elevated eight-lane freeway down Carrall Street through Chinatown. Strathcona\'s residents, led by Mary Lee Chan, organize against it.',
+        'They win a federal freeze on renewal funds. In January 1968 council rescinds the route.',
       ],
       view: { lon: -123.1030, lat: 49.2800, dist: 2600, theta: SOUTH, phi: 0.76 },
       sites: ['chinatown', 'hogans-alley'],

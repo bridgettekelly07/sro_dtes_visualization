@@ -32,7 +32,7 @@
     onPoint,
     onPlace,
     onBack,
-    moving,
+    moving: given,
     period,
     focus,
   }: {
@@ -140,6 +140,42 @@
     land: (lon: number, lat: number) => boolean
   }
   let made: Prepared | null = null
+  // ---- What changes between two scenes is shown changing: what was not there rises from the ground, what is gone sinks into it ----
+  const keys = new WeakMap<object, string>()
+  let serial = 0
+  const keyOf = (o: object) => keys.get(o) ?? (keys.set(o, `o${serial++}`), keys.get(o)!)
+  type Part = { kind: string; h?: number; z0?: number; verts?: [number, number, number][] }
+  /** A model at a share of its height. */
+  const raised = (m: object, f: number): object => ({ ...m, parts: (m as { parts: Part[] }).parts.map((q) => (q.verts ? { ...q, verts: q.verts.map(([x, y, z]) => [x, y, z * f]) } : { ...q, h: (q.h ?? 0) * f, z0: (q.z0 ?? 0) * f })) })
+  let changing = 0
+  function change(next: object[]) {
+    cancelAnimationFrame(changing)
+    const before = new Map(still.map((o) => [keyOf(o), o])), after = new Set(next.map(keyOf))
+    const rising = next.filter((o) => !before.has(keyOf(o))), sinking = still.filter((o) => !after.has(keyOf(o))), stay = next.filter((o) => before.has(keyOf(o)))
+    const quiet = !ready || !still.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !(rising.length + sinking.length)
+    still = next
+    if (quiet) return map.models(next)
+    // the change spreads outward from the point chosen (or the middle of the map), so the eye is led from it
+    const from = points.find((q) => q.id === selected) ?? { lon: (place!.bbox[0] + place!.bbox[2]) / 2, lat: (place!.bbox[1] + place!.bbox[3]) / 2 }
+    const far = (o: object) => Math.hypot(((o as { lon: number }).lon - from.lon) * 0.65, (o as { lat: number }).lat - from.lat)
+    const reach = Math.max(1e-9, ...[...rising, ...sinking].map(far))
+    const wait = new Map([...rising, ...sinking].map((o) => [o, (far(o) / reach) * 0.6]))
+    // a thing part-way up is still that thing, should the scene change again before it is done
+    const part = (o: object, e: number) => { const c = raised(o, e); keys.set(c, keyOf(o)); return c }
+    const t0 = performance.now(), LONG = 2200
+    let last = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / LONG)
+      if (t < 1) changing = requestAnimationFrame(step)
+      if (t < 1 && now - last < 45) return
+      last = now
+      const share = (o: object) => { const e = Math.min(1, Math.max(0, (t - wait.get(o)!) / 0.4)); return 1 - (1 - e) ** 3 }
+      const shown = t >= 1 ? next : [...stay, ...rising.map((o) => [o, share(o)] as const).filter(([, e]) => e > 0).map(([o, e]) => (e >= 1 ? o : part(o, e))), ...sinking.map((o) => [o, 1 - share(o)] as const).filter(([, e]) => e > 0).map(([o, e]) => part(o, e))]
+      still = shown
+      map.models(shown)
+    }
+    changing = requestAnimationFrame(step)
+  }
   function prepare(p: Place): Prepared {
     const k = proj!.k
     const focusRing = (p.green ?? []).find((g) => g.name === focus)?.ring
@@ -149,11 +185,12 @@
       inFocus: !!focusRing && inRing(focusRing, at),
       inHeritage: p.heritage.some((a) => inRing(a.ring, at)),
       inSite: p.sites.some((a) => inRing(a.ring, at)),
+      areas: [...p.sites, ...p.heritage].filter((a) => a.name && inRing(a.ring, at)).map((a) => a.name),
     })
     // buildings: a tank as a drum, a small near-rectangular building as walls under a pitched roof
     // (detail.ts), any other as a plain block; windows on those of the townsite, the works and the garden
     const buildings = p.buildings.map((b) => {
-      const at = { ...where(centre(b.ring)), kind: b.kind }
+      const at = { ...where(centre(b.ring)), kind: b.kind, name: b.name }
       const fine = b.heritage || b.site || at.inFocus
       const small = !['industrial', 'school', 'apartments'].includes(b.kind)
       const model =
@@ -163,6 +200,8 @@
             { lon: at.lon, lat: at.lat, bearing: 0, minBase: 0, parts: [{ kind: 'prism', x: 0, y: 0, ring: b.ring, h: b.h }] })
       return { b, at, solid: { ...model, fill: '#ffffff', faint: undefined }, faint: { ...model, fill: undefined, faint: true } }
     })
+    // a building is the same thing drawn solid or faint: one key, so a change of scene neither fells nor raises it
+    buildings.forEach((x, n) => { keys.set(x.solid, `b${n}`); keys.set(x.faint, `b${n}`) })
     const open = (l: Line) => l[0][0] !== l[l.length - 1][0] || l[0][1] !== l[l.length - 1][1]
     const near = (l: Line) => l.some(([lon, lat]) => Math.hypot((lon - photo.lon) * k * 111_320, (lat - photo.lat) * 111_320) < 25)
     const cells = landCells(p.terrain.land) as Uint8Array, { nx, ny } = p.terrain.land, [w, s, e, n] = p.bbox
@@ -212,7 +251,9 @@
         const lon = w + (i + 0.5 + (rand(i, j, 1) - 0.5) * 0.7) * dLon, lat = so + (j + 0.5 + (rand(i, j, 2) - 0.5) * 0.7) * dLat
         if (!m.land(lon, lat) || taken.has(cellOf(lon, lat, k))) continue
         if (rand(i, j, 3) >= s.trees(m.where([lon, lat]))) continue
-        out.push(conifer(lon, lat, h0 + rand(i, j, 4) * (h1 - h0), rand(i, j, 5) * 6))
+        const tree = conifer(lon, lat, h0 + rand(i, j, 4) * (h1 - h0), rand(i, j, 5) * 6)
+        keys.set(tree, `t${i},${j}`)
+        out.push(tree)
       }
     return out
   }
@@ -230,8 +271,9 @@
 
   // ---- Drawing a scene: the place as it stood at the point chosen, or, with none chosen, as it is mapped today ----
   let still: object[] = []
-  let movingNow: { launch?: boolean; walk?: boolean } = {}
+  let movingNow: { launch?: boolean; walk?: boolean; away?: boolean; gather?: boolean } = {}
   const forests = new Map<Scene, object[]>()
+  const extras = new Map<Scene, object[]>()
   function draw(s: Scene | null) {
     const p = place, m = made
     if (!p || !m || !map) return
@@ -244,7 +286,7 @@
     const service = m.service.filter((r) => !s || s.roads(r.at)).map((r) => r.line)
     const paths = m.paths.filter((r) => (s ? !!s.paths?.(r.at) : true)).map((r) => r.line)
     const rail = !s || !!s.rail, pipes = !s || !!s.pipelines, piers = s ? (s.piers ?? 'none') : 'all', old = s ? !!s.period : !!period
-    const extra = s?.extra?.(k) ?? []
+    const extra = s ? (extras.get(s) ?? (extras.set(s, s.extra?.(k) ?? []), extras.get(s)!)) : []
     let trees: object[] = []
     if (s?.trees) {
       trees = forests.get(s) ?? []
@@ -257,7 +299,7 @@
         forests.set(s, (trees = forest(p, m, s, taken)))
       }
     }
-    still = [
+    const next = [
       ...shown.map((q) => (q.mode === 'solid' ? q.x.solid : q.x.faint)),
       ...(piers !== 'none' ? m.wharfOfPhoto : []),
       ...(piers === 'all' ? [...m.otherWharves, ...m.berths] : []),
@@ -265,8 +307,8 @@
       ...extra,
       ...trees,
     ]
-    movingNow = s ? (s.moving ?? {}) : { launch: true, walk: true }
-    map.models(still)
+    movingNow = s ? (s.moving ?? {}) : given ? { launch: true, walk: true } : {}
+    change(next)
     map.dots([])
     // streets as white ribbons with a fine edge; service roads as narrow lanes, two light lines
     map.streetFill(roads, 6.5, { width: 0.45, colour: '#3b3b3b', opacity: 0.55 })
@@ -303,7 +345,10 @@
     const b = photo.bearing == null ? null : (photo.bearing * Math.PI) / 180
     map.fly(
       b == null
-        ? { lon: photo.lon, lat: photo.lat, dist: 900, theta: Math.PI / 2, phi: 0.9, offsetX: -0.14 }
+        ? slug.startsWith('x-')
+          ? // a place drawn on the spot: the camera's point is only the gazetteer's, so the whole map is shown, not a close view of bare ground
+            { lon: (p.bbox[0] + p.bbox[2]) / 2, lat: (p.bbox[1] + p.bbox[3]) / 2, dist: Math.max(900, (p.bbox[2] - p.bbox[0]) * kx * 0.95), theta: Math.PI / 2, phi: 0.85, offsetX: -0.14 }
+          : { lon: photo.lon, lat: photo.lat, dist: 900, theta: Math.PI / 2, phi: 0.9, offsetX: -0.14 }
         : { lon: photo.lon + (Math.sin(b) * 160) / kx, lat: photo.lat + (Math.cos(b) * 160) / 111_200, dist: 620, theta: Math.atan2(Math.cos(b), -Math.sin(b)), phi: 1.05, offsetX: -0.14 },
       0,
     )
@@ -315,18 +360,37 @@
     if (ready) draw(s)
   })
 
+  /** Where nothing is given for what moves: the launch plies to the longest pier from the water off its end, and figures walk toward the works or the middle of the place. */
+  function found(p: Place): typeof given {
+    if (!slug.startsWith('x-')) return undefined
+    const k = proj!.k, len = (l: Line) => Math.hypot((l[0][0] - l[l.length - 1][0]) * k, l[0][1] - l[l.length - 1][1])
+    const pier = p.piers.filter((l) => l.length > 1 && (l[0][0] !== l[l.length - 1][0] || l[0][1] !== l[l.length - 1][1])).sort((a, b) => len(b) - len(a))[0]
+    let launch: [[number, number], [number, number]] | undefined
+    if (pier && made) {
+      // the pier's seaward end is the one over water; the launch comes in from 500 m further out along its line
+      const [a, b] = made.land(pier[0][0], pier[0][1]) ? [pier[0], pier[pier.length - 1]] : [pier[pier.length - 1], pier[0]]
+      const d = Math.hypot((b[0] - a[0]) * k * 111_320, (b[1] - a[1]) * 111_320) || 1
+      const out: [number, number] = [b[0] + ((b[0] - a[0]) / d) * 500, b[1] + ((b[1] - a[1]) / d) * 500]
+      if (!made.land(out[0], out[1])) launch = [out, b]
+    }
+    const to = p.sites[0] ? centre(p.sites[0].ring) : ([(p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2] as [number, number])
+    return { launch, walkTo: to }
+  }
   // ---- What moves: a launch plying to the wharf and back, and figures walking in along the tracks ----
   // They stand for the two ways in that the accounts give; neither is a count, a timetable or a recorded
   // route. Each moves only in the scenes that call for it, and nothing moves for a visitor who has asked
   // their system for less motion.
   $effect(() => {
-    if (!ready || !moving || !place || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!ready || !place || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const p = place, k = proj!.k
+    const moving = given ?? found(p)
+    if (!moving) return
     const m = ([lon, lat]: [number, number]): [number, number] => [lon * k * 111_320, lat * 111_320]
     // the way along the tracks: the rail lines joined end to end toward the place walked to, from the map's edge
     let walk: Line = []
-    if (moving.walkTo) {
-      const lines = p.rail.map((l) => [...l])
+    if (moving.walkTo && (p.rail.length || p.roads.length)) {
+      // along the railway, or where there is none along the roads
+      const lines = (p.rail.length ? p.rail : p.roads).map((l) => [...l])
       const ends = (l: Line) => [l[0], l[l.length - 1]]
       const far = (q: [number, number]) => Math.hypot(m(q)[0] - m(moving.walkTo!)[0], m(q)[1] - m(moving.walkTo!)[1])
       // start from the line that reaches furthest from the place, and follow whatever joins on
@@ -353,7 +417,8 @@
       }
       return walk[walk.length - 1]
     }
-    let frame = 0, last = 0, afloat = false
+    let frame = 0, last = 0, afloat = false, dotted = false
+    const at = points.find((q) => q.id === selected)
     const t0 = performance.now()
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
@@ -376,7 +441,16 @@
       if (total > 0 && movingNow.walk) {
         // a file of figures, a few paces apart, walking in; each starts again at the map's edge
         const pace = total / 90
-        map?.dots(Array.from({ length: 9 }, (_, i) => { const [lon, lat] = along((t * pace + i * (total / 9) + (i % 3) * 6) % total); return { lon, lat, r: 3.4 } }))
+        map?.dots(Array.from({ length: 9 }, (_, i) => { const d = (t * pace + i * (total / 9) + (i % 3) * 6) % total, [lon, lat] = along(movingNow.away ? total - d : d); return { lon, lat, r: 3.4 } }))
+        dotted = true
+      } else if (movingNow.gather && at) {
+        // a crowd at the point: figures standing close, shifting a little, with a ring that widens from them
+        const pulse = (t % 2.4) / 2.4
+        map?.dots([...Array.from({ length: 22 }, (_, i) => { const a = i * 2.399, r = 5 + Math.sqrt(i) * 5.5 + Math.sin(t * 1.3 + i) * 1.2; return { lon: at.lon + (Math.cos(a) * r) / (k * 111_320), lat: at.lat + (Math.sin(a) * r) / 111_320, r: 3.2 } }), { lon: at.lon, lat: at.lat, r: 14 + pulse * 34 }])
+        dotted = true
+      } else if (dotted) {
+        map?.dots([])
+        dotted = false
       }
     }
     frame = requestAnimationFrame(tick)
@@ -386,7 +460,9 @@
   // a point chosen is gone to, from the side the map is already seen from
   $effect(() => {
     const point = points.find((q) => q.id === selected)
-    if (ready && point) map?.fly({ lon: point.lon, lat: point.lat, dist: 520, phi: 0.98, offsetX: -0.14 }, 1400)
+    // a point no source locates stands near the middle only so that it can be chosen: the map stays wide for it, and does not close in on bare ground
+    const loose = (point as { at?: string } | undefined)?.at === 'described' && slug.startsWith('x-') && place
+    if (ready && point) map?.fly({ lon: point.lon, lat: point.lat, dist: loose ? Math.max(900, (place!.bbox[2] - place!.bbox[0]) * 111_320 * Math.cos((point.lat * Math.PI) / 180) * 0.8) : 520, phi: loose ? 0.85 : 0.98, offsetX: -0.14 }, 1400)
   })
 
   // where the point chosen falls on the screen, followed as the map is moved

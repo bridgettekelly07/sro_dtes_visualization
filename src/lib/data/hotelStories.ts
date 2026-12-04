@@ -10,7 +10,7 @@ import { landmarkPick, pickOf, story } from './sideStories'
 const S = (year: number, kicker: string, title: string, text: string | string[], sourceId: string, scene?: StoryScene) => ({ year, kicker, title, text: Array.isArray(text) ? text : [text], sourceId, scene })
 
 // places the stories point to
-const WINTERS: [number, number] = [-123.106225, 49.283558]
+const WINTERS: [number, number] = [-123.106765, 49.28366]
 const TAWOW: [number, number] = [-123.10251, 49.28208]
 // the middle of the block behind the Del Mar, about 40 m back from Hamilton Street: placed by judgement
 const HYDRO_BLOCK = { lon: -123.11272, lat: 49.28188 }

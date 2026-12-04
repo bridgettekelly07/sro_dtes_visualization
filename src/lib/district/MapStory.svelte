@@ -19,6 +19,7 @@
   import { shoreOutline } from './terrain.js'
   import { layoutAnnotation, type GroundLabel } from './annotate'
   import type { GrowthBuilding, LandTime, MapChapter, Pickable, SideStory, Site, StoryScene } from '../data/stops'
+  import { hiddenStops } from '../data/stops'
   import { frontBearing } from './hotelFront.js'
   import { chapters } from '../data/chapters'
   import { sourceById } from '../data/sources'
@@ -28,7 +29,9 @@
   import PhotoStudy from '../study/PhotoStudy.svelte'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
 
-  let { story }: { story: MapChapter[] } = $props()
+  let { story: told }: { story: MapChapter[] } = $props()
+  // the cards about one particular hotel are left out for now (hiddenStops in stops.ts)
+  const story = $derived(told.map((c) => ({ ...c, stops: c.stops.filter((s) => !hiddenStops.has(s.id)) })))
 
   // Every card of every chapter in one run, and which chapter each belongs to.
   const stops = $derived(story.flatMap((c) => c.stops))
@@ -108,7 +111,7 @@
   const ready = $derived(!!(data && proj && data.surveyed.length && data.foot))
   const colourOf = () => hexOf(css('--m3-bldg'))
 
-  let map = $state<{ fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][]) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void; lonLatAt: (x: number, y: number) => { lon: number; lat: number } | null }>()
+  let map = $state<{ fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][], accentStyle?: { colour: string; solid: boolean }) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void; lonLatAt: (x: number, y: number) => { lon: number; lat: number } | null }>()
   let mapReady = $state(false)
   let fail = $state('')
   let active = $state(0)
@@ -153,7 +156,7 @@
   let side = $state<{ story: SideStory; year: number } | null>(null)
   // the same, kept apart from the reactive `side` for the map's own use
   let sideNow: { story: SideStory; year: number } | null = null
-  let lastMarks: [object[], number[][][], number[][][]?, number[][][]?] | null = null
+  let lastMarks: [object[], number[][][], number[][][]?, number[][][]?, { colour: string; solid: boolean }?] | null = null
   let sceneStep = -1
   let sceneWide = false
   let dotsRun = 0
@@ -399,6 +402,8 @@
   // only where VITE_ASK_URL names it at build time. Without one (or without an API key behind it), the box
   // runs as a demonstration, answering its example questions from prewritten replies (src/lib/ask/demo.ts).
   const askUrl: string = import.meta.env.VITE_ASK_URL || (import.meta.env.DEV ? '/api/ask' : '')
+  // where a photograph is sent to be read (server/study.ts): the dev server here; nowhere on the published site until it is hosted
+  const studyUrl: string = import.meta.env.VITE_STUDY_URL || (import.meta.env.DEV ? '/api/study' : '')
   // The question box is switched off for now: the study of a photograph (src/lib/study) is the page's one
   // AI component. The box, its server and everything that answers it here are kept; true brings it back.
   const ASK_BOX = false
@@ -583,7 +588,9 @@
     if (!mapReady || !map || !stop) return
     const mapNow = map
     // the card's marks go to the map through here, so they can be put back when a side story lets go of them
-    const marksNow = (...a: [object[], number[][][], number[][][]?, number[][][]?]) => { lastMarks = a; if (!sideNow) mapNow.marks(...a) }
+    const marksNow = (...a: [object[], number[][][], number[][][]?, number[][][]?]) => { lastMarks = [...a, accentStyle]; if (!sideNow) mapNow.marks(...a, accentStyle) }
+    // a highlighted route: a solid line in its own colour, in place of the black dashes
+    let accentStyle: { colour: string; solid: boolean } | undefined
     focusNow = null
     sideNow = null
     untrack(() => { focus = null; side = null })   // a new card lets go of any building chosen on the last
@@ -614,13 +621,15 @@
     const shore = [...oldShore, ...routes.filter((r) => r.solid).map((r) => r.points)] // solid lines
     const moving = routes.filter((r) => r.drawIn && !r.track && !r.colour)
     const accentMoving = routes.filter((r) => r.drawIn && !r.track && r.colour)
+    const lit = routes.find((r) => r.highlight && r.colour)
+    accentStyle = lit ? { colour: lit.colour!, solid: true } : undefined
 
     // The text panel covers the left of the window, so the subject is framed in the middle of
     // what is left: the space between the panel's right edge and the window's.
     const width = window.innerWidth
     // the card's right edge: its left padding (wider from md up, to clear the chapter rail), its width, a gap
     // the cards stand clear of the chapter rail, and of its labels on a wide window
-    const panelRight = Math.min(width, (width >= 1024 ? 224 : width >= 768 ? 64 : 16) + 384 + 16)
+    const panelRight = Math.min(width, (width >= 1024 ? 224 : width >= 640 ? 64 : 16) + 384 + 16)
     const offsetX = width >= 640 ? (panelRight + width) / 2 / width - 0.5 : 0
     const flight = first ? 0 : 2200
     // A stop with an annotation is framed by it; its rings, leaders and names go on the ground.
@@ -1210,7 +1219,9 @@
         const dy = (f.lat - sc.away[1]) * 111_200
         const base = Math.atan2(dy, dx) + (rand() - 0.5) * 1.6
         const reach = sc.reach[0] + rand() * (sc.reach[1] - sc.reach[0])
-        return { lon: f.lon, lat: f.lat, dx: (Math.cos(base) * reach) / kx, dy: (Math.sin(base) * reach) / 111_200, start: rand() * 0.45 }
+        // standing dots are spread a few metres about their place, so that those sharing one do not hide each other
+        const jx = sc.standing ? ((rand() - 0.5) * 14) / kx : 0, jy = sc.standing ? ((rand() - 0.5) * 9) / 111_200 : 0
+        return { lon: f.lon + jx, lat: f.lat + jy, dx: (Math.cos(base) * reach) / kx, dy: (Math.sin(base) * reach) / 111_200, start: rand() * 0.45 }
       })
       // each a see-through grey dot on the ground, far larger than life so it reads at the scale of the district
       const t0 = performance.now() + flight * 0.8 + (sc.delay ?? 1500)
@@ -1221,9 +1232,10 @@
         const list: { lon: number; lat: number; r: number }[] = []
         for (const w of walkers) {
           const k = Math.max(0, Math.min(1, (t - w.start) / 0.55))
+          if (k <= 0 && sc.standing) { list.push({ lon: w.lon, lat: w.lat, r: 5 }); continue }
           if (k <= 0 || k >= 1) continue
           const fade = k < 0.15 ? k / 0.15 : k > 0.8 ? (1 - k) / 0.2 : 1
-          list.push({ lon: w.lon + w.dx * k, lat: w.lat + w.dy * k, r: 9 * fade })
+          list.push({ lon: w.lon + w.dx * k, lat: w.lat + w.dy * k, r: (sc.standing ? 5 + 4 * Math.min(1, k / 0.15) : 9) * fade })
         }
         mapNow.dots(list)
         if (t < 1.05) requestAnimationFrame(walk)
@@ -1241,7 +1253,7 @@
         parts: b.parts.map((p) => ({ ...p, h: Math.max(0.05, p.h * k) })),
         minBase: b.minBase ?? 0,
         piles: b.piles ?? false,
-        ...(picked ? { fill: b.fill ?? clearing.fill } : { faint: true }),
+        ...(picked ? { fill: b.fill ?? clearing.fill } : clearing.stay ? {} : { faint: true }),
       })
       const pickAt = clearing.pick == null ? null : performance.now() + flight * 0.8 + clearing.pick
       const t0 = performance.now() + flight * 0.8 + (clearing.at ?? 2500)
@@ -1251,6 +1263,12 @@
         if (run !== drawing) return
         const t = now - t0
         let list: Shown[]
+        if (clearing.stay) {
+          const on = pickAt == null || now >= pickAt
+          showModels([...standing, ...extras, ...clearing.old.map((b) => asShown(b, 1, on))])
+          if (!on) requestAnimationFrame(clearStep)
+          return
+        }
         if (t < 0) list = clearing.old.map((b) => asShown(b, 1, pickAt == null || now >= pickAt))
         else if (t < ms) list = clearing.old.map((b) => asShown(b, 1 - ease(t / ms)))
         else if (t < ms * 2) list = clearing.then.map((b) => asShown(b, ease((t - ms) / ms)))
@@ -1347,8 +1365,30 @@
       return
     }
     // A route is drawn from its first point to its last, starting as the camera settles.
-    marksNow(sitesNow, [...pairs, ...still], shore, accentStill)
-    const [delay, duration] = [flight * 0.6, 3200]
+    // a route that brings its places with it: each of the card's sites is held back until the line has
+    // been drawn as far as the point on it nearest that site
+    const leader = accentMoving.find((r) => r.revealSites) ?? moving.find((r) => r.revealSites)
+    const reachOf = (() => {
+      if (!leader) return null
+      const p = leader.points, kx = 111_320 * Math.cos((p[0][1] * Math.PI) / 180)
+      const len = [0]
+      for (let i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot((p[i][0] - p[i - 1][0]) * kx, (p[i][1] - p[i - 1][1]) * 111_200))
+      const total = len[len.length - 1] || 1
+      return new Map(sites.map((s) => {
+        let best = Infinity, at = 0
+        for (let i = 1; i < p.length; i++) {
+          const ax = (p[i - 1][0] - s.lon) * kx, ay = (p[i - 1][1] - s.lat) * 111_200, bx = (p[i][0] - s.lon) * kx, by = (p[i][1] - s.lat) * 111_200
+          const seg = (bx - ax) ** 2 + (by - ay) ** 2 || 1
+          const t = Math.max(0, Math.min(1, -(ax * (bx - ax) + ay * (by - ay)) / seg))
+          const dist = Math.hypot(ax + (bx - ax) * t, ay + (by - ay) * t)
+          if (dist < best) { best = dist; at = (len[i - 1] + (len[i] - len[i - 1]) * t) / total }
+        }
+        return [s.id, at]
+      }))
+    })()
+    const sitesAt = (share: number) => (reachOf ? sites.filter((s) => share >= (reachOf.get(s.id) ?? 0) - 1e-6) : sites)
+    const [delay, duration] = [flight * 0.6, leader?.ms ?? 3200]
+    marksNow(reachOf ? [] : sitesNow, [...pairs, ...still], shore, accentStill)
     const start = performance.now() + delay
     // a route marked `undrawAfter` is erased again from its far end, that long after it is drawn
     const ERASE = 2200
@@ -1360,7 +1400,7 @@
     const stillGoing = (now: number) => [...moving, ...accentMoving].some((r) => (now - start) / duration < 1 || (r.undrawAfter != null && now - start - duration - r.undrawAfter < ERASE))
     const frame = (now: number) => {
       if (run !== drawing) return
-      if (now > start) marksNow(sites, [...pairs, ...still, ...moving.map((r) => partial(r.points, shareOf(r, now)))], shore, [...accentStill, ...accentMoving.map((r) => partial(r.points, shareOf(r, now)))])
+      if (now > start) marksNow(leader ? sitesAt(shareOf(leader, now)) : sites, [...pairs, ...still, ...moving.map((r) => partial(r.points, shareOf(r, now)))], shore, [...accentStill, ...accentMoving.map((r) => partial(r.points, shareOf(r, now)))])
       if (stillGoing(now)) requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)
@@ -1418,9 +1458,10 @@
       </ul>
     {/if}
     {#if statShown && !focus && !asked}
-      <div class="font-display pointer-events-none absolute right-8 bottom-6 text-right text-[var(--ink)]">
-        <p class="text-6xl font-semibold tracking-tight tabular-nums opacity-80">{statShown.value}</p>
-        <p class="mt-1 max-w-xs text-xs tracking-wide uppercase opacity-70">{statShown.label}</p>
+      <!-- on a plate, as the cards are, so the figure and its caption read over the buildings behind them -->
+      <div class="font-display pointer-events-none absolute right-8 bottom-16 rounded-md bg-white/85 px-4 py-3 text-right text-[var(--ink)] shadow-sm backdrop-blur-sm">
+        <p class="text-6xl font-semibold tracking-tight tabular-nums opacity-85">{statShown.value}</p>
+        <p class="mt-1 ml-auto max-w-[17rem] text-xs tracking-wide text-balance uppercase opacity-75">{statShown.label}</p>
       </div>
     {/if}
     {#if fail || !mapReady}
@@ -1451,7 +1492,7 @@
 
   <!-- a building chosen on the map: what is recorded about it, and the way back -->
   {#if focus}
-    <aside class="pointer-events-auto fixed top-1/2 left-4 z-30 max-h-[92dvh] w-full max-w-sm -translate-y-1/2 overflow-y-auto rounded-lg bg-white/95 p-6 shadow-sm md:left-16 lg:left-56">
+    <aside class="pointer-events-auto fixed top-1/2 left-4 z-30 max-h-[92dvh] w-full max-w-sm -translate-y-1/2 overflow-y-auto rounded-lg bg-white/95 p-6 shadow-sm sm:left-16 lg:left-56">
       <p class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase">{side ? 'One hotel' : 'SRO hotel'}</p>
       <h2 class="font-display mt-1 text-2xl font-semibold tracking-tight">{focus.name}</h2>
       {#if focus.photo}
@@ -1508,7 +1549,7 @@
     </aside>
   {/if}
   {#if mapReady}
-    <PhotoStudy cards={cardsById} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onCard={goCard} onHotel={goHotel} />
+    <PhotoStudy endpoint={studyUrl} placeEndpoint={import.meta.env.DEV ? '/api/place' : ''} storyEndpoint={import.meta.env.DEV ? '/api/story' : ''} cards={cardsById} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onCard={goCard} onHotel={goHotel} />
   {/if}
   {#if mapReady && ASK_BOX}
     <AskBox endpoint={askUrl} cards={cardsById} onShow={showAsked} onClear={clearAsked} onCard={goCard} onHotel={goHotel} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onTale={openTale} />
@@ -1549,7 +1590,7 @@
     {#each stops as stop, i (stop.id)}
       {@const ev = event(stop.eventId)}
       {@const source = stop.sourceId ? sourceById.get(stop.sourceId) : null}
-      <section bind:this={sections[i]} data-index={i} class="flex min-h-dvh snap-center snap-always items-center px-4 py-24 md:pr-10 md:pl-16 lg:pl-56">
+      <section bind:this={sections[i]} data-index={i} class="flex min-h-dvh snap-center snap-always items-center px-4 py-24 sm:pr-10 sm:pl-16 lg:pl-56">
         <article
           class="w-full max-w-sm rounded-lg bg-white/92 p-6 shadow-sm backdrop-blur-sm transition-opacity duration-500 {focus || photo ? 'pointer-events-none opacity-0' : i === active ? 'opacity-100' : 'opacity-40'}"
         >

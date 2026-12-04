@@ -73,16 +73,20 @@ const LIST = `The buildings are those of the 2024 SRO Tenant Survey's list (Appe
 const MAP = `${LIST} ${CITY} ${GUIDEWAY} ${BRIDGES86} ${SHORE}`
 const context = (note: string, sourceId: string) => ({ lines: rail, names: [], streets, streetFill, streetStyle, note: `${note} ${MAP}`, sourceId })
 const base = { routes: ['cpr-main-5', ...skytrainIds], railLaid: true, land: 'today' as const, bridges: true, edges, models, sites: [] as string[], faint: lateCity.backdrop(2025) }
-const wide = { lon: -123.1010, lat: 49.2818, dist: 2300, theta: SOUTH, phi: 0.72 }
+const wide = { lon: -123.1003, lat: 49.2816, dist: 1850, theta: SOUTH, phi: 0.75 }
 
 // unresolved by-law issues on file at each building, from the City's open data on the day it was read
 const openIssues = sroIssues.issues as Record<string, { open: number; units: number }>
 const withIssues = listed.filter((h) => openIssues[h.name])
 const issuesTotal = withIssues.reduce((a, h) => a + openIssues[h.name].open, 0)
 const worst = [...withIssues].sort((a, b) => openIssues[b.name].open - openIssues[a.name].open)[0]
-const PALE_RED = '#d9b3ab'
-const MID_RED = '#b3766a'
-const issuesDate = new Date(`${sroIssues.retrieved}T12:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' })
+// three steps that read apart at the scale of the district: the hotels' red in the middle, a darker one above it
+const PALE_RED = '#d3a094'
+const MID_RED = RED
+const DEEP_RED = '#4f1a12'
+// a Chinese benevolent society's building: a pale red, since the cream used before could not be told from the white city
+const SOCIETY = '#d3a094'
+const issuesDate = new Date(`${sroIssues.retrieved}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
 const core = (year: number) => roomCounts.find((r) => r.series === 'core-private' && r.year === year)!.rooms
 const byBoom = listed.filter((h) => h.built != null && h.built <= 1914).length
@@ -165,10 +169,10 @@ export const chapterEight: MapChapter = {
         { colour: RED, label: 'Private' },
         { colour: DARK, label: 'Government' },
         { colour: MID, label: 'Non-profit' },
-        { colour: PALE, label: 'Chinese society' },
+        { colour: SOCIETY, label: 'Chinese society' },
       ],
       stat: { value: fmt(sum(owned('Private'))), label: 'rooms still privately owned', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city((b) => (!b ? undefined : b.ownerType === 'Private' ? RED : b.ownerType === 'Government' ? DARK : b.ownerType === 'Non-profit' ? MID : PALE)) },
+      growth: { from: 2025, to: 2025, buildings: city((b) => (!b ? undefined : b.ownerType === 'Private' ? RED : b.ownerType === 'Government' ? DARK : b.ownerType === 'Non-profit' ? MID : SOCIETY)) },
       context: context(`Each building is coloured by its owner type as Appendix B gives it; the survey does not say which government owns a building. The public and non-profit ownership is largely the result of the purchases of chapter 7.`, 'sro-tenant-survey-2024'),
     },
     {
@@ -195,8 +199,8 @@ export const chapterEight: MapChapter = {
       kicker: '1900 to 2024',
       title: 'The same buildings',
       text: [
-        `These are the hotels of chapter 2. Of the ${dated} buildings on the map that the property records date, ${byBoom} were standing by 1914: built in the boom to lodge loggers, miners and fishers between seasons.`,
-        'More than a century on, they are housing of last resort, in buildings never meant to be lived in for a lifetime.',
+        'These are the hotels of chapter 2. Of the 128 buildings the property records date, 110 were standing by 1914, built to lodge loggers, miners and fishers between seasons.',
+        'A century on they are housing of last resort, in buildings never meant to be lived in for a lifetime.',
       ],
       view: wide,
       ...base,
@@ -221,13 +225,13 @@ export const chapterEight: MapChapter = {
       view: wide,
       ...base,
       legend: [
-        { colour: RED, label: '10 or more open issues' },
+        { colour: DEEP_RED, label: '10 or more open issues' },
         { colour: MID_RED, label: '5 to 9' },
         { colour: PALE_RED, label: '1 to 4' },
         { colour: '#ffffff', label: 'None on file' },
       ],
       stat: { value: `${withIssues.length} of ${listed.length}`, label: 'SRO buildings with unresolved by-law issues on file', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city((_, h) => { const n = openIssues[h.name]?.open ?? 0; return n >= 10 ? RED : n >= 5 ? MID_RED : n >= 1 ? PALE_RED : undefined }) },
+      growth: { from: 2025, to: 2025, buildings: city((_, h) => { const n = openIssues[h.name]?.open ?? 0; return n >= 10 ? DEEP_RED : n >= 5 ? MID_RED : n >= 1 ? PALE_RED : undefined }) },
       context: context(`The counts are from the City's open dataset "Rental standards: current issues", read on ${issuesDate} and matched to the survey's list by street address. It is a snapshot of one day: the City updates it daily and keeps no history in it. It covers licensed rental buildings of five or more units, counts open issues without saying what they are or how serious, and does not include fire by-law orders. A white building has no open issue on file, or is not in the dataset's scope; it is not a statement that the building is in good repair. Two pairs of names on the list share an address and so share a count. The building with the most is the ${worst.name.replace(/\w\S*/g, (w) => w[0] + w.slice(1).toLowerCase())}, ${(worst as unknown as { addr: string }).addr}. What tenants themselves report (pests, heat, bathrooms, elevators) is in the 2024 SRO Tenant Survey, which could not be opened to read.`, 'cov-rental-standards'),
     },
     {
@@ -235,8 +239,8 @@ export const chapterEight: MapChapter = {
       kicker: '1970 to 2023',
       title: 'What remains',
       text: [
-        `In January 1970 there were ${fmt(core(1970))} privately owned SRO rooms in the downtown core. In January 2023 there were ${fmt(core(2023))}.`,
-        'Some were bought to be kept as housing. The rest were closed, converted, demolished or burned, across every chapter of this story: the by-law, the fair, the market, the fires.',
+        'In January 1970 there were 13,462 privately owned SRO rooms in the downtown core. In January 2023 there were 3,305.',
+        'Some were bought to be kept as housing. The rest were closed, converted, demolished or burned.',
         'The rooms that are left are on this map.',
       ],
       view: { lon: -123.1005, lat: 49.2816, dist: 1700, theta: SOUTH, phi: 0.75 },
@@ -254,14 +258,14 @@ export const chapterEight: MapChapter = {
         'Choose a red hotel on the map, or by name below, to stand in front of it.',
       ],
       pickable: boomHotels,
-      view: { ...chosenView, dist: 4200, theta: SOUTH, phi: 0.55 },
+      view: { ...chosenView, dist: 2500, theta: SOUTH, phi: 0.72 },
       ...base,
       legend: [
         { colour: RED, label: 'A hotel to go to' },
         { colour: PALE, label: 'The other SRO buildings' },
       ],
       growth: { from: 2025, to: 2025, buildings: city((_, h) => (isChosen.has(h.name) ? RED : PALE)) },
-      context: context(`The red hotels are those built by 1914 that are on the Vancouver Heritage Register (matched to the City's open data by address or by footprint, read on ${new Date(`${sroHeritage.retrieved}T12:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' })}) and have a freely licensed street photograph in which the front can be read; ${Object.keys(hotelPhotos).length - chosen.length} more have a photograph that does not show enough of the front to draw from. The register's classes are the City's: A for primary significance, B for significant, C for contextual or character. A chosen hotel stands alone: the buildings across its streets are taken away so it can be seen from them, and the rest are pale outlines. Its street fronts are drawn in line from its one photograph, counted by eye, as each hotel's own note says, and the photograph is shown beside it. They are not measured drawings, and the photographs are of 2010 to 2026, not of the hotels when built.`, 'cov-heritage-register'),
+      context: context(`The red hotels are those built by 1914 that are on the Vancouver Heritage Register (matched to the City's open data by address or by footprint, read on ${new Date(`${sroHeritage.retrieved}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}) and have a freely licensed street photograph in which the front can be read; ${Object.keys(hotelPhotos).length - chosen.length} more have a photograph that does not show enough of the front to draw from. The register's classes are the City's: A for primary significance, B for significant, C for contextual or character. A chosen hotel stands alone: the buildings across its streets are taken away so it can be seen from them, and the rest are pale outlines. Its street fronts are drawn in line from its one photograph, counted by eye, as each hotel's own note says, and the photograph is shown beside it. They are not measured drawings, and the photographs are of 2010 to 2026, not of the hotels when built.`, 'cov-heritage-register'),
     },
   ],
 }

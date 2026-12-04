@@ -14,6 +14,7 @@
  * says what was assumed.
  */
 import { block, type Model } from './detail'
+import type { DraftScene } from './storyTypes'
 
 /** A place on the map, and which of the place's mapped boundaries it lies inside. */
 export interface Where {
@@ -23,6 +24,10 @@ export interface Where {
   inFocus: boolean
   inHeritage: boolean
   inSite: boolean
+  /** The names of the mapped areas (a works' grounds, a townsite) it lies inside. */
+  areas?: string[]
+  /** A building's own name, where the map names it. */
+  name?: string
 }
 export interface Scene {
   /** The share of ground under trees at a place, 0 to 1. */
@@ -45,7 +50,8 @@ export interface Scene {
   outline?: boolean
   /** What stood then and is gone: models, given the map's cosine of latitude. */
   extra?: (k: number) => Model[]
-  moving?: { launch?: boolean; walk?: boolean }
+  /** What moves: a launch plying to a wharf, figures walking in along the line (or `away`, out along it), figures gathered at the point. */
+  moving?: { launch?: boolean; walk?: boolean; away?: boolean; gather?: boolean }
   /** What this scene assumes. */
   note: string
 }
@@ -188,6 +194,48 @@ const ioco: Record<string, Scene> = {
     roads: (a) => a.inHeritage || metres(a, -122.8748, 49.3038) < 330,
     note: 'As the company houses, with the church added. The hall and the groceteria are not on the open map and are not drawn.',
   },
+}
+
+/**
+ * The scene of a point in a storyline a model drafted (server/story.ts): which of today's buildings and roads
+ * the pages say were there by then. The model chose from short lists and named things by the map's own names;
+ * what it says it rested on is the scene's note.
+ */
+export function draftScene(d: DraftScene, point: { lon: number; lat: number }): Scene {
+  const up = new Set(d.standing), faint = new Set(d.emptied), later = new Set(d.notYet)
+  const built = (a: Where) => (a.areas ?? []).some((n) => up.has(n) || faint.has(n))
+  const shacks = (k: number): Model[] => {
+    // board sheds scattered about the point: a sign that people lived in shacks or tents here, not a count or a plan
+    const out: Model[] = []
+    for (let i = 0; i < 26; i++) {
+      const r = (n: number) => { const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v) }
+      const a = r(1) * Math.PI * 2, far = 18 + r(2) * 85
+      out.push(block([point.lon + (Math.cos(a) * far) / (M * k), point.lat + (Math.sin(a) * far * 0.45) / M], 5 + r(3) * 3, 3.5 + r(4) * 1.5, 3.2, 70 + r(5) * 40, k, 'gable', false))
+    }
+    return out
+  }
+  return {
+    trees: d.forest === 'none' ? undefined : (a) => (d.forest === 'all' ? (built(a) ? 0 : 0.88) : built(a) ? 0 : d.around === 'none' ? 0.8 : 0.3),
+    treeHeight: [22, 38],
+    buildings: (b) => {
+      if (b.name && later.has(b.name)) return null
+      if (b.name && up.has(b.name)) return 'solid'
+      if (b.name && faint.has(b.name)) return 'faint'
+      const inside = b.areas ?? []
+      if (inside.some((n) => up.has(n))) return 'solid'
+      if (inside.some((n) => faint.has(n))) return 'faint'
+      if (inside.length) return null
+      return d.around === 'none' ? null : d.around
+    },
+    roads: (a) => d.roads === 'all' || (d.roads === 'built' && built(a)),
+    rail: d.rail,
+    pipelines: false,
+    ponds: true,
+    piers: d.wharf ? 'all' : 'none',
+    extra: d.shacks ? shacks : undefined,
+    moving: { launch: d.people === 'boat', walk: d.people === 'walking' || d.people === 'leaving', away: d.people === 'leaving', gather: d.people === 'gathered' },
+    note: `${d.note} The buildings and roads are today’s, standing in for those of the time: the open map has no dates, so the model chose which to show from what the pages it found say, and no one has checked its choice. Trees${d.shacks ? ', shacks' : ''} and moving figures are signs, not counted or placed from a record.`,
+  }
 }
 
 export const placeScenes: Record<string, Record<string, Scene>> = { vandusen, ioco }

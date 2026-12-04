@@ -1683,6 +1683,15 @@ export const sources = [
     url: 'https://commons.wikimedia.org/wiki/File:Woodward%27s_building_demolition_Vancouver_2006.jpg',
   },
   {
+    id: 'commons-woodwards-2005',
+    title: "The Woodward's Building in Vancouver in 2005",
+    author: 'Zhatt, released to the public domain',
+    year: '2005',
+    kind: 'archive',
+    use: 'Photograph shown on a card, converted to greyscale: the store standing empty, twelve years after it closed and a year before it was demolished. In the public domain on Wikimedia Commons; the credit line is shown with it.',
+    url: 'https://commons.wikimedia.org/wiki/File:Vancouver_Woodward%27s_2005.jpg',
+  },
+  {
     id: 'commons-woodwards-2015',
     title: "Woodward's Building, Vancouver",
     author: 'Xicotencatl, CC BY-SA 4.0',

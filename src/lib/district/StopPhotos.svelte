@@ -14,6 +14,8 @@
   const available = $derived(photos.filter((p) => !missing[p.file]))
   let chosen = $state<string | null>(null)
   const current = $derived(available.find((p) => p.file === chosen) ?? available[0])
+  // a credit that names its own licence (CC BY, or public domain) is not also called public domain
+  const ownLicence = (credit: string) => new RegExp('CC |public domain', 'i').test(credit)
 </script>
 
 {#if current}
@@ -23,7 +25,7 @@
       <img
         src={base + current.file}
         alt={current.alt}
-        class="max-h-[34vh] w-full rounded-sm object-contain"
+        class="max-h-[26vh] w-full rounded-sm object-contain"
         onerror={() => { if (current) missing = { ...missing, [current.file]: true } }}
       />
     </a>
@@ -31,7 +33,7 @@
       <span class="font-display font-semibold tracking-wide text-[var(--ink)] uppercase">{current.title}</span>
       <span class="tabular-nums"> · {current.date}</span>
       {#if current.note}<span class="block">{current.note}</span>{/if}
-      <span class="block text-[var(--ink-3)]">{current.credit}, {current.ref}. Public domain.</span>
+      <span class="block text-[var(--ink-3)]">{current.credit}, {current.ref}.{ownLicence(current.credit) ? '' : ' Public domain.'}</span>
     </figcaption>
     </figure>
 

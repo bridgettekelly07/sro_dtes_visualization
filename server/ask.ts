@@ -7,15 +7,12 @@
  * every question), the visitor's question as the message, and the reply is held to the shape in
  * src/lib/ask/types.ts.
  *
- * Two models can answer, whichever has a key on the server: Google's Gemini (GEMINI_API_KEY, which has a
- * free tier) or Anthropic's Claude (ANTHROPIC_API_KEY). Gemini is used when both are set.
+ * The model is Anthropic's Claude, with the key the server holds as ANTHROPIC_API_KEY.
  */
 import Anthropic from '@anthropic-ai/sdk'
-import { HERITAGE, OWNERS, TENURES, replySchema, type AskReply, type AskRequest } from '../src/lib/ask/types.ts'
+import { replySchema, type AskReply, type AskRequest } from '../src/lib/ask/types.ts'
 
-/** The Gemini model that answers: the alias follows Google's current Flash model. */
-export const GEMINI_MODEL = 'gemini-flash-latest'
-/** The Claude model that answers, where a Claude key is set instead. */
+/** The Claude model that answers. */
 export const CLAUDE_MODEL = 'claude-opus-5-5'
 
 const MAX_QUESTION = 400
@@ -53,82 +50,12 @@ type Turn = { role: 'user' | 'assistant'; text: string }
 /** A model: given the instructions and the conversation, the reply as JSON text, or why there is none. */
 export type Model = (system: string, turns: Turn[]) => Promise<{ text: string } | { status: number; error: string }>
 
-/** The keys a server may hold. */
+/** The key a server holds. */
 export interface AskKeys {
-  GEMINI_API_KEY?: string
   ANTHROPIC_API_KEY?: string
 }
-/** The model to ask, by which key is set; null where there is none. */
-export const modelFor = (keys: AskKeys): Model | null => (keys.GEMINI_API_KEY ? gemini(keys.GEMINI_API_KEY) : keys.ANTHROPIC_API_KEY ? claude(new Anthropic({ apiKey: keys.ANTHROPIC_API_KEY })) : null)
-
-// ---- Gemini, over its REST API ----
-// The reply's shape in the form Gemini takes it: the same fields as replySchema, with `nullable` in place of anyOf.
-const maybe = (schema: object) => ({ ...schema, nullable: true })
-const strings = (values?: readonly string[]) => ({ type: 'array', items: values ? { type: 'string', enum: [...values] } : { type: 'string' } })
-const filterFields = {
-  label: { type: 'string' },
-  builtFrom: maybe({ type: 'integer' }),
-  builtTo: maybe({ type: 'integer' }),
-  owner: maybe(strings(OWNERS)),
-  operator: maybe(strings(OWNERS)),
-  tenure: maybe(strings(TENURES)),
-  heritage: maybe({ type: 'string', enum: [...HERITAGE] }),
-  minRooms: maybe({ type: 'integer' }),
-  maxRooms: maybe({ type: 'integer' }),
-  minIssues: maybe({ type: 'integer' }),
-  closed: maybe({ type: 'boolean' }),
-  names: maybe(strings()),
-}
-const geminiSchema = {
-  type: 'object',
-  required: ['answer', 'inRecord', 'stops', 'sources', 'filter', 'hotel'],
-  propertyOrdering: ['answer', 'inRecord', 'stops', 'sources', 'filter', 'hotel'],
-  properties: {
-    answer: { type: 'string' },
-    inRecord: { type: 'boolean' },
-    stops: strings(),
-    sources: strings(),
-    filter: maybe({ type: 'object', required: Object.keys(filterFields), propertyOrdering: Object.keys(filterFields), properties: filterFields }),
-    hotel: maybe({ type: 'string' }),
-  },
-}
-
-export function gemini(apiKey: string, model = GEMINI_MODEL): Model {
-  return async (system, turns) => {
-    let response: Response
-    try {
-      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents: turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
-          generationConfig: { responseMimeType: 'application/json', responseSchema: geminiSchema, maxOutputTokens: 4000 },
-        }),
-      })
-    } catch {
-      return { status: 503, error: 'The model could not be reached.' }
-    }
-    const body = (await response.json().catch(() => null)) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[]; promptFeedback?: { blockReason?: string }; error?: { message?: string } } | null
-    if (response.status === 429) return { status: 429, error: 'The free allowance of questions is used up for now. Try again in a minute.' }
-    if (response.status === 402) {
-      // the key's project has no credit left: the same to a visitor as no model at all
-      console.error('ask (gemini): 402,', body?.error?.message)
-      return { status: 503, error: 'No model is connected: the server’s API key has no credit.' }
-    }
-    if (response.status === 400 || response.status === 401 || response.status === 403) {
-      console.error('ask (gemini):', response.status, body?.error?.message)
-      return { status: 503, error: 'The model could not be reached: the server’s API key was not accepted.' }
-    }
-    if (!response.ok || !body) return { status: 502, error: `The model could not answer (${response.status}).` }
-    if (body.promptFeedback?.blockReason) return { status: 422, error: 'The model declined to answer that question.' }
-    const candidate = body.candidates?.[0]
-    const text = (candidate?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('')
-    if (candidate?.finishReason === 'SAFETY') return { status: 422, error: 'The model declined to answer that question.' }
-    if (!text || candidate?.finishReason === 'MAX_TOKENS') return { status: 502, error: 'The model did not finish its answer.' }
-    return { text }
-  }
-}
+/** The model to ask; null where no key is set. */
+export const modelFor = (keys: AskKeys): Model | null => (keys.ANTHROPIC_API_KEY ? claude(new Anthropic({ apiKey: keys.ANTHROPIC_API_KEY })) : null)
 
 // ---- Claude, through Anthropic's SDK ----
 export function claude(client: Anthropic, model = CLAUDE_MODEL): Model {

@@ -9,8 +9,7 @@ import { ask, modelFor } from '../server/ask.ts'
 import record from './record.json' with { type: 'json' }
 
 interface Env {
-  /** One of these, set as a secret: Gemini is used when both are. */
-  GEMINI_API_KEY?: string
+  /** Set as a secret. */
   ANTHROPIC_API_KEY?: string
   /** The site allowed to ask, e.g. https://bridgettekelly07.github.io */
   ALLOWED_ORIGIN?: string

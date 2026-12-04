@@ -276,12 +276,16 @@ const guideway = (): Part[] => decksAlong([guidewayLine], guidewayAnchor, 4.5, 1
  * The "W" over Woodward's: a red letter on a four-legged lattice tower, standing on the roof of the store's
  * oldest corner. Two models, so the letter can be red and the tower ink.
  */
-function woodwardsW(): BuildingModel[] {
-  // the higher roof of the kept corner (bldgid 145980 in the City's 2009 footprints)
-  const z0 = Math.max(...(woodwards2010.parts as { h: number; bldg: number }[]).filter((p) => p.bldg === 145980).map((p) => p.h))
+/** The top of the old store's tower block, where the W's lattice tower stood until 2006: twelve storeys at 4 m. See woodwardsStore in chapterSix.ts. */
+export const STORE_TOWER_TOP = 48
+function woodwardsW(old = false): BuildingModel[] {
+  // today's W: on the higher roof of the kept corner (bldgid 145980 in the City's 2009 footprints).
+  // the old store's: on its tower block, on a lattice tower of 25 m (Wikipedia; Heritage Vancouver gives 80 feet)
+  const z0 = old ? STORE_TOWER_TOP : Math.max(...(woodwards2010.parts as { h: number; bldg: number }[]).filter((p) => p.bldg === 145980).map((p) => p.h))
+  const rise = old ? 25 : 20
   type V = [number, number, number]
   // the tower: five rings drawing in as it climbs, its legs, and a brace on every face between rings
-  const tiers = [[3.2, 0], [2.5, 5], [1.9, 10], [1.3, 15], [0.9, 20]]
+  const tiers = [[3.2, 0], [2.5, 0.25], [1.9, 0.5], [1.3, 0.75], [0.9, 1]].map(([s, f]) => [s, f * rise])
   const tv: V[] = tiers.flatMap(([s, z]) => [[-s, -s, z0 + z], [s, -s, z0 + z], [s, s, z0 + z], [-s, s, z0 + z]] as V[])
   const tl: [number, number][] = []
   tiers.forEach((_, t) => {
@@ -292,7 +296,7 @@ function woodwardsW(): BuildingModel[] {
     }
   })
   // the letter: four slanted strokes, each a slab, standing on the tower's top and facing Hastings Street
-  const top = z0 + 20, H = 5, T = 0.95, D = 0.4
+  const top = z0 + rise, H = 5, T = 0.95, D = 0.4
   const strokes = [[-3.3, H, -1.65, 0], [-1.65, 0, 0, H * 0.7], [0, H * 0.7, 1.65, 0], [1.65, 0, 3.3, H]]
   const wv: V[] = []
   const wt: [number, number, number][] = []
@@ -308,9 +312,11 @@ function woodwardsW(): BuildingModel[] {
     }
   }
   const evidence = "The W over Woodward's, as a type and not measured: a letter of about 5 m on a lattice tower of about 20 m, on the roof of the store's oldest corner at Hastings and Abbott. The real one turns; this one faces Hastings Street. The W on the block since 2010 is understood to be a replica of the one taken down with the store in 2006, which the sources read do not confirm."
+  const EVIDENCE_1944 = "The W over the old Woodward's store, put up in 1944 on a steel tower of 25 m (Wikipedia; Heritage Vancouver gives 80 feet), in place of a searchlight beacon. It is drawn as a type: a letter of about 5 m, not measured, on a lattice tower of that height, on the store's tower block as a photograph of 2005 shows it. The real one was red neon and turned; this one faces Hastings Street."
+  const id = (name: string) => (old ? `${name}-1944` : name)
   return [
-    { id: 'woodwards-w-tower', name: "The W's tower", bearing: 0, basis: 'type', evidence: 'The lattice tower the W stands on, as a type: see the W.', parts: [{ kind: 'solid', x: 0, y: 0, verts: tv, tris: [], lines: tl }] },
-    { id: 'woodwards-w', name: "The W over Woodward's", bearing: 0, basis: 'type', evidence, parts: [{ kind: 'solid', x: 0, y: 0, verts: wv, tris: wt, lines: wl }] },
+    { id: id('woodwards-w-tower'), name: "The W's tower", bearing: 0, basis: 'type', evidence: 'The lattice tower the W stands on, as a type: see the W.', parts: [{ kind: 'solid', x: 0, y: 0, verts: tv, tris: [], lines: tl }] },
+    { id: id('woodwards-w'), name: "The W over Woodward's", bearing: 0, basis: 'type', evidence: old ? EVIDENCE_1944 : evidence, parts: [{ kind: 'solid', x: 0, y: 0, verts: wv, tris: wt, lines: wl }] },
   ]
 }
 
@@ -452,6 +458,31 @@ export const models: BuildingModel[] = [
       `Footprints, positions and orientations are measured off the 1870 Plan of the Town of Granville (J. B. Launders, Lands and Works Office; City of Vancouver Archives, MAP 978), read by eye from the scan and good to a metre or two. The plan was tied to the ground by its own scale bar and by Abbott, Water, Cordova and Cambie streets. It names only the Jail and the Custom House. The L-shaped building at the foot of Carrall Street is unnamed; it is taken to be Deighton's. Roofs and heights are assumed: the plan gives footprints only.`,
     imageUrl: 'https://searcharchives.vancouver.ca/plan-of-town-of-granville-burrard-inlet-b-c',
     parts: granvilleBuildings1870,
+  },
+  // The same plan in two pieces, so the saloon can stand first and the rest of the town come up after it.
+  {
+    id: 'granville-1870-saloon',
+    name: 'The building at the foot of Carrall Street, from the 1870 plan',
+    bearing: 0,
+    basis: 'plan',
+    anchor: granvilleAnchor,
+    minBase: 1.5,
+    piles: true,
+    evidence: 'The L-shaped building at the foot of Carrall Street on the 1870 Plan of the Town of Granville, taken to be Deighton\'s: see "Granville, as surveyed in March 1870". It stands here for the saloon of 1867, of which no plan or photograph is known.',
+    imageUrl: 'https://searcharchives.vancouver.ca/plan-of-town-of-granville-burrard-inlet-b-c',
+    parts: granvilleBuildings1870.slice(0, 2),
+  },
+  {
+    id: 'granville-1870-rest',
+    name: 'The other eight buildings of Granville, from the 1870 plan',
+    bearing: 0,
+    basis: 'plan',
+    anchor: granvilleAnchor,
+    minBase: 1.5,
+    piles: true,
+    evidence: 'The Jail, the Custom House and six unnamed buildings on the 1870 Plan of the Town of Granville: see "Granville, as surveyed in March 1870". When each was built between 1867 and 1870 is not recorded; they are shown coming up in order of distance from the saloon.',
+    imageUrl: 'https://searcharchives.vancouver.ca/plan-of-town-of-granville-burrard-inlet-b-c',
+    parts: granvilleBuildings1870.slice(2),
   },
   {
     id: 'granville-1885',
@@ -597,6 +628,7 @@ export const models: BuildingModel[] = [
     parts: guideway(),
   },
   ...woodwardsW(),
+  ...woodwardsW(true),
   {
     id: 'skytrain-car-1985',
     name: 'A SkyTrain',

@@ -16,8 +16,10 @@
 // What is assumed: a building's height where OpenStreetMap gives none (by its kind, below), and the water,
 // which is whatever lies on the seaward side of the mapped coastline.
 //
-// Writes public/data/places/<slug>.json.
+// Writes public/data/places/<slug>.json, or into the folder named by PLACE_OUT where that is set (the dev
+// server draws a place on the spot for "Study a photograph" and keeps it in .cache/places, out of the site).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 import { inflateSync } from 'node:zlib'
 
 const [slug, name, ...rest] = process.argv.slice(2)
@@ -343,7 +345,8 @@ const out = {
   ponds,
   named,
 }
-mkdirSync(new URL('../public/data/places/', import.meta.url), { recursive: true })
-const file = new URL(`../public/data/places/${slug}.json`, import.meta.url)
+const folder = process.env.PLACE_OUT ? pathToFileURL(process.env.PLACE_OUT.replace(/\/?$/, '/')) : new URL('../public/data/places/', import.meta.url)
+mkdirSync(folder, { recursive: true })
+const file = new URL(`${slug}.json`, folder)
 writeFileSync(file, JSON.stringify(out))
 console.log(`${name}: ${nx} x ${ny} heights (${Math.round(Math.min(...H))} to ${Math.round(top)} m), ${Math.round(wet * 100)}% water, ${lines.length} contour lines, ${heritage.length} heritage area(s) holding ${buildings.filter((b) => b.heritage).length} buildings, ${buildings.length} buildings (${buildings.filter((b) => b.measured).length} with a height in OpenStreetMap), ${sites.length} industrial site(s) holding ${buildings.filter((b) => b.site).length} buildings and tanks, ${roads.length} streets, ${service.length} service roads, ${pipelines.length} pipelines, ${rail.length} rails, ${piers.length} piers, ${green.length} gardens and parks, ${ponds.length} ponds, ${(JSON.stringify(out).length / 1024).toFixed(0)} kB`)

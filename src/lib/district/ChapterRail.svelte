@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * Where you are in the story, and the way around it: a dotted line down the full height of the
-   * window, on the left, with every dot spaced evenly along it: a large dot for each chapter and, under
+   * window, on the left (from a window 640 px wide up), with every dot spaced evenly along it: a large dot for each chapter and, under
    * the chapter being told, a small dot for each of its cards. Dots fill in as you reach them.
    * Choosing a chapter's dot goes to that chapter's first card; choosing a card's dot goes to the card.
    * Only the chapter being told carries its name, small and without a plate, and only on a wide window;
@@ -33,7 +33,7 @@
     'font-display ml-2.5 max-w-[168px] truncate text-left text-[10px] font-semibold tracking-wide whitespace-nowrap text-[var(--ink-2)] uppercase transition-opacity opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 lg:opacity-100'
 </script>
 
-<nav aria-label="Chapters" class="pointer-events-none fixed top-8 bottom-8 left-5 z-20 hidden md:block">
+<nav aria-label="Chapters" class="pointer-events-none fixed top-8 bottom-8 left-5 z-20 hidden sm:block">
   <ol class="relative flex h-full flex-col items-start justify-between">
     <!-- the dotted line behind the dots -->
     <span aria-hidden="true" class="absolute top-1.5 bottom-1.5 left-1.5 -translate-x-1/2 border-l border-dotted border-[var(--ink-3)]"></span>

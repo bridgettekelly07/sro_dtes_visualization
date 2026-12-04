@@ -129,7 +129,8 @@ export interface Stop {
    * settles over `ms`, and then `then` rise in their place over `ms`.
    */
   /** `pick`: when given, the old buildings stand faint until then (ms), and only then are picked out in `fill`. */
-  clear?: { old: GrowthBuilding[]; then: GrowthBuilding[]; fill?: string; at?: number; ms?: number; pick?: number }
+  /** `stay`: the old buildings do not come down: they stand as plain buildings of the city until `pick`, turn to `fill`, and stay. */
+  clear?: { old: GrowthBuilding[]; then: GrowthBuilding[]; fill?: string; at?: number; ms?: number; pick?: number; stay?: boolean }
   /**
    * Structures laid along their length once the camera has settled, like a railway: a model whose parts
    * are a deck (a prism whose ring runs out along one side and back along the other) followed by its
@@ -157,7 +158,7 @@ export interface Stop {
   legend?: { colour: string; label: string }[]
   /** People gathered in a place, as the see-through dots, shown `after` ms once the camera has settled. */
   crowd?: { points: [number, number][]; r?: number; after?: number }
-  scatter?: { from: { lon: number; lat: number; weight: number }[]; count: number; away: [number, number]; reach: [number, number]; ms?: number; delay?: number; fill?: string }
+  scatter?: { from: { lon: number; lat: number; weight: number }[]; count: number; away: [number, number]; reach: [number, number]; ms?: number; delay?: number; fill?: string; /** Show each dot standing where it starts until it leaves (tents on a street), not only once it is walking. */ standing?: boolean }
   /** Hold the site marks back until the growth count has finished. */
   marksAfterGrowth?: boolean
   /** Buildings drawn faintly, as context: the rest of the city, where it is a stand-in rather than a record. */
@@ -213,6 +214,12 @@ export interface GrowthBuilding {
   parts: { kind: 'prism'; x: number; y: number; ring: [number, number][]; h: number }[]
 }
 
+/**
+ * Cards left out of the story for now: the ones about one particular hotel. Their data is kept (the chapters
+ * still define them) so they can be put back by taking their ids off this list.
+ */
+export const hiddenStops = new Set(['balmoral-regent', 'winters-fire', 'hotels-up-close'])
+
 export interface MapChapter {
   chapterId: string
   title: string
@@ -235,6 +242,12 @@ export interface Route {
   solid?: boolean
   /** Drawn in this colour instead of the map's ink. */
   colour?: string
+  /** With `colour`: drawn as a solid, heavier line in that colour, in place of dashes. */
+  highlight?: boolean
+  /** With `drawIn`: the card's site marks appear one by one, each as the line reaches the point on it nearest that site. */
+  revealSites?: boolean
+  /** With `drawIn`: how long the line takes to draw, in ms (3200 by default). */
+  ms?: number
   /** Once drawn in, erased again this many ms later: a line that was proposed and never built. */
   undrawAfter?: number
   /** Drawn as a railway: two rails with ties across them, laid from the first point to the last when `drawIn`. */
@@ -370,7 +383,7 @@ const saloonPhotos: Photo[] = [
     title: 'Gastown, the maple tree',
     date: 'about 1880',
     alt: 'Low wooden buildings with picket fences under a very large maple tree.',
-    note: 'The corner at Carrall and Water about thirteen years after the saloon opened. The archive names the Granville Hotel; no photograph of the 1867 saloon is known there.',
+    note: 'The corner at Carrall and Water about thirteen years on. No photograph of the 1867 saloon is known.',
     credit: `${CVA}, attributed to Joseph Davis`,
     ref: 'Dist P11.1',
     recordUrl: record('gastown-27'),
@@ -381,7 +394,7 @@ const saloonPhotos: Photo[] = [
     title: 'View of Granville',
     date: '1885',
     alt: 'The settlement seen across the water from a rocky shore, with buildings on piles and tall trees behind.',
-    note: 'Granville from the water, the way the canoe came in, eighteen years on. Shows the Sunnyside Hotel.',
+    note: 'Granville from the water, the way the canoe came in, eighteen years on.',
     credit: CVA,
     ref: 'Dist P14',
     recordUrl: record('view-of-granville'),
@@ -560,8 +573,8 @@ export const chapterOne: MapChapter = {
       kicker: 'Before 1865',
       title: 'The inlet',
       text: [
-        'This is the south shore of Burrard Inlet before the city: land, water and the slope between them.',
-        'The water\'s edge is drawn where it ran before the city filled it: along Granville from the government\'s survey of 1870, elsewhere from a reconstruction of the original shore. More than a century of fill has since pushed it out: the port lands to the north and the False Creek flats to the south were tidal water. The dashed line is the shoreline today.',
+        'The south shore of Burrard Inlet before the city: land, water and the slope between them.',
+        'The water\'s edge is drawn where it ran then. The dashed line is the shore today, pushed out by more than a century of fill.',
         'The land has been declared to belong to the Crown, without any negotiation with the Indigenous communities whose home it is.',
       ],
       view: { lon: -123.1, lat: 49.283, dist: 5200, theta: SOUTH + 0.25, phi: 1.0 },
@@ -596,23 +609,28 @@ export const chapterOne: MapChapter = {
       kicker: 'September 1867',
       title: 'The saloon',
       text: [
-        'The mill hands walk about five hours to New Westminster for a drink. That September John "Gassy Jack" Deighton comes ashore by canoe with his family and a barrel of whisky. Within a day the mill hands, paid in whisky, have built him the Globe Saloon, a short way west along the shore.',
-        'The settlement that gathers around it takes his nickname: Gastown.',
-        'By March 1870, when the colonial government surveys a townsite here and names it Granville, its plan shows nine buildings along the shore, among them a jail and a custom house.',
+        'The mill hands walk about five hours to New Westminster for a drink. That September John "Gassy Jack" Deighton lands by canoe with a barrel of whisky, and within a day they have built him the Globe Saloon.',
+        'The settlement around it takes his nickname, Gastown. In March 1870 the colonial government surveys it as Granville: nine buildings along the shore.',
       ],
       // Close on the saloon; the dashed line leads off east toward the mill.
       view: { lon: -123.10435, lat: 49.2836, dist: 190, theta: SOUTH - 0.5, phi: 1.1 },
       sites: [],
       paths: [['mill', 'saloon']],
-      models: [['mill', 'hastings-mill-early'], ['saloon', 'granville-1870']],
+      // The saloon stands first; then the other eight buildings of the 1870 survey come up along the
+      // shore to the west of it, nearest first. The order they were really built in is not recorded.
+      models: [['mill', 'hastings-mill-early'], ['saloon', 'granville-1870-saloon']],
+      rises: [['saloon', 'granville-1870-rest']],
+      risesFrom: granvillePlaces.footOfCarrall,
       annotation: {
         title: 'Gastown',
-        centre: granvillePlaces.footOfCarrall,
-        // Close in on the one building; the jail and custom house stand unlabelled to the west.
-        radii: [15, 30],
+        // the middle of the row of nine, so all of them stand inside the rings
+        centre: [-123.10539, 49.28361],
+        radii: [50, 100],
         features: [
           { label: 'SALOON', at: granvillePlaces.footOfCarrall },
           { label: 'LANDING', at: granvillePlaces.landing },
+          { label: 'JAIL', at: granvillePlaces.jail },
+          { label: 'CUSTOM HOUSE', at: granvillePlaces.customHouse },
         ],
       },
       // The canoe comes along the shore from the mill, where the account has the family land,
@@ -627,8 +645,7 @@ export const chapterOne: MapChapter = {
       kicker: 'August 1885',
       title: 'The town before the fire',
       text: [
-        'Eighteen years after the saloon, a fire insurance surveyor maps Granville building by building. Along the waterfront street stand the Deighton Hotel, the Granville Hotel and, out over the water on piles, the Sunnyside Hotel.',
-        'Between them are saloons, general stores, a bakery, a barber, a Chinese store and wash house, a public hall, a telegraph office and the jail, with stables behind. Deighton died in 1875; the hotel keeps his name.',
+        'Eighteen years after the saloon, a fire insurance surveyor maps Granville building by building: hotels, saloons, stores, a wash house, a public hall, a telegraph office and the jail.',
         'Every building on the map is wood.',
       ],
       view: { lon: granvillePlaces1885.centre[0], lat: granvillePlaces1885.centre[1], dist: 420, theta: SOUTH, phi: 0.8 },
@@ -666,9 +683,9 @@ export const chapterOne: MapChapter = {
       kicker: '1886',
       title: 'Fire, then the rebuild',
       text: [
-        'On 6 April 1886 the settlement becomes the City of Vancouver. On 13 June a fire lit to clear land near Cambie and Cordova runs north-east through it, destroying between 600 and 1,000 buildings and killing at least 21 people. Residents escape to the shore, many to Hastings Mill, whose manager offers free lumber the next day.',
-        'The city is rebuilt at once: 500 buildings within six months. On the corner where Deighton House burned, the Byrnes Block goes up in brick, with shops on the ground floor and, upstairs, the Alhambra Hotel, lodging loggers and fishermen who come and go with the work.',
-        'It still stands at Maple Tree Square. Rooms above shops, near the water, for workers who come for the season: this is the building the neighbourhood will be made of. Most of the hotels standing around it now came in the next boom, after 1900.',
+        'On 6 April 1886 the settlement becomes the City of Vancouver. On 13 June a fire lit to clear land runs through it, destroying 600 to 1,000 buildings and killing at least 21 people.',
+        'It is rebuilt at once: 500 buildings within six months. At Maple Tree Square the Byrnes Block goes up in brick, with shops below and rooms above for loggers and fishermen.',
+        'Rooms above shops, for workers who come for the season: this is the building the neighbourhood will be made of.',
       ],
       view: { lon: -123.1035, lat: 49.2838, dist: 4500, theta: SOUTH + 0.2, phi: 0.8 },
       sites: [],

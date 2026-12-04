@@ -181,7 +181,7 @@ export class District3D {
   }
   // base map: sites and paths to mark on the ground.
   //   sites: [{ label, lon, lat }]   paths: dashed lines, [[[lon, lat], ...], ...]   lines: solid lines, same shape
-  setMarks(sites, paths, lines, accent) { this.marks = { sites: sites || [], paths: paths || [], lines: lines || [], accent: accent || [] }; if (this.ready) { this.buildMarks(); this.dirty = true; } }
+  setMarks(sites, paths, lines, accent, accentStyle) { this.marks = { sites: sites || [], paths: paths || [], lines: lines || [], accent: accent || [], accentStyle: accentStyle || null }; if (this.ready) { this.buildMarks(); this.dirty = true; } }
   // base map: buildings drawn from simple parts, each list standing at a place on the ground.
   //   models: [{ lon, lat, bearing (radians, turning the whole group anticlockwise), parts: [...] }]
   //   a part: { kind: "gable" | "hip" | "box", x, y (metres east and north of the place, before bearing),
@@ -1866,6 +1866,9 @@ export class District3D {
     (m.accent || []).forEach((pts) => drape(red, pts));
     this.matMarkPath.dashSize = 14 * u; this.matMarkPath.gapSize = 10 * u;
     this.matMarkAccent.dashSize = 12 * u; this.matMarkAccent.gapSize = 8 * u;
+    // an accented path is black and dashed unless the card gives it a colour of its own, which is drawn solid and heavier
+    const st = m.accentStyle;
+    this.matMarkAccent.color.set(st?.colour ?? 0x1f1f1f); this.matMarkAccent.dashed = !st?.solid; this.matMarkAccent.linewidth = st?.solid ? 5 : 2.6; this.matMarkAccent.needsUpdate = true;
     const accent = this.fatLines(new Float32Array(red), this.matMarkAccent);
     if (accent) this.gMarks.add(accent);
     const path = this.fatLines(new Float32Array(dash), this.matMarkPath);

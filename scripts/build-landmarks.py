@@ -22,6 +22,8 @@ picked by hand at each address; heights are the City's 2009 LiDAR unless noted.
 
   Chapter 7's hotels (Balmoral, Regent, Winters, Orange Hall, Molson's Bank): the footprint nearest each
     address's place along its block, at its LiDAR height. Picked by address, not confirmed against a plan.
+    The Winters (203 Abbott, at Water) is the footprint on the west side of Abbott beside the Gastown Hotel;
+    an earlier version picked the one across Abbott, which is the Dominion Hotel (210 Abbott).
 
 Usage: python3 scripts/build-landmarks.py src/lib/data/landmarks.json
 """
@@ -40,7 +42,7 @@ PICK = {
     # chapter 7: hotels not in the 2024 survey's list, or listed there under another name, picked by address
     'balmoral': {'name': 'Balmoral Hotel, 159 East Hastings', 'rings': [4400]},
     'regent': {'name': 'Regent Hotel, 160 East Hastings', 'rings': [3822]},
-    'winters': {'name': 'Winters Hotel, 203 Abbott Street', 'rings': [4081]},
+    'winters': {'name': 'Winters Hotel, 203 Abbott Street', 'rings': [2887]},
     'orange-hall': {'name': 'Orange Hall, 329-341 Gore Avenue', 'rings': [2117]},
     'molsons-bank': {'name': "Molson's Bank Building, 166 East Hastings", 'rings': [1118]},
 }

@@ -1,7 +1,7 @@
 /**
  * Photographs for the cards of chapter 6, by stop id. All are freely licensed files on Wikimedia
  * Commons, converted to greyscale here (the licences allow adaptation; those marked BY-SA
- * ask that the adapted file be shared on the same terms). They are later photographs of the
+ * ask that the adapted file be shared on the same terms; one is in the public domain). They are later photographs of the
  * places, not of the events on the cards. Kept apart from chapterSix.ts so that the photographs can
  * change without touching the map.
  */
@@ -24,14 +24,14 @@ export const chapterSixPhotos: Record<string, Photo[]> = {
   ],
   'woodwards-closes': [
     {
-      file: 'chapter-6/woodwards-demolition-2006_commons-alpha.jpg',
-      title: "Demolition of the Woodward's building, seen from the Harbour Centre lookout",
-      date: '13 August 2006',
-      alt: 'From above, the concrete frame of a partly demolished department store, its floors broken and rubble in the middle, among older brick blocks.',
-      credit: 'ּα (Vienna, Austria), CC BY 2.0',
+      file: 'chapter-6/woodwards-empty-2005_commons-zhatt.jpg',
+      title: "The Woodward's building, empty",
+      date: '28 June 2005',
+      alt: 'From the street, under trolley wires, a pale department store of several storeys with its name faded across the front and a lattice tower carrying a large letter W on the roof.',
+      credit: 'Zhatt, public domain',
       ref: 'Wikimedia Commons',
-      recordUrl: commons("Woodward's_building_demolition_Vancouver_2006.jpg"),
-      sourceId: 'commons-woodwards-demolition-2006',
+      recordUrl: commons("Vancouver_Woodward's_2005.jpg"),
+      sourceId: 'commons-woodwards-2005',
     },
   ],
 }
