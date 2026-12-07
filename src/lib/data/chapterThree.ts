@@ -1,5 +1,5 @@
 /**
- * Chapter 3 told on the map: neighbours and exclusion, 1907 to 1942.
+ * Chapter 3 told on the map: neighbours and exclusion, 1907 to 1949.
  *
  * The district's buildings are still Goad's 1912 atlas, raised as in chapter 2 (src/lib/data/district1912.ts):
  * the nearest record of the streets through these decades. The three neighbourhoods are outlined on the
@@ -20,7 +20,7 @@ import { chapterThreePhotos } from './chapterThreePhotos'
 
 const SOUTH = Math.PI / 2
 // red is kept for the SRO hotels; a neighbourhood's other buildings are picked out in mid grey
-const RED = '#8e4233'
+const RED = '#a65a4a'
 const MID = '#8c8c8c'
 const hotels = (sroByYear.buildings as unknown as GrowthBuilding[]).map((h, i) => {
   const ground = (sroGround.ground as number[])[i]
@@ -36,7 +36,7 @@ const underHotel = (b: { lon: number; lat: number }) => hotels.some((h) => h.par
 const landmark = (id: string, name: string, fill?: string): GrowthBuilding[] => {
   const m = buildingModels.find((x) => x.id === id)
   if (!m || !m.anchor) return []
-  return [{ name, built: 1903, fill, lon: m.anchor[0], lat: m.anchor[1], parts: m.parts.filter((p) => p.kind === 'prism') as GrowthBuilding['parts'] }]
+  return [{ name, built: 1903, fill, lon: m.anchor[0], lat: m.anchor[1], parts: m.parts.filter((p) => p.kind === 'prism') as GrowthBuilding['parts'], extra: m.parts.filter((p) => p.kind !== 'prism') }]
 }
 const landmarks = (): GrowthBuilding[] => [...landmark('carnegie-1903', 'Carnegie Library'), ...landmark('woodwards-1903', "Woodward's"), ...landmark('bcer-1912', 'BC Electric terminal')]
 const bcerIndex = footprintAt('brick', landmarkPlaces.bcer.lon, landmarkPlaces.bcer.lat)
@@ -52,9 +52,21 @@ const neighbourhoodsRise: GrowthBuilding[] = [
 
 const SHORE = `The shoreline is that of about 1900 until 1917, then the one with the False Creek flats filled, as in chapter 2.`
 const ATLAS = `The buildings are those of Goad's 1912 atlas, the nearest record of the streets through these decades, at assumed heights of 11 m brick and 7 m wood; today's SRO hotels stand at their LiDAR heights.`
-const OUTLINES = `The neighbourhoods are outlined by the streets the accounts give for them, on today's street lines: Chinatown from Carrall to Main between Hastings and Keefer, its extent by the end of the 1900s as Simon Fraser University's Chinese Canadian history site gives it (from Canton Alley, just west of Carrall), with Pender as its spine; Paueru Gai from Main to Heatley between Railway and Cordova, as Canada's Historic Places gives the neighbourhood before 1942, its centre along Powell from Main to Jackson; Hogan's Alley from Main to Jackson between Union and Prior, the lane itself, with the Black community's churches and businesses on the streets around it. Each shaded into the streets around it; the outlines are a convenience for the map, not surveyed limits.`
+const OUTLINES = `The neighbourhoods are outlined by the streets the accounts give for them, each edge running down the middle of its street on today's street lines and following it from one crossing to the next, so no edge cuts across a block. Railway Street stops short of both Main Street and Heatley Avenue today, so Paueru Gai's north edge carries its line on straight to meet them: Chinatown from Carrall to Main between Hastings and Keefer, its extent by the end of the 1900s as Simon Fraser University's Chinese Canadian history site gives it (from Canton Alley, just west of Carrall), with Pender as its spine; Paueru Gai from Main to Heatley between Railway and Cordova, as Canada's Historic Places gives the neighbourhood before 1942, its centre along Powell from Main to Jackson; Hogan's Alley from Main to Jackson between Union and Prior, the lane itself, with the Black community's churches and businesses on the streets around it. Each shaded into the streets around it; the outlines are a convenience for the map, not surveyed limits.`
 
 const middle = (ring: [number, number][]): [number, number] => [ring.slice(0, -1).reduce((a, p) => a + p[0], 0) / (ring.length - 1), ring.slice(0, -1).reduce((a, p) => a + p[1], 0) / (ring.length - 1)]
+
+// The crowd of the card's photograph: a demonstration filling the Powell Street Grounds about 1932. Dots are
+// scattered over the park, thickest toward its middle; how many people came is not recorded here.
+const groundsCrowd: [number, number][] = (() => {
+  let seed = 1932
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  return Array.from({ length: 110 }, (): [number, number] => {
+    // two throws averaged, so the crowd is thicker in the middle of the grounds than at its edges
+    const u = (rand() + rand()) / 2, v = (rand() + rand()) / 2
+    return [-123.0951 + u * 0.0015, 49.28238 + v * 0.00062]
+  })
+})()
 
 export const chapterThree: MapChapter = {
   chapterId: 'neighbours-and-exclusion',
@@ -94,7 +106,7 @@ export const chapterThree: MapChapter = {
     },
     {
       id: 'jungle-1931',
-      label: 'Encampment, 1931',
+      label: 'The "Jungle", 1931',
       lon: -123.0938,
       lat: 49.2857,
       located: false,
@@ -108,15 +120,18 @@ export const chapterThree: MapChapter = {
       // east along Hastings to Main, north to Powell and east along Powell into Paueru Gai
       points: [[-123.1001, 49.2810], corner.mainHastings, corner.carrallHastings, corner.carrallPender, [-123.1030, 49.28035], corner.carrallPender, corner.carrallHastings, corner.mainHastings, corner.mainPowell, corner.dunlevyPowell, corner.jacksonPowell],
       drawIn: true,
-      colour: '#1f1f1f',
+      // the crowd's way in the project's red, so it stands out from the map's ink
+      colour: '#8e4233',
+      tinted: true,
       located: false,
       basis: "The accounts have the crowd rally at city hall, move on Chinatown along Hastings and Carrall, then march to Powell Street. The streets taken between are not given; the line is drawn on the direct ones.",
       caveat: 'The route is drawn on the direct streets between the places the accounts name; the streets the crowd actually took are not recorded here.',
     },
     {
       id: 'trek-1935',
-      // out of the yards on the flats, east along the railway
-      points: [[-123.0975, 49.2736], [-123.0900, 49.2729], [-123.0800, 49.2722], [-123.0700, 49.2716], [-123.0620, 49.2713]],
+      // out of the yards on the flats, east along the railway. The line begins a train's length east of the
+      // station, so the train starts with its last car just clear of the building, not standing through it
+      points: [[-123.0916, 49.27305], [-123.0900, 49.2729], [-123.0800, 49.2722], [-123.0700, 49.2716], [-123.0620, 49.2713]],
       drawIn: true,
       located: false,
       basis: 'The trekkers left on 3 June 1935 atop freight cars bound east. Which yard they boarded in is not given here; the line is drawn out of the yards on the flats along the railway.',
@@ -130,7 +145,7 @@ export const chapterThree: MapChapter = {
       kicker: '1900 to 1941',
       title: 'Three neighbourhoods',
       text: [
-        'The hotel district shares its streets with Chinatown along Pender and Carrall, with Paueru Gai, the Japanese Canadian neighbourhood on Powell Street, and with Hogan\'s Alley, the city\'s Black community, between Union and Prior.',
+        'The hotels stand among three neighbourhoods: Chinatown along Pender and Carrall, Paueru Gai, the Japanese Canadian neighbourhood on Powell Street, and Hogan\'s Alley, the city\'s Black community, between Union and Prior.',
         'All three grow in the same decades as the hotels.',
       ],
       view: { lon: -123.0985, lat: 49.2800, dist: 1700, theta: SOUTH, phi: 0.8 },
@@ -161,7 +176,8 @@ export const chapterThree: MapChapter = {
         'On 7 September 1907 a rally of the Asiatic Exclusion League draws some 5,000 men. The crowd moves on Chinatown, breaking windows along Pender and Carrall, then on Powell Street, where Japanese Canadian residents hold it off.',
         'It comes back to Chinatown a second time, and fires guns.',
       ],
-      view: { lon: -123.1000, lat: 49.2815, dist: 1300, theta: SOUTH, phi: 0.8 },
+      // wide enough for both ends of the crowd's way: Chinatown in the west and all of Paueru Gai in the east
+      view: { lon: -123.0992, lat: 49.2816, dist: 1900, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown', 'paueru-gai', 'city-hall-1907', 'powell-grounds'],
       routes: ['riot-1907'],
       land: '1900',
@@ -218,21 +234,26 @@ export const chapterThree: MapChapter = {
         'In April 1935 about 1,500 strike from the federal relief camps and gather in Vancouver. On 3 June more than 1,000 leave on top of freight cars, bound for Ottawa.',
       ],
       view: { lon: -123.0960, lat: 49.2785, dist: 2600, theta: SOUTH, phi: 0.75 },
-      sites: ['jungle-1931', 'cn-station'],
+      sites: ['cn-station', 'powell-grounds'],
+      // the demonstration of the card's photograph, gathered on the Powell Street Grounds
+      crowd: { points: groundsCrowd, r: 6, after: 2500 },
       routes: ['trek-1935'],
       // a freight train leaves the yards eastward, again and again
       arrivals: [{ model: 'freight-train-1935', route: 'trek-1935', ms: 10000, loop: true, scale: 3 }],
       land: '1917',
-      edges: { width: 0.55, colour: '#7a7a7a' },
+      // lighter still than the cards before: the crowd and the train are the marks to read
+      edges: { width: 0.45, colour: '#9a9a9a' },
       // the Canadian Northern's station on the flats, in the dark of the terminals
       models: [['cn-station', 'cn-station-1919', '#3b3b3b']],
       growth: { from: 1935, to: 1935, buildings: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1935).map((h) => ({ ...h, fill: RED }))] },
       context: {
-        lines: flats1917.rail as [number, number][][],
+        // the yards on the flats in the finer, paler dash, so they sit behind the district
+        lines: [],
+        minor: flats1917.rail as [number, number][][],
         names: [],
         streets: [...streets, ...(flats1917.streets as number[][][])],
         streetStyle: { width: 0.8, colour: '#8c8c8c', opacity: 0.8 },
-        note: `The red buildings are today's SRO hotels standing by 1935: the rooms the unemployed filled. The dark building is the Canadian Northern's station of 1919 on the flats, today's Pacific Central, from the City's footprint at its LiDAR height, which is the mean over the roof and lower than its hall. The encampment is marked on the old mill site, where Major Matthews' note on the 1931 photograph puts it; the archive's title for the photograph calls it 'the jungle', the word of the time for such camps. The dashed line is the trek's way out, drawn from the railway yards on the flats; which yard the men boarded in is not given here. The railways and roads on the flats are today's centrelines, kept where they lie on the fill. ${ATLAS} ${SHORE}`,
+        note: `The red buildings are today's SRO hotels standing by 1935: the rooms the unemployed filled. The dots on the Powell Street Grounds stand for the demonstration in the card's photograph, which the archive dates to about 1932; how many people came is not recorded here, so their number is a drawing choice. The dark building is the Canadian Northern's station of 1919 on the flats, today's Pacific Central, from the City's footprint at its LiDAR height, which is the mean over the roof and lower than its hall. The encampment is marked on the old mill site, where Major Matthews' note on the 1931 photograph puts it; the archive's title for the photograph calls it 'the jungle', the word of the time for such camps. The dashed line is the trek's way out, drawn from the railway yards on the flats; which yard the men boarded in is not given here. The railways and roads on the flats are today's centrelines, kept where they lie on the fill. ${ATLAS} ${SHORE}`,
         sourceId: 'tce-on-to-ottawa',
       },
       eventId: 'on-to-ottawa',
@@ -243,25 +264,31 @@ export const chapterThree: MapChapter = {
       kicker: '24 February 1942',
       title: 'Paueru Gai emptied',
       text: [
-        'Beginning 24 February 1942, some 21,000 Japanese Canadians are removed from the West Coast without charge. The federal government sells their property out from under them.',
-        'Powell Street empties. Its stores, its hotels and the Powell Street Grounds pass to other hands, and the neighbourhood does not return.',
+        'Beginning 24 February 1942, some 21,000 Japanese Canadians are removed from the West Coast without being charged with any crime. The federal government sells their property out from under them.',
+        'Powell Street empties. Its stores, its hotels and the Powell Street Grounds pass to other hands, and the neighbourhood never re-forms as it was.',
       ],
-      view: { lon: -123.0965, lat: 49.2830, dist: 900, theta: SOUTH, phi: 0.8 },
-      sites: ['paueru-gai', 'powell-grounds'],
+      // the whole of Paueru Gai's outline in frame, clear of the text panel
+      view: { lon: -123.0938, lat: 49.2832, dist: 1500, theta: SOUTH, phi: 0.8 },
+      sites: ['paueru-gai'],
       routes: [],
       land: '1917',
-      edges: { width: 0.55, colour: '#7a7a7a' },
+      edges: { width: 0.45, colour: '#9a9a9a' },
       models: [],
-      // the neighbourhood's buildings drawn faint: standing, but emptied
-      faint: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...hotels.filter((h) => (h.built ?? 9999) <= 1942)].filter((b) => inRing(b.lon, b.lat, paueruGai)),
-      growth: { from: 1942, to: 1942, buildings: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1942)].filter((b) => !inRing(b.lon, b.lat, paueruGai)) },
+      // the neighbourhood's buildings, hotels in red, stand whole and then go faint: standing, but emptied
+      faint: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...hotels.filter((h) => (h.built ?? 9999) <= 1942).map((h) => ({ ...h, fill: RED }))].filter((b) => inRing(b.lon, b.lat, paueruGai)),
+      faintAfter: 2000,
+      // one by one, over about seven seconds, and then the outline goes: the neighbourhood is no longer there
+      faintMs: 7000,
+      outlineGoes: true,
+      outlineSites: ['paueru-gai'],
+      growth: { from: 1942, to: 1942, buildings: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1942).map((h) => ({ ...h, fill: RED }))].filter((b) => !inRing(b.lon, b.lat, paueruGai)) },
       context: {
         outlines: [paueruGai],
         lines: [],
         names: [],
         streets,
         streetStyle: { width: 0.8, colour: '#8c8c8c', opacity: 0.8 },
-        note: `The buildings inside the outline are drawn faint: standing, but emptied of the people who had lived and worked in them. They are the 1912 atlas's buildings and today's SRO hotels inside Paueru Gai's outline; the outline is the neighbourhood as Canada's Historic Places bounds it. ${OUTLINES} ${ATLAS} ${SHORE}`,
+        note: `The buildings inside the outline stand whole as the card opens and then go faint one at a time, in no order of place or date: still standing, but emptied of the people who had lived and worked in them. When the last has gone, the neighbourhood's outline goes too, since it did not re-form; the order and the timing are a drawing choice, not a record of who left when. The red buildings are today's SRO hotels standing by 1942; those inside the outline go faint with the rest. They are the 1912 atlas's buildings and today's SRO hotels inside Paueru Gai's outline; the outline is the neighbourhood as Canada's Historic Places bounds it. ${OUTLINES} ${ATLAS} ${SHORE}`,
         sourceId: 'tce-internment',
       },
       eventId: 'uprooting-1942',
@@ -271,3 +298,37 @@ export const chapterThree: MapChapter = {
 
 // Archival photographs for each card, kept in chapterThreePhotos.ts.
 for (const stop of chapterThree.stops) stop.photos ??= chapterThreePhotos[stop.id]
+
+/**
+ * Taken out of the chapter on 6 December 2026 and kept as a possible demo: the dispossession of 1943 to 1949,
+ * carried on from "Paueru Gai emptied". Not shown anywhere; to put it back, add it to chapterThree.stops after
+ * the card 'uprooting'.
+ */
+export const dispossessionDemo: MapChapter['stops'][number] = {
+  // Draft, 4 December 2026: closes the chapter on the dispossession; wording to be refined. No photographs yet.
+  id: 'dispossession',
+  kicker: '1943 to 1949',
+  title: 'Sold, and kept away',
+  text: [
+    'The removal is not the end of it. The Custodian of Enemy Property holds the homes, shops and boats left behind. On 23 January 1943 an order-in-council permits their sale, and they are sold without their owners\' consent, usually for a fraction of their worth. The money is used to pay for the owners\' own confinement.',
+    'The ban on returning to the coast holds until 1 April 1949, four years after the war. By then there is little to come back to. Only a small trickle returns, and Powell Street is not resettled.',
+  ],
+  // carried on from the card before, as it ends: the same view, the neighbourhood faint, its outline and name gone
+  view: { lon: -123.0938, lat: 49.2832, dist: 1500, theta: SOUTH, phi: 0.8 },
+  sites: [],
+  routes: [],
+  land: '1917',
+  edges: { width: 0.45, colour: '#9a9a9a' },
+  models: [],
+  faint: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...hotels.filter((h) => (h.built ?? 9999) <= 1949)].filter((b) => inRing(b.lon, b.lat, paueruGai)),
+  growth: { from: 1949, to: 1949, buildings: [...districtTo(1912, (b) => underHotel(b) || bcer(b)), ...landmarks(), ...hotels.filter((h) => (h.built ?? 9999) <= 1949).map((h) => ({ ...h, fill: RED }))].filter((b) => !inRing(b.lon, b.lat, paueruGai)) },
+  context: {
+    lines: [],
+    names: [],
+    streets,
+    streetStyle: { width: 0.8, colour: '#8c8c8c', opacity: 0.8 },
+    note: `A draft card, added 4 December 2026. The drawing carries on from the card before as it ends: the same view, the buildings of Paueru Gai faint, standing but not returned to, and the neighbourhood's outline and name gone. The red buildings are today's SRO hotels standing by 1949 outside the old neighbourhood. Which buildings on Powell Street the Custodian sold, and to whom, is not mapped here. Patricia Roy's account has half the street's stores vacant in 1945 and the street largely empty through the war; the movement back to Powell Street, by a few families, ended about 1954. That the sales were made without the owners' consent is how the Landscapes of Injustice research describes them; the page that says so in those words has not been read, though the Canadian Encyclopedia calls them forced sales. ${OUTLINES} ${ATLAS} ${SHORE}`,
+    sourceId: 'roy-recreation-2008',
+  },
+  eventId: 'dispossession-1943',
+}

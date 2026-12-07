@@ -24,17 +24,6 @@ export const chapterThreePhotos: Record<string, Photo[]> = {
       sourceId: 'cva-1376-506',
     },
     {
-      file: 'chapter-3/in-chinatown-c1910_am1052-p-239.jpg',
-      title: 'In Chinatown, Vancouver, B.C.',
-      date: 'about 1910',
-      alt: 'Men standing, walking and sitting on the pavement outside small shops, under shop signs and a street light.',
-      note: 'A printed postcard, the picture side only; the back is left out. The archive dates it to about 1910 and does not give the street.',
-      credit: CVA,
-      ref: 'AM1052 P-239',
-      recordUrl: record('in-chinatown-vancouver-b-c'),
-      sourceId: 'cva-am1052-p-239',
-    },
-    {
       file: 'chapter-3/japanese-language-school-c1929_cva-99-2468.jpg',
       title: 'Nippon Kyoritsu Go-Gakko, the Japanese Language School, 439 Alexander Street',
       date: 'about 1929',

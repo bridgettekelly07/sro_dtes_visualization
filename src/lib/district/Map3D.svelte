@@ -63,7 +63,11 @@
   // the theme's tokens, re-read once the interface has switched
   $effect(() => { void theme; if (started) heavy("theme", () => { d3.colours(); d3.build(); }); });
 
-  export function zoom(f) { d3 && d3.zoom(f); }
+  export function zoom(f) { d3 && d3.zoomBy(f); }
+  // the camera moved by hand from the layer above the canvas
+  export function grab(e) { return d3 ? d3.grab(e) : null; }
+  export function dragTo(from, e, turn) { d3 && d3.dragTo(from, e, turn); }
+  export function wheelAt(e) { d3 && d3.wheelAt(e); }
   export function fly(view, ms) { d3 && d3.flyTo(view, ms); }
   export function marks(sites, paths, lines, accent, accentStyle) { d3 && d3.setMarks(sites, paths, lines, accent, accentStyle); }
   export function models(list) { d3 && d3.setModels(list); }
@@ -71,6 +75,8 @@
   export function groundText(labels) { d3 && d3.setGroundText(labels); }
   export function fine(groups) { d3 && d3.setFine(groups); }
   export function burn(area) { d3 && d3.setBurn(area); }
+  export function veil(v) { d3 && d3.setVeil(v); }
+  export function veilOpacity(o) { d3 && d3.setVeilOpacity(o); }
   export function land(mask, ms) { d3 && d3.setLand(mask, ms); }
   export function bridges(on) { d3 && d3.setBridges(on); }
   export function dots(list) { d3 && d3.setDots(list); }

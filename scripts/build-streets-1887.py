@@ -80,13 +80,64 @@ def main(out):
         if not all(on_land(*p) for p in (c[0], mid, c[-1])):
             continue
         kept.append([[round(lon, 6), round(lat, 6)] for lon, lat in c])
-    edges = outline(kept, on_land)
+    edges = join_corners(outline(kept, on_land))
     json.dump({
         'source': 'Streets on the 1887 Ross and Ceperley map of the Canadian Pacific townsite (City of Vancouver Archives, MAP 33), drawn on the City of Vancouver open data street centrelines where they lay on 1880s land. Made by scripts/build-streets-1887.py.',
         'lines': kept,
         'edges': edges,
     }, open(out, 'w'))
     print(f'{len(kept)} street pieces kept, {len(edges)} edge pieces')
+
+
+def join_corners(edges, reach=6.0):
+    """
+    Close the block corners. The edges are cut by sampling, so two edges that should meet at a corner stop
+    a little short of each other (up to a few metres). Each loose end within `reach` metres of another edge's
+    end is moved, with that end, to where the two edges' last stretches cross, or halfway between them if
+    they run nearly parallel. Run on its own on a file already built: build-streets-1887.py --join FILE
+    """
+    kx, ky = 111_320 * math.cos(math.radians(49.28)), 111_200
+    ends = [(i, j) for i, e in enumerate(edges) if len(e) > 1 for j in (0, len(e) - 1)]
+    xy = lambda i, j: (edges[i][j][0] * kx, edges[i][j][1] * ky)
+    grid = {}
+    for n, (i, j) in enumerate(ends):
+        x, y = xy(i, j)
+        grid.setdefault((int(x // reach), int(y // reach)), []).append(n)
+    done = set()
+    for n, (i, j) in enumerate(ends):
+        if n in done:
+            continue
+        x, y = xy(i, j)
+        best = None
+        for gx in (-1, 0, 1):
+            for gy in (-1, 0, 1):
+                for q in grid.get((int(x // reach) + gx, int(y // reach) + gy), ()):
+                    i2, j2 = ends[q]
+                    if i2 == i or q in done:
+                        continue
+                    x2, y2 = xy(i2, j2)
+                    dd = math.hypot(x2 - x, y2 - y)
+                    if 0.02 < dd <= reach and (best is None or dd < best[0]):
+                        best = (dd, q)
+        if not best:
+            continue
+        q = best[1]
+        i2, j2 = ends[q]
+        x2, y2 = xy(i2, j2)
+        # the last stretch of each edge, as a point and a direction
+        px, py = xy(i, 1 if j == 0 else j - 1)
+        qx, qy = xy(i2, 1 if j2 == 0 else j2 - 1)
+        d1, d2 = (x - px, y - py), (x2 - qx, y2 - qy)
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        mx, my = (x + x2) / 2, (y + y2) / 2
+        if abs(den) > 0.2 * math.hypot(*d1) * math.hypot(*d2):
+            t = ((qx - px) * d2[1] - (qy - py) * d2[0]) / den
+            cx, cy = px + d1[0] * t, py + d1[1] * t
+            if math.hypot(cx - mx, cy - my) <= reach:
+                mx, my = cx, cy
+        edges[i][j] = edges[i2][j2] = [round(mx / kx, 6), round(my / ky, 6)]
+        done.update((n, q))
+    return edges
 
 
 def outline(lines, on_land):
@@ -160,4 +211,10 @@ def outline(lines, on_land):
     return simple
 
 
-main(sys.argv[1])
+if len(sys.argv) == 3 and sys.argv[1] == '--join':
+    doc = json.load(open(sys.argv[2]))
+    doc['edges'] = join_corners(doc['edges'])
+    json.dump(doc, open(sys.argv[2], 'w'))
+    print('corners joined in', sys.argv[2])
+else:
+    main(sys.argv[1])

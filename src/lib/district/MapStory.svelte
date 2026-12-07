@@ -18,7 +18,7 @@
   import { PARK } from './parkShade.js'
   import { shoreOutline } from './terrain.js'
   import { layoutAnnotation, type GroundLabel } from './annotate'
-  import type { GrowthBuilding, LandTime, MapChapter, Pickable, SideStory, Site, StoryScene } from '../data/stops'
+  import type { GrowthBuilding, LandTime, MapChapter, Pickable, SideStory, Site, Stop, StoryScene } from '../data/stops'
   import { hiddenStops } from '../data/stops'
   import { frontBearing } from './hotelFront.js'
   import { chapters } from '../data/chapters'
@@ -27,14 +27,67 @@
   import AskBox from '../ask/AskBox.svelte'
   import { hotelAt, hotelsInView, hotelsNear, metresBetween, pickFor, standingBy } from '../ask/hotels'
   import PhotoStudy from '../study/PhotoStudy.svelte'
+  import { everything, pictureOf, withdraw, type Contribution } from '../study/contributions.svelte'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
 
   let { story: told }: { story: MapChapter[] } = $props()
   // the cards about one particular hotel are left out for now (hiddenStops in stops.ts)
-  const story = $derived(told.map((c) => ({ ...c, stops: c.stops.filter((s) => !hiddenStops.has(s.id)) })))
+  const written = $derived(told.map((c) => ({ ...c, stops: c.stops.filter((s) => !hiddenStops.has(s.id)) })))
+
+  // ---- What people have added (src/lib/study/contributions.svelte.ts) ----
+  // Each addition is a card of its own, told straight after the card of the story it belongs beside: the one
+  // chosen for it where one was, otherwise the one whose dates take its year in. Its card draws the city as
+  // that card leaves it, without that card's own animation, and looks at the addition's place.
+  type Card = Stop & { added?: Contribution }
+  const yearsIn = (s: Stop) => [...(s.kicker ?? '').matchAll(/\b(1[89]\d\d|20\d\d)\b/g)].map((m) => Number(m[1]))
+  /** Among the story's own cards: the one an addition stands beside. */
+  const besideOf = (list: Stop[], c: { card?: string; year: number }) => {
+    const chosen = c.card ? list.findIndex((s) => s.id === c.card) : -1
+    if (chosen >= 0) return chosen
+    // the card whose own dates take the year in: the shortest such span, and none longer than forty-five years
+    let best = -1, width = 46
+    list.forEach((s, i) => {
+      const years = yearsIn(s)
+      if (!years.length) return
+      const from = Math.min(...years), to = Math.max(...years)
+      if (c.year >= from && c.year <= to && to - from < width) { best = i; width = to - from }
+    })
+    if (best >= 0) return best
+    // failing that, the latest card that begins at or before the year
+    let at = 0, atYear = -Infinity
+    list.forEach((s, i) => { const y = s.growth?.to && s.growth.to > 1800 ? s.growth.to : (yearsIn(s)[0] ?? -Infinity); if (y <= c.year && y > atYear) { at = i; atYear = y } })
+    return at
+  }
+  const asCard = (home: Stop, c: Contribution): Card => ({
+    ...home,
+    id: `added-${c.id}`,
+    kicker: c.when,
+    title: c.title,
+    text: [],
+    view: { ...home.view, lon: c.lon, lat: c.lat, dist: 520, phi: 0.95 },
+    // the city as the card beside it leaves it: its buildings standing, nothing counted up or played again
+    models: [...(home.risesThen ?? home.models ?? []), ...(home.rises ?? [])],
+    rises: undefined,
+    risesThen: undefined,
+    growth: home.growth ? { ...home.growth, from: home.growth.to, delay: 0 } : undefined,
+    lettering: home.lettering?.map((l) => ({ ...l, later: false })),
+    annotation: undefined, stat: undefined, procession: undefined, crowd: undefined, scatter: undefined, arrivals: undefined,
+    highlight: undefined, marksSequence: undefined, marksAfterGrowth: undefined, photos: undefined, pickable: undefined,
+    sideStory: undefined, sideStories: undefined, legend: undefined,
+    added: c,
+  })
+  const story = $derived.by(() => {
+    const flat = written.flatMap((c) => c.stops)
+    const after = new Map<string, Contribution[]>()
+    for (const c of everything()) {
+      const home = flat[besideOf(flat, c)]
+      if (home) after.set(home.id, [...(after.get(home.id) ?? []), c])
+    }
+    return written.map((c) => ({ ...c, stops: c.stops.flatMap((s): Card[] => [s, ...(after.get(s.id) ?? []).sort((a, b) => a.year - b.year).map((q) => asCard(s, q))]) }))
+  })
 
   // Every card of every chapter in one run, and which chapter each belongs to.
-  const stops = $derived(story.flatMap((c) => c.stops))
+  const stops = $derived<Card[]>(story.flatMap((c) => c.stops))
   const chapterOf = $derived(story.flatMap((c) => c.stops.map(() => c)))
   const firstOf = $derived(story.map((c) => stops.indexOf(c.stops[0])))
   const numberOf = (id: string) => chapters.find((c) => c.id === id)?.index ?? 0
@@ -58,6 +111,27 @@
   // land-and-water masks by time: the 1880s one is loaded with the map, the others after
   const lands: Partial<Record<LandTime, unknown>> = {}
   const shoreLines: Partial<Record<LandTime, number[][][]>> = {}
+  /** Whether a place is ground on a period's shore. The masks' rows run from the south edge of the terrain's box. */
+  const landCells = new Map<LandTime, Uint8Array[]>()
+  const onLand = (key: LandTime, lon: number, lat: number) => {
+    const m = lands[key] as { nx: number; ny: number; rows: number[][] } | undefined
+    const box = data?.terrain?.bbox as number[] | undefined
+    if (!m || !box) return true
+    let rows = landCells.get(key)
+    if (!rows) {
+      rows = m.rows.map((runs) => {
+        const row = new Uint8Array(m.nx)
+        let x = 0, on = false
+        for (const n of runs) { if (on) row.fill(1, x, Math.min(m.nx, x + n)); x += n; on = !on }
+        return row
+      })
+      landCells.set(key, rows)
+    }
+    const i = Math.round(((lon - box[0]) / (box[2] - box[0])) * m.nx), j = Math.round(((lat - box[1]) / (box[3] - box[1])) * m.ny)
+    return !rows[j] || i < 0 || i >= m.nx ? true : rows[j][i] === 1
+  }
+  // the shore the card on screen asked for, where its mask had not arrived yet: put on as soon as it does
+  let landOwed: LandTime | null = null
   // the lettering present at every stop: the two shorelines' names
   let baseLabels: GroundLabel[] = []
   const OLD_SHORE = 'SHORELINE 1880S'
@@ -82,20 +156,23 @@
         lands.today = terrain.land   // today's mask, kept for the cards of the late 1980s on
         terrain = { ...terrain, land: await response.json() }
         lands['1880s'] = terrain.land
-        // the shorelines of later times, swapped in by the cards that need them
-        for (const key of ['1887', '1900', '1912', '1917', '1973', '1986'] as const) {
+        // the shorelines of later times, swapped in by the cards that need them. They are waited for (below)
+        // before the map is shown, so no card is drawn on a shore, or lettered along one, that has not arrived
+        const later = (['1885', '1887', '1900', '1912', '1917', '1973', '1986'] as const).map((key) =>
           fetch(`${import.meta.env.BASE_URL}data/district/land-${key}.json`)
             .then((r) => r.json())
             .then((m) => {
               lands[key] = m
+              if (landOwed === key) { landOwed = null; map?.land(m, 0) }
               // its shoreline as lines too, for lettering along it
               shoreLines[key] = (shoreOutline({ ...terrain, land: m }) ?? []).map((ring: number[][]) => {
                 const line = ring.filter((_, i) => i % 3 === 0).map(([x, y]) => [west + (x / nx) * (east - west), north - (y / ny) * (north - south)])
                 return [...line, line[0]]
               })
             })
-            .catch(() => {})
-        }
+            .catch(() => {}),
+        )
+        await Promise.all(later)
         // the 1880s water's edge as lines too, to letter its name along it
         thenShore = (shoreOutline(terrain) ?? []).map((ring: number[][]) => {
           const line = ring.filter((_, i) => i % 3 === 0).map(([x, y]) => [west + (x / nx) * (east - west), north - (y / ny) * (north - south)])
@@ -111,21 +188,25 @@
   const ready = $derived(!!(data && proj && data.surveyed.length && data.foot))
   const colourOf = () => hexOf(css('--m3-bldg'))
 
-  let map = $state<{ fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][], accentStyle?: { colour: string; solid: boolean }) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void; lonLatAt: (x: number, y: number) => { lon: number; lat: number } | null }>()
+  let map = $state<{ zoom: (f: number) => void; grab: (e: { clientX: number; clientY: number }) => unknown; dragTo: (from: unknown, e: { clientX: number; clientY: number }, turn: boolean) => void; wheelAt: (e: WheelEvent) => void; fly: (view: object, ms?: number) => void; marks: (sites: object[], paths: number[][][], lines?: number[][][], accent?: number[][][], accentStyle?: { colour: string; solid: boolean }) => void; land: (mask: unknown, ms?: number) => void; bridges: (on: boolean) => void; dots: (list: { lon: number; lat: number; r: number }[]) => void; screenOf: (lon: number, lat: number, h?: number) => { x: number; y: number; on: boolean } | null; streetFill: (lines: number[][][], w?: number, style?: object) => void; edges: (e?: { width?: number; colour?: string }) => void; models: (list: object[]) => void; dotted: (lines: number[][][]) => void; groundText: (labels: object[]) => void; fine: (groups: object[]) => void; burn: (area: object | null) => void; veil: (v: object | null) => void; veilOpacity: (o: number) => void; burnReach: (m: number) => void; burnOpacity: (o: number) => void; lonLatAt: (x: number, y: number) => { lon: number; lat: number } | null }>()
   let mapReady = $state(false)
   let fail = $state('')
   let active = $state(0)
   // the year a stop's growth has reached, shown large over the map while it runs
   let yearShown = $state<number | null>(null)
+  // a running count shown with the year, where the card keeps one
+  let tallyShown = $state<{ n: number; label: string } | null>(null)
   // a card's figure, shown large once the camera has settled
-  let statShown = $state<{ value: string; label: string } | null>(null)
+  let statShown = $state<{ value: string; label: string; year?: string; sub?: string } | null>(null)
 
   const siteById = $derived(new Map(story.flatMap((c) => c.sites).map((s) => [s.id, s])))
   const event = (id?: string) => chapters.flatMap((c) => c.events).find((e) => e.id === id)
 
   // The stop nearest the middle of the window is the active one.
   let sections = $state<HTMLElement[]>([])
-  onMount(() => {
+  // Cards come and go as people add to the story, so the watching is set up again whenever the run of cards changes.
+  $effect(() => {
+    void stops.length
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -134,12 +215,14 @@
       },
       { rootMargin: '-50% 0px -50% 0px' },
     )
-    sections.forEach((el) => el && observer.observe(el))
+    sections.forEach((el) => el?.isConnected && observer.observe(el))
+    return () => observer.disconnect()
+  })
+  onMount(() => {
     // Scrolling settles on the next card, centred in the window.
     const root = document.documentElement
     root.style.scrollSnapType = 'y mandatory'
     return () => {
-      observer.disconnect()
       root.style.scrollSnapType = ''
     }
   })
@@ -272,6 +355,49 @@
     }
     return best
   }
+  // ---- Exploring a card's map by hand ----
+  // The cards lie over the map and scrolling walks the timeline, so the map is moved from this layer: a drag
+  // turns the view, a drag with shift held slides it, and the wheel zooms with ctrl or cmd held (a trackpad's
+  // pinch arrives the same way). The buttons do the same, and one puts the card's own view back.
+  let story$ = $state<HTMLElement | null>(null)
+  let hand: { from: unknown; turn: boolean; moved: boolean; x: number; y: number } | null = null
+  let dragged = false
+  let explored = $state(false)
+  const handDown = (e: PointerEvent) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || placing || side || offMap(e)) return
+    const from = map?.grab(e)
+    if (from) hand = { from, turn: !e.shiftKey, moved: false, x: e.clientX, y: e.clientY }
+  }
+  const handMove = (e: PointerEvent) => {
+    if (!hand) return
+    if (!hand.moved && Math.abs(e.clientX - hand.x) + Math.abs(e.clientY - hand.y) < 5) return
+    if (!hand.moved) { hand.moved = true; story$?.setPointerCapture(e.pointerId) }
+    map?.dragTo(hand.from, e, hand.turn)
+    explored = true
+  }
+  const handUp = () => {
+    // a drag is not a click on whatever lay under it
+    dragged = !!hand?.moved
+    hand = null
+    if (dragged) setTimeout(() => (dragged = false), 0)
+  }
+  $effect(() => {
+    const el = story$
+    if (!el) return
+    const wheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || side || offMap(e)) return
+      e.preventDefault()
+      map?.wheelAt(e)
+      explored = true
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  })
+  const zoomBy = (f: number) => { map?.zoom(f); explored = true }
+  const viewBack = () => { if (lastFly) map?.fly({ ...lastFly.view, offsetX: lastFly.offsetX }, 900); explored = false }
+  // a new card flies to its own view
+  $effect(() => { void active; explored = false })
+
   const offMap = (e: MouseEvent) => !!(e.target as HTMLElement).closest('article, nav, button, a, summary, details')
   // the compass side the camera last stood on for a side story, so it turns only when a year asks for another
   let sideFrom: number | undefined
@@ -407,7 +533,8 @@
   // The question box is switched off for now: the study of a photograph (src/lib/study) is the page's one
   // AI component. The box, its server and everything that answers it here are kept; true brings it back.
   const ASK_BOX = false
-  const TODAY = 'rooms-today'   // chapter 8, and its first card: today's hotels, all drawn
+  const TODAY = 'rooms-today'   // the card of today's hotels, all drawn, near the end of chapter 7
+  const TODAY_CARDS = new Set(['rooms-today', 'what-remains', 'hotels-up-close'])
   const ASK_RED = '#8e4233'
   const ASK_PALE = '#e3d9d5'
   // the hotels an answer picks out, and the words for them in the map's key
@@ -428,14 +555,14 @@
       }),
     )
   }
-  const inToday = () => chapterOf[active]?.chapterId === TODAY
+  const inToday = () => TODAY_CARDS.has(stops[active]?.id ?? '')
   const jumpTo = (id: string) => sections[stops.findIndex((s) => s.id === id)]?.scrollIntoView({ behavior: 'instant', block: 'center' })
   const showAsked = (names: Set<string>, label: string) => {
     unfocus()
     askedNames = names
     asked = { label }
     askedFrom = active
-    askedKeep = (i) => chapterOf[i]?.chapterId === TODAY
+    askedKeep = (i) => TODAY_CARDS.has(stops[i]?.id ?? '')
     // today's hotels are drawn on the cards of chapter 8: stay on one of them, or go to the first
     if (inToday()) map?.models(dress(lastSent))
     else jumpTo(TODAY)
@@ -462,7 +589,7 @@
     return true
   }
   $effect(() => {
-    const today = chapterOf[active]?.chapterId === TODAY
+    const today = TODAY_CARDS.has(stops[active]?.id ?? '')
     // a hotel asked for from another chapter is gone to once today's card has arrived and drawn its city
     if (pendingPick && today) {
       const p = pendingPick
@@ -496,11 +623,65 @@
   let pendingTale: { card: string; tale: SideStory } | null = null
   /** The year a card shows: the year its buildings stand in, or the first year in its date line. */
   const yearOf = (i: number) => {
+    if (stops[i]?.added) return -Infinity   // an added card is never the card a year belongs to
     const to = stops[i]?.growth?.to
     if (to && to > 1800) return to
     const m = /\b(1[89]\d\d|20\d\d)\b/.exec(stops[i]?.kicker ?? '')
     return m ? Number(m[1]) : (chapters.find((c) => c.id === chapterOf[i]?.chapterId)?.period.start ?? 0)
   }
+  /** The card a year belongs to: the latest at or before it; the first card, for a year before them all. */
+  const cardAt = (year: number) => {
+    let at = 0
+    stops.forEach((_, i) => { if (yearOf(i) <= year && yearOf(i) > yearOf(at)) at = i })
+    return at
+  }
+
+  /**
+   * The card an addition of a given year stands on: the card whose own dates take the year in (the shortest such
+   * span, and none longer than forty-five years, which leaves out the cards that look back over the whole
+   * story); failing that, the latest card at or before the year.
+   */
+  const homeOf = (year: number) => {
+    const own = stops.filter((q) => !q.added)
+    return stops.indexOf(own[besideOf(own, { year })])
+  }
+  // the addition a card is, where it is one: its marker stands on the map while its card is told
+  const adds = $derived(stops.map((q) => (q.added ? [q.added] : [])))
+  const KIND_OF = { photograph: 'Photograph', map: 'Map', document: 'Document', story: 'Story' }
+  // the one that is open on its card
+  let addOpen = $state<string | null>(null)
+  let study = $state<{ openUp: () => void } | null>(null)
+  const openAdd = (id: string | null) => {
+    addOpen = id
+    const c = id ? everything().find((q) => q.id === id) : null
+    if (c) map?.fly({ lon: c.lon, lat: c.lat, dist: 420, phi: 0.95, offsetX: 0.18 }, 1400)
+  }
+  /** Go to a contribution just made: to its card, with it open. */
+  const showAdded = (id: string) => {
+    const c = everything().find((q) => q.id === id)
+    if (!c) return
+    goCard(`added-${id}`)
+  }
+  // where each addition of the card being told falls on the screen, followed as the map moves
+  let addPins = $state<{ id: string; title: string; x: number; y: number; on: boolean }[]>([])
+  $effect(() => {
+    const list = focus || photo || side ? [] : (adds[active] ?? [])
+    if (!list.length) { addPins = []; return }
+    let frame = 0
+    let last = ''
+    const tick = () => {
+      const next = list.map((c) => {
+        const q = map?.screenOf(c.lon, c.lat, 14)
+        return { id: c.id, title: `${c.title}, ${c.when}`, x: Math.round(q?.x ?? 0), y: Math.round(q?.y ?? 0), on: !!q?.on }
+      })
+      const key = next.map((q) => `${q.id},${q.x},${q.y},${q.on}`).join(';')
+      if (key !== last) { last = key; addPins = next }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  })
+
   const pickPlace = (done: (at: { lon: number; lat: number }) => void) => {
     placing = done
     return () => { placing = null }
@@ -509,8 +690,7 @@
     unfocus()
     photo = p
     // the latest card at or before the photograph's year; the first card, for a year before them all
-    let at = 0
-    stops.forEach((_, i) => { if (yearOf(i) <= p.year && yearOf(i) > yearOf(at)) at = i })
+    const at = cardAt(p.year)
     const names = standingBy(p.year)
     askedNames = names
     asked = { label: `SRO hotels standing by ${p.year}` }
@@ -562,7 +742,7 @@
     clearAsked()
   }
 
-  const cardsById = $derived(new Map(story.flatMap((c) => c.stops.map((s) => [s.id, { title: s.title, kicker: s.kicker, chapter: numberOf(c.chapterId) }] as const))))
+  const cardsById = $derived(new Map(story.flatMap((c) => c.stops.filter((s) => !s.added).map((s) => [s.id, { title: s.title, kicker: s.kicker, chapter: numberOf(c.chapterId) }] as const))))
   let lastShown: { lon: number; lat: number; bearing: number; parts: Part[]; minBase: number; piles?: boolean; fill?: string; faint?: boolean }[] = []
 
   /** The first `share` of a line, by length, ending on an interpolated point. */
@@ -598,6 +778,7 @@
     const landNow = lands[stop.land ?? '1880s']
     // a change of shore between cards slides in as the camera flies
     if (landNow) mapNow.land(landNow, first ? 0 : 1600)
+    landOwed = landNow ? null : (stop.land ?? '1880s')
     mapNow.edges(stop.edges)
     mapNow.bridges(!!stop.bridges)
     mapNow.dots([])
@@ -622,22 +803,27 @@
     const moving = routes.filter((r) => r.drawIn && !r.track && !r.colour)
     const accentMoving = routes.filter((r) => r.drawIn && !r.track && r.colour)
     const lit = routes.find((r) => r.highlight && r.colour)
-    accentStyle = lit ? { colour: lit.colour!, solid: true } : undefined
+    const tinted = routes.find((r) => r.tinted && r.colour)
+    accentStyle = lit ? { colour: lit.colour!, solid: true } : tinted ? { colour: tinted.colour!, solid: false } : undefined
 
     // The text panel covers the left of the window, so the subject is framed in the middle of
     // what is left: the space between the panel's right edge and the window's.
     const width = window.innerWidth
     // the card's right edge: its left padding (wider from md up, to clear the chapter rail), its width, a gap
     // the cards stand clear of the chapter rail, and of its labels on a wide window
-    const panelRight = Math.min(width, (width >= 1024 ? 224 : width >= 640 ? 64 : 16) + 384 + 16)
+    const panelRight = Math.min(width, (width >= 640 ? 32 : 16) + 384 + 16)
     const offsetX = width >= 640 ? (panelRight + width) / 2 / width - 0.5 : 0
     const flight = first ? 0 : 2200
     // A stop with an annotation is framed by it; its rings, leaders and names go on the ground.
     const layout = stop.annotation ? layoutAnnotation(stop.annotation, { width, height: window.innerHeight, panelRight }) : null
     // A period map's lines go under the annotation, fainter than it.
-    const context: { lines: [number, number][][]; dash?: [number, number]; width: number; colour: string; opacity: number }[] = stop.context ? [{ lines: stop.context.lines, dash: [mPerPxOf(layout, stop) * 3, mPerPxOf(layout, stop) * 6] as [number, number], width: 0.8, colour: '#555555', opacity: 0.8 }, { lines: stop.context.minor ?? [], dash: [mPerPxOf(layout, stop) * 1, mPerPxOf(layout, stop) * 4] as [number, number], width: 0.7, colour: '#666666', opacity: 0.6 }] : []
+    const context: { lines: [number, number][][]; dash?: [number, number]; width: number; colour: string; opacity: number; lift?: number }[] = stop.context ? [{ lines: stop.context.lines, dash: [mPerPxOf(layout, stop) * 3, mPerPxOf(layout, stop) * 6] as [number, number], width: 0.8, colour: '#555555', opacity: 0.8 }, { lines: stop.context.minor ?? [], dash: [mPerPxOf(layout, stop) * 1, mPerPxOf(layout, stop) * 4] as [number, number], width: 0.7, colour: '#666666', opacity: 0.6 }] : []
     // boundaries, as solid ink
-    if (stop.context?.outlines?.length) context.push({ lines: stop.context.outlines as [number, number][][], width: 1.4, colour: '#1f1f1f', opacity: 0.95 })
+    const outlineGroup = stop.context?.outlines?.length ? { lines: stop.context.outlines as [number, number][][], width: 1.4, colour: '#1f1f1f', opacity: 0.95, lift: 4 } : null
+    if (outlineGroup) context.push(outlineGroup)
+    // a card whose marks bring the outline in holds it back until then
+    const outlineStep = outlineGroup ? stop.marksSequence?.find((st) => st.outline) : undefined
+    if (outlineGroup && outlineStep) outlineGroup.opacity = 0
     // major roads and bridges, as heavier grey lines
     if (stop.context?.roads?.length) context.push({ lines: stop.context.roads as [number, number][][], width: 1.8, colour: '#5a5a5a', opacity: 0.9 })
     // Burned ground: a charcoal smudge. Where the stop says where the fire began, it starts with
@@ -648,6 +834,10 @@
     const burnMax = burnArea && burnFrom
       ? Math.max(...burnArea.map(([lon, lat]) => Math.hypot((lon - burnFrom[0]) * 72_600, (lat - burnFrom[1]) * 111_200))) + 60
       : 0
+    // the ground outside the card's outline, veiled pale so the neighbourhood reads
+    const VEIL = 0.55
+    const veilHole = stop.context?.veilOutside ? (stop.context.outlines?.[0] as [number, number][] | undefined) : undefined
+    mapNow.veil(veilHole ? { hole: veilHole, colour: '#ffffff', opacity: outlineStep ? 0 : VEIL } : null)
     mapNow.burn(burnArea ? { poly: burnArea, from: burnFrom ?? burnArea[0], colour: '#2a2a2a', opacity: BURN_OPACITY, reach: burnFrom ? 0 : 1e6 } : null)
     // Streets of the time: their edges, cut into block outlines, as the lightest line on the map.
     const streetEdges = stop.context?.streetFill ? [] : (stop.context?.streets ?? [])   // where streets are filled, the fill is outlined instead
@@ -683,30 +873,42 @@
     // A railway: two rails and the ties across them, drawn as the map symbol rather than to gauge,
     // so it reads at any distance. `share` is how much of each line has been laid.
     const trackPx = mPerPxOf(layout, stop)
+    // a track being lifted, by route id: how much of it has been taken up (1 is all), from its last point back
+    const lifting = new Map<string, number>()
     const trackFine = (share: number) => {
       const rails: number[][][] = []
       const ties: number[][][] = []
+      const streetRails: number[][][] = []
       for (const r of tracks) {
-        const pts = partial(r.points, share)
+        const k = lifting.get(r.id) ?? 0
+        if (k >= 1) continue
+        // only a line marked `drawIn` is laid as the card arrives: a line already there (the main line behind a new one) stands whole;
+        // one being lifted loses its end first, the rails taken up back along the line
+        const pts = partial(r.points, k > 0 ? 1 - k : r.drawIn ? share : 1)
         if (pts.length < 2) continue
         const [lon0, lat0] = pts[0]
         const kx = 111_320 * Math.cos((lat0 * Math.PI) / 180)
         const ky = 111_200
         const m = pts.map(([lon, lat]) => [(lon - lon0) * kx, (lat - lat0) * ky])
         const back = ([x, y]: number[]) => [lon0 + x / kx, lat0 + y / ky]
+        const offsetLine = (by: number) =>
+          m.map((p, i) => {
+            const a = m[Math.max(0, i - 1)]
+            const b = m[Math.min(m.length - 1, i + 1)]
+            const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+            return back([p[0] - ((b[1] - a[1]) / len) * by, p[1] + ((b[0] - a[0]) / len) * by])
+          })
+        if (r.street) {
+          // an electric railway in the street: two tracks, each of two rails at standard gauge (1.435 m), their
+          // centres about 3.6 m apart, and no ties, since the rails lie in the paving. Never drawn finer than
+          // can be seen: from far out the gauge is opened up a little.
+          const half = Math.max(0.72, trackPx * 0.9)
+          const centre = Math.max(1.8, half * 2.3)
+          for (const c of [-centre, centre]) streetRails.push(offsetLine(c - half), offsetLine(c + half))
+          continue
+        }
         const gauge = trackPx * 1.5
-        const left: number[][] = []
-        const right: number[][] = []
-        m.forEach((p, i) => {
-          const a = m[Math.max(0, i - 1)]
-          const b = m[Math.min(m.length - 1, i + 1)]
-          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-          const nx = -(b[1] - a[1]) / len
-          const ny = (b[0] - a[0]) / len
-          left.push(back([p[0] + nx * gauge, p[1] + ny * gauge]))
-          right.push(back([p[0] - nx * gauge, p[1] - ny * gauge]))
-        })
-        rails.push(left, right)
+        rails.push(offsetLine(gauge), offsetLine(-gauge))
         // a tie every few pixels along the line, reaching a little past each rail
         const every = trackPx * 6
         const reach = trackPx * 3.4
@@ -727,7 +929,10 @@
           carried = d - len
         }
       }
-      return rails.length ? [{ lines: rails, width: 1.1, colour: '#1f1f1f', opacity: 0.9 }, { lines: ties, width: 1, colour: '#1f1f1f', opacity: 0.85 }] : []
+      return [
+        ...(rails.length ? [{ lines: rails, width: 1.1, colour: '#1f1f1f', opacity: 0.9 }, { lines: ties, width: 1, colour: '#1f1f1f', opacity: 0.85 }] : []),
+        ...(streetRails.length ? [{ lines: streetRails, width: 1, colour: '#1f1f1f', opacity: 0.9 }] : []),
+      ]
     }
     const laying = tracks.some((r) => r.drawIn)
     mapNow.fine([...baseFine, ...trackFine(laying ? 0 : 1)])
@@ -738,7 +943,7 @@
       // a stop can name the shoreline it shows, near where it is seen
       if (l.text === OLD_SHORE && stop.shoreLabel) return { ...l, lines: shoreLines[stop.land ?? '1880s'] ?? l.lines, text: stop.shoreLabel.text, near: stop.shoreLabel.near, size: mPerPx * 20, offset: mPerPx * 8, colour: '#3a3a3a', tracking: 0.14 }
       // the 1880s shore keeps its name in 1887: only the railway's roadbed has been added to it
-      if (l.text === OLD_SHORE && !['1880s', '1887'].includes(stop.land ?? '1880s')) return { ...l, text: '' }
+      if (l.text === OLD_SHORE && !['1880s', '1885', '1887'].includes(stop.land ?? '1880s')) return { ...l, text: '' }
       // once the shore is today's, the dashed line stays but needs no name
       if (l.text === 'SHORELINE TODAY' && stop.land === 'today') return { ...l, text: '' }
       if (l.text !== OLD_SHORE) return layout ? { ...l, size: Math.min(l.size, mPerPx * 13), offset: Math.min(l.offset, mPerPx * 6.5) } : l
@@ -751,7 +956,7 @@
     })
     const ownAll = (stop.lettering ?? []).map((l) => {
       const line = l.along ?? [l.at, [l.at[0] + 0.08, l.at[1]]]
-      return { text: l.text, lines: [line], near: l.at, size: mPerPx * l.px, offset: 0, colour: l.colour ?? '#ffffff', forward: true, tracking: l.tracking, later: !!l.later }
+      return { text: l.text, lines: [line], near: l.at, size: mPerPx * l.px, offset: l.centred ? -0.36 * mPerPx * l.px : (l.offset ?? 0), colour: l.colour ?? '#ffffff', forward: true, tracking: l.tracking, later: !!l.later }
     })
     // lettering marked `later` waits for the stop's growth to finish
     const holdLetters = !!stop.growth && stop.growth.to > stop.growth.from && ownAll.some((l) => l.later)
@@ -775,8 +980,52 @@
     const standing = standingOf(stop.models ?? [])
     // and, faintly, any buildings the stop draws as context: kept apart from `standing`, so a card can
     // swap its standing buildings without losing them
-    const faintShown = (stop.faint ?? []).map((b) => ({ lon: b.lon, lat: b.lat, bearing: 0, parts: b.parts, minBase: b.minBase ?? 0, piles: b.piles ?? false, fill: b.fill, faint: true }))
+    // With `faintAfter`, they stand whole at first and go faint that long after the camera settles: a place emptied.
+    const fadeLater = stop.faintAfter != null
+    let faintShown = (stop.faint ?? []).map((b) => ({ lon: b.lon, lat: b.lat, bearing: 0, parts: b.parts, minBase: b.minBase ?? 0, piles: b.piles ?? false, fill: b.fill, faint: !fadeLater }))
     const run = ++drawing
+    if (fadeLater)
+      setTimeout(() => {
+        if (run !== drawing) return
+        // one building at a time, in an order that is the same on every visit but follows no street
+        const whole = faintShown.map((m) => ({ ...m }))
+        let seed = 1942
+        const order = whole.map((_, i) => i).sort(() => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5)
+        const ms = stop.faintMs ?? 0
+        const t0 = performance.now()
+        let gone = -1
+        const step = (now: number) => {
+          if (run !== drawing) return
+          const k = ms ? Math.min(1, (now - t0) / ms) : 1
+          const n = Math.ceil(k * order.length)
+          if (n !== gone) {
+            gone = n
+            const out = new Set(order.slice(0, n))
+            faintShown = whole.map((m, i) => (out.has(i) ? { ...m, fill: undefined, faint: true } : m))
+            showModels(current)
+          }
+          if (k < 1) return requestAnimationFrame(step)
+          // and once the last has gone, the neighbourhood's outline goes too
+          if (stop.outlineGoes && outlineGroup) {
+            const f0 = performance.now()
+            const fade = (now2: number) => {
+              if (run !== drawing) return
+              const e = Math.min(1, (now2 - f0) / 1200)
+              outlineGroup.opacity = 0.95 * (1 - e)
+              mapNow.fine([...baseFine.filter((g) => g !== outlineGroup || e < 1), ...trackFine(1)])
+              if (e < 1) return requestAnimationFrame(fade)
+              // and the tags that name the place go with it
+              const going = new Set(stop.outlineSites ?? [])
+              if (going.size && lastMarks) {
+                const [marked, ...rest] = lastMarks as [object[], number[][][], number[][][]?, number[][][]?]
+                marksNow((marked as { id?: string }[]).filter((m) => !going.has(m.id ?? '')) as object[], ...(rest.slice(0, 3) as [number[][][], number[][][]?, number[][][]?]))
+              }
+            }
+            requestAnimationFrame(fade)
+          }
+        }
+        requestAnimationFrame(step)
+      }, flight + (stop.faintAfter ?? 0))
     // The scene on its way out: whatever the last card left standing that this one does not keep sinks
     // into the ground as the camera flies, so one card's buildings do not simply vanish into the next's.
     type Shown = { lon: number; lat: number; bearing: number; parts: Part[]; minBase: number; piles?: boolean; fill?: string; faint?: boolean }
@@ -882,17 +1131,43 @@
       const kx = 111_320 * Math.cos((pts[0][1] * Math.PI) / 180)
       const dist = [0]
       for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * kx, (pts[i][1] - pts[i - 1][1]) * 111_200))
-      return [{ pts, dist, total: dist[dist.length - 1], parts: scaledParts(model, a.scale ?? 1), ms: a.ms ?? 9000, loop: !!a.loop, fill: a.fill, then: a.then, arrived: false, after: a.after }]
+      // a long thing drawn from its front (a train with its engine at y = 0) lies along the line behind it
+      const parts = scaledParts(model, a.scale ?? 1)
+      const flat = parts.filter((q) => q.kind !== 'prism' && q.kind !== 'solid') as (Part & { d: number })[]
+      const ys = flat.flatMap((q) => [q.y - q.d / 2, q.y + q.d / 2])
+      const behind = ys.length && -Math.min(...ys) > 3 * Math.max(...ys, 1) ? -Math.min(...ys) : 0
+      // such a train is taken apart into its cars (the parts that touch end to end), so that each can
+      // turn on its own as the line bends
+      const cars: { y0: number; y1: number; parts: Part[] }[] = []
+      if (behind) {
+        for (const q of [...flat].sort((m, n) => n.y + n.d / 2 - (m.y + m.d / 2))) {
+          const last = cars[cars.length - 1]
+          if (last && q.y + q.d / 2 >= last.y0 - 0.05) { last.parts.push(q); last.y0 = Math.min(last.y0, q.y - q.d / 2) }
+          else cars.push({ y0: q.y - q.d / 2, y1: q.y + q.d / 2, parts: [q] })
+        }
+        for (const c of cars) c.parts = c.parts.map((q) => ({ ...q, y: q.y - (c.y0 + c.y1) / 2 }))
+      }
+      return [{ pts, dist, total: dist[dist.length - 1], behind, cars, parts, ms: a.ms ?? 9000, loop: !!a.loop, fill: a.fill, then: a.then, arrived: false, after: a.after, lift: a.lift ? a.route : undefined, lifted: false, unseen: !!a.unseen }]
     })
-    const alongRoute = (r: (typeof routed)[number], share: number) => {
-      const d = Math.max(0, Math.min(r.total, share * r.total))
+    const pointAt = (r: (typeof routed)[number], d: number) => {
+      // before the line's first point, straight back along its first stretch
       let i = 1
       while (i < r.dist.length - 1 && r.dist[i] < d) i++
       const a = r.pts[i - 1]
       const b = r.pts[i]
-      const seg = r.dist[i] - r.dist[i - 1] || 1
-      const k = (d - r.dist[i - 1]) / seg
-      return { lon: a[0] + (b[0] - a[0]) * k, lat: a[1] + (b[1] - a[1]) * k, bearing: headingOf(a, b), parts: r.parts, minBase: 0, fill: r.fill }
+      const k = (d - r.dist[i - 1]) / (r.dist[i] - r.dist[i - 1] || 1)
+      return { at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], a, b }
+    }
+    const alongRoute = (r: (typeof routed)[number], share: number) => {
+      const d = Math.max(0, Math.min(r.total, share * r.total))
+      const { at, a, b } = pointAt(r, d)
+      // its heading: the segment it is on, or, for a long thing drawn from its front, the line from its tail to its front
+      if (r.cars.length)
+        return r.cars.map((c) => {
+          const back = pointAt(r, d + c.y0).at, front = pointAt(r, d + c.y1).at
+          return { lon: (back[0] + front[0]) / 2, lat: (back[1] + front[1]) / 2, bearing: headingOf(back, front), parts: c.parts, minBase: 0, fill: r.fill }
+        })
+      return [{ lon: at[0], lat: at[1], bearing: headingOf(a, b), parts: r.parts, minBase: 0, fill: r.fill }]
     }
     // A burn, then a rebuild: the charcoal spreads from where the fire began, and once it has
     // burned through, the buildings in `rises` grow up out of the ground one after another.
@@ -940,11 +1215,11 @@
     showModels([...standing, ...burning.map((r) => heightened(r, 1))])
     if (burnFrom || rising.length || streetsFrom) {
       const start = performance.now() + flight * 0.8
-      const riseAt = start + (burnFrom ? BURN_MS + 900 : streetsFrom ? STREETS_MS * 0.55 : 0)
+      const riseAt = start + (burnFrom ? BURN_MS + 900 : streetsFrom ? STREETS_MS * 0.55 : 0) + (stop.risesAfter ?? 0)
       const each = 1400 // how long one building takes to rise
       let labelled = false
       let risenThen = false
-      const gap = rising.length > 1 ? Math.min(90, 4200 / rising.length) : 0
+      const gap = stop.risesGap ?? (rising.length > 1 ? Math.min(90, 4200 / rising.length) : 0)
       const step = (now: number) => {
         if (run !== drawing) return
         if (streetsFrom) mapNow.fine([...streetsAt(Math.max(0, Math.min(1, (now - start) / STREETS_MS))), ...(labelled ? laterFine : restFine)])
@@ -1015,7 +1290,7 @@
         lon: b.lon,
         lat: b.lat,
         bearing: 0,
-        parts: b.parts.map((p) => ({ ...p, h: Math.max(0.05, p.h * k) })),
+        parts: [...b.parts.map((p) => ({ ...p, h: Math.max(0.05, p.h * k) })), ...(k >= 1 ? (b.extra ?? []) : [])],
         minBase: b.minBase ?? 0,
         piles: b.piles ?? false,
         fill: b.fill,
@@ -1026,11 +1301,32 @@
         if (!m) full.set(b, (m = scaled(b, 1)))
         return m
       }
-      const dated = growth.buildings.filter((b) => b.built != null && b.built <= growth.to)
+      // A building does not come up before its ground: one that stands on water under the shore shown is held
+      // until the count reaches the year the shore moves out under it, and rises the year after. One that no
+      // shore of this card ever reaches (a shed out on a pier) comes up in its own year, on piles.
+      const shores: [number, LandTime][] = [[-Infinity, stop.land ?? '1880s'], ...(growth.landAt ?? [])]
+      const groundYear = (b: (typeof growth.buildings)[number]) => {
+        // the whole outline must be on the ground, not only its middle; and the shore takes about two years of
+        // the count to slide out, so the building waits for the third: the ground first, then what stands on it
+        const ring = ((b as { parts?: { ring?: number[][] }[] }).parts?.[0]?.ring ?? []) as number[][]
+        const pts = [[b.lon, b.lat], ...ring]
+        for (const [year, key] of shores) if (pts.every(([lon, lat]) => onLand(key, lon, lat))) return year === -Infinity ? -Infinity : year + 3
+        return -Infinity
+      }
+      const grown = (growth.landAt ?? []).length
+        ? growth.buildings.map((b) => {
+            const g = b.built == null ? -Infinity : groundYear(b)
+            return g > (b.built as number) ? { ...b, built: g } : b
+          })
+        : growth.buildings
+      const dated = grown.filter((b) => b.built != null && b.built <= growth.to)
       const before = dated.filter((b) => (b.built as number) < growth.from)
       const during = dated.filter((b) => (b.built as number) >= growth.from)
       const counting = growth.to > growth.from
       yearShown = counting ? growth.from : null
+      const tallied = growth.tally ? dated.filter((b) => b.fill === growth.tally!.fill).map((b) => b.built as number) : []
+      const tallyAt = (year: number) => (growth.tally ? { n: tallied.filter((y) => y <= year).length, label: growth.tally.label } : null)
+      tallyShown = counting ? tallyAt(growth.from) : null
       const staticList = [...standing, ...before.map((b) => asModel(b, 1)), ...(counting ? [] : during.map((b) => asModel(b, 1)))]
       extras = staticList.slice(standing.length)
       const hl = stop.highlight
@@ -1065,11 +1361,12 @@
           if (run !== drawing) return
           const years = Math.max(0, (now - t0) / perYear)
           yearShown = Math.min(growth.to, growth.from + Math.floor(years))
+          if (growth.tally && tallyShown?.n !== tallyAt(yearShown)?.n) tallyShown = tallyAt(yearShown)
           // and the shoreline changes as the count passes the year it changed
           const due = (growth.landAt ?? []).filter(([y]) => (yearShown as number) >= y).pop()
           if (due && lands[due[1]] && landShown !== due[1]) {
             landShown = due[1]
-            mapNow.land(lands[due[1]], 2800)   // the shore slides out over about three years of the count
+            mapNow.land(lands[due[1]], Math.min(2800, perYear * 2))   // the shore slides out over about two years of the count
           }
           // and lines laid on new ground come in as the count passes their year
           const dueLines = (growth.linesAt ?? []).filter(([y]) => (yearShown as number) >= y)
@@ -1094,6 +1391,7 @@
       }
     } else {
       yearShown = null
+      tallyShown = null
     }
 
     // Structures laid along their length: a deck's ring grows out from its start, its piers following.
@@ -1148,10 +1446,25 @@
     if (stop.stat) {
       const st = stop.stat
       const at = performance.now() + flight * 0.8 + (st.after ?? 1500)
+      const fmt = (n: number) => Math.round(n).toLocaleString('en-CA')
       const showStat = (now: number) => {
         if (run !== drawing) return
-        if (now >= at) statShown = { value: st.value, label: st.label }
-        else requestAnimationFrame(showStat)
+        if (now < at) return requestAnimationFrame(showStat)
+        const c = st.count
+        if (!c || c.steps.length < 2) {
+          statShown = { value: st.value, label: st.label, sub: st.sub }
+          return
+        }
+        // counting through the years: each year's step eased, the year it has reached shown above
+        const per = c.ms / (c.steps.length - 1)
+        const k = Math.min(c.steps.length - 1, (now - at) / per)
+        const i = Math.min(c.steps.length - 2, Math.floor(k))
+        const f = k - i, e = f * f * (3 - 2 * f)
+        const done = k >= c.steps.length - 1
+        const value = done ? c.steps[c.steps.length - 1][1] : c.steps[i][1] + (c.steps[i + 1][1] - c.steps[i][1]) * e
+        const year = c.steps[done ? c.steps.length - 1 : f > 0.5 ? i + 1 : i][0]
+        statShown = { value: fmt(value), label: st.label, year, sub: done ? st.sub : undefined }
+        if (!done) requestAnimationFrame(showStat)
       }
       requestAnimationFrame(showStat)
     }
@@ -1299,7 +1612,7 @@
           const raw = (now - from - (r.after ?? 3200)) / r.ms
           if (raw < 0) {
             going = true   // still waiting to set off; one told when to set off is not shown until then
-            return r.after != null ? null : alongRoute(r, 0)
+            return r.after != null ? [] : alongRoute(r, 0)
           }
           if (r.loop) {
             going = true
@@ -1314,9 +1627,23 @@
             current = [...fresh, ...current.slice(standing.length)]
             standing.splice(0, standing.length, ...fresh)
           }
+          if (t >= 1 && r.lift && !r.lifted) {
+            // and the rails it came in on are taken up, from where it stopped back along the line, at a steady pace
+            r.lifted = true
+            const f0 = performance.now()
+            const liftMs = Math.max(4000, (r.total / 60) * 1000)   // about 60 m a second
+            const fade = (now2: number) => {
+              if (run !== drawing) return
+              const e = Math.min(1, (now2 - f0) / liftMs)
+              lifting.set(r.lift as string, e)
+              mapNow.fine([...baseFine, ...trackFine(1)])
+              if (e < 1) requestAnimationFrame(fade)
+            }
+            requestAnimationFrame(fade)
+          }
           return alongRoute(r, 1 - Math.pow(1 - t, 2)) // slowing as it comes in
         })
-        showVehicles([...(arriving.length ? placed(1) : []), ...list.filter((v): v is NonNullable<typeof v> => !!v)])
+        showVehicles([...(arriving.length ? placed(1) : []), ...list.filter((_, i) => !routed[i].unseen).flat()])
         if (going || now < from) requestAnimationFrame(travel)
       }
       requestAnimationFrame(travel)
@@ -1328,11 +1655,23 @@
       const t0 = performance.now() + flight * 0.8
       const SWAP = 700
       const scaled = (list: Site[], k: number) => list.map((x) => ({ ...x, ring: (x.ring ?? 22) * k }))
+      let outlineShare = 0
       const tick = (now: number) => {
         if (run !== drawing) return
         const t = now - t0
         let shown: Site[] = []
         let done = true
+        // the outline fades up as its step's marks open
+        if (outlineGroup && outlineStep) {
+          const e = Math.max(0, Math.min(1, (t - (outlineStep.after - SWAP / 2)) / 1400))
+          if (e !== outlineShare) {
+            outlineShare = e
+            outlineGroup.opacity = 0.95 * e
+            if (veilHole) mapNow.veilOpacity(VEIL * e)
+            mapNow.fine([...baseFine, ...trackFine(1)])
+          }
+          if (e < 1) done = false
+        }
         for (let i = 0; i < steps.length; i++) {
           const next = steps[i + 1]
           if (t < steps[i].after) {
@@ -1353,7 +1692,7 @@
           }
         }
         marksNow(shown, [...pairs, ...still], shore, accentStill)
-        if (!done) requestAnimationFrame(tick)
+        if (!done || (outlineGroup && outlineStep && outlineShare < 1)) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
       return
@@ -1442,7 +1781,10 @@
     {/if}
     <!-- the year a stop's growth has reached -->
     {#if yearShown !== null}
-      <p class="font-display pointer-events-none absolute right-8 bottom-6 text-7xl font-semibold tracking-tight text-[var(--ink)]/75 tabular-nums">{yearShown}</p>
+      <div class="font-display pointer-events-none absolute right-8 bottom-24 text-right">
+        {#if tallyShown}<p class="text-sm font-semibold tracking-widest text-[#8e4233] uppercase tabular-nums"><span class="text-2xl">{tallyShown.n}</span> {tallyShown.label}</p>{/if}
+        <p class="text-7xl font-semibold tracking-tight text-[var(--ink)]/75 tabular-nums">{yearShown}</p>
+      </div>
     {/if}
     <!-- what a card's colours stand for -->
     {#if asked && !focus}
@@ -1459,17 +1801,38 @@
     {/if}
     {#if statShown && !focus && !asked}
       <!-- on a plate, as the cards are, so the figure and its caption read over the buildings behind them -->
-      <div class="font-display pointer-events-none absolute right-8 bottom-16 rounded-md bg-white/85 px-4 py-3 text-right text-[var(--ink)] shadow-sm backdrop-blur-sm">
+      <div class="font-display pointer-events-none absolute right-8 bottom-28 rounded-md bg-white/85 px-4 py-3 text-right text-[var(--ink)] shadow-sm backdrop-blur-sm">
+        {#if statShown.year}<p class="text-xs tracking-wide uppercase tabular-nums opacity-75">{statShown.year}</p>{/if}
         <p class="text-6xl font-semibold tracking-tight tabular-nums opacity-85">{statShown.value}</p>
         <p class="mt-1 ml-auto max-w-[17rem] text-xs tracking-wide text-balance uppercase opacity-75">{statShown.label}</p>
+        {#if statShown.sub}<p class="mt-1 text-sm font-semibold opacity-85">{statShown.sub}</p>{/if}
       </div>
     {/if}
     {#if fail || !mapReady}
-      <p class="absolute right-4 bottom-4 rounded-md bg-white/85 px-3 py-1.5 text-xs text-[var(--ink-2)]">
+      <p class="absolute right-4 bottom-24 rounded-md bg-white/85 px-3 py-1.5 text-xs text-[var(--ink-2)]">
         {fail ? `The map could not start: ${fail}` : 'Drawing the map…'}
       </p>
     {/if}
   </div>
+
+  <!-- what people have added to the card being told, as markers that follow the map -->
+  {#if addPins.length}
+    <div class="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+      {#each addPins as pin (pin.id)}
+        {#if pin.on}
+          <button
+            type="button"
+            onclick={() => openAdd(pin.id === addOpen ? null : pin.id)}
+            style="left: {pin.x}px; top: {pin.y}px"
+            title="Added: {pin.title}"
+            aria-label="Added: {pin.title}"
+            aria-pressed={pin.id === addOpen}
+            class="pointer-events-auto absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-dotted border-[#2f5d62] shadow-sm {pin.id === addOpen ? 'bg-[#2f5d62]' : 'bg-white hover:bg-[#2f5d62]/20'}"
+          ><span class="block h-1.5 w-1.5 rounded-full {pin.id === addOpen ? 'bg-white' : 'bg-[#2f5d62]'}"></span></button>
+        {/if}
+      {/each}
+    </div>
+  {/if}
 
   <!-- a side story's places, as numbered markers that follow the map -->
   {#if side}
@@ -1549,7 +1912,7 @@
     </aside>
   {/if}
   {#if mapReady}
-    <PhotoStudy endpoint={studyUrl} placeEndpoint={import.meta.env.DEV ? '/api/place' : ''} storyEndpoint={import.meta.env.DEV ? '/api/story' : ''} cards={cardsById} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onCard={goCard} onHotel={goHotel} />
+    <PhotoStudy endpoint={studyUrl} cards={cardsById} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onCard={goCard} onHotel={goHotel} onShowAdded={showAdded} cardOfYear={(y) => stops[homeOf(y)].id} bind:this={study} />
   {/if}
   {#if mapReady && ASK_BOX}
     <AskBox endpoint={askUrl} cards={cardsById} onShow={showAsked} onClear={clearAsked} onCard={goCard} onHotel={goHotel} onPickPlace={pickPlace} onPhoto={placePhoto} onPhotoClear={clearPhoto} onTale={openTale} />
@@ -1557,7 +1920,8 @@
   <ChapterRail
     {chapters}
     current={chapterOf[active]?.chapterId ?? ''}
-    cards={(chapterOf[active]?.stops ?? []).map((s) => ({ title: s.title, kicker: s.kicker, tale: talesOf(s).length > 0 }))}
+    cards={(chapterOf[active]?.stops ?? []).map((s) => ({ title: s.title, kicker: s.kicker, tale: talesOf(s).length > 0, added: adds[stops.indexOf(s)]?.length ?? 0 }))}
+    added={Object.fromEntries(story.map((c) => [c.chapterId, c.stops.reduce((n, s) => n + (adds[stops.indexOf(s)]?.length ?? 0), 0)]))}
     active={active - stops.indexOf(chapterOf[active]?.stops[0])}
     onGo={(i) => sections[stops.indexOf(chapterOf[active]?.stops[0]) + i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
     onChapter={(id) => {
@@ -1567,12 +1931,27 @@
     }}
   />
 
+  <!-- Moving the map by hand: closer, further, and back to the card's own view -->
+  <div class="font-display pointer-events-auto fixed top-1/2 right-4 z-20 hidden -translate-y-1/2 flex-col items-end gap-1 sm:flex">
+    {#if explored}<button type="button" onclick={viewBack} class="cursor-pointer bg-[#1f1f1f] px-2 py-1 text-[10px] tracking-wide text-white uppercase shadow-sm hover:bg-[#8e4233]">Back to the card’s view</button>{/if}
+    <div class="flex flex-col overflow-hidden rounded-sm bg-white/90 shadow-sm">
+      <button type="button" onclick={() => zoomBy(0.7)} aria-label="Closer" title="Closer (or hold ctrl or ⌘ and scroll)" class="h-7 w-7 cursor-pointer text-base leading-none text-[var(--ink)] hover:bg-[#1f1f1f] hover:text-white">+</button>
+      <button type="button" onclick={() => zoomBy(1 / 0.7)} aria-label="Further" title="Further (or hold ctrl or ⌘ and scroll)" class="h-7 w-7 cursor-pointer border-t border-black/10 text-base leading-none text-[var(--ink)] hover:bg-[#1f1f1f] hover:text-white">−</button>
+    </div>
+    <p class="rounded-sm bg-white/80 px-1.5 py-0.5 text-[9px] tracking-wide text-[var(--ink-3)] uppercase">Drag to turn · shift-drag to move</p>
+  </div>
+
   <!-- The story: one tall section per stop, pulled up over the map -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="relative -mt-[100dvh] {placing ? 'cursor-crosshair' : overPick ? 'cursor-pointer' : ''} {side ? 'pointer-events-none' : ''}"
+    bind:this={story$}
+    class="relative -mt-[100dvh] {placing ? 'cursor-crosshair' : overPick ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'} {side ? 'pointer-events-none' : ''}"
+    onpointerdown={handDown}
+    onpointermove={handMove}
+    onpointerup={handUp}
+    onpointercancel={handUp}
     onclick={(e) => {
-      if (offMap(e)) return
+      if (dragged || offMap(e)) return
       if (placing) {
         // a click that says where a photograph was taken
         const at = map?.lonLatAt(e.clientX, e.clientY)
@@ -1590,10 +1969,32 @@
     {#each stops as stop, i (stop.id)}
       {@const ev = event(stop.eventId)}
       {@const source = stop.sourceId ? sourceById.get(stop.sourceId) : null}
-      <section bind:this={sections[i]} data-index={i} class="flex min-h-dvh snap-center snap-always items-center px-4 py-24 sm:pr-10 sm:pl-16 lg:pl-56">
+      <section bind:this={sections[i]} data-index={i} class="flex min-h-dvh snap-center snap-always items-center px-4 py-24 sm:pr-10 sm:pl-8">
         <article
           class="w-full max-w-sm rounded-lg bg-white/92 p-6 shadow-sm backdrop-blur-sm transition-opacity duration-500 {focus || photo ? 'pointer-events-none opacity-0' : i === active ? 'opacity-100' : 'opacity-40'}"
         >
+          {#if stop.added}
+            {@const c = stop.added}
+            <!-- a card someone added: in its own colour, with who gave it and that no one has checked it -->
+            <p class="font-display -mx-6 -mt-6 mb-4 rounded-t-lg border-b border-dotted border-[#2f5d62] bg-[#2f5d62]/8 px-6 py-2 text-[10px] tracking-widest text-[#2f5d62] uppercase">◌ Added to the story · {KIND_OF[c.kind ?? 'photograph']}</p>
+            <p class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase tabular-nums">{c.when}</p>
+            <h2 class="font-display mt-1 text-2xl font-semibold tracking-tight">{c.title}</h2>
+            <p class="mt-0.5 text-sm text-[var(--ink-3)]">{c.place}</p>
+            {#if c.image}
+              <a href={c.url || pictureOf(c)} target="_blank" rel="noreferrer"><img src={pictureOf(c)} alt={c.title} class="mt-3 max-h-[36vh] w-full rounded-sm object-contain" /></a>
+            {:else if c.text}
+              <blockquote class="mt-3 max-h-[40vh] overflow-y-auto border-l-4 border-[#2f5d62] pl-3 leading-relaxed whitespace-pre-line text-[var(--ink-2)]">{c.text}</blockquote>
+            {/if}
+            {#if c.adds}<p class="mt-3 leading-relaxed text-[var(--ink-2)]">{c.adds} <span class="font-display ml-0.5 bg-[#1f1f1f] px-1 py-0.5 align-middle text-[9px] tracking-wide text-white uppercase">Read by AI</span></p>{/if}
+            {#if c.note}<p class="mt-3 leading-relaxed text-[var(--ink-2)]">“{c.note}”</p>{/if}
+            <p class="mt-4 border-t border-[var(--rule-soft)] pt-3 text-xs leading-snug text-[var(--ink-3)]">
+              Added by {c.by || 'a visitor'}{c.example ? ', as an example' : ''}, {c.added}.
+              {#if c.credit}{#if c.url}<a href={c.url} target="_blank" rel="noreferrer" class="underline decoration-dotted">{c.credit}</a>{:else}{c.credit}{/if}.{/if}
+              {c.read === 'model' ? 'Its year, place and card were read by an AI model and agreed by the person adding it.' : 'Its year and place were given by the person adding it.'}
+              Not checked by the project.
+            </p>
+            {#if !c.example}<button type="button" onclick={() => withdraw(c.id)} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take it out of the story</button>{/if}
+          {:else}
           {#if firstOf.includes(i)}
             <p class="font-display mb-4 text-xs font-semibold tracking-wide text-[var(--ink-3)] uppercase">Chapter {numberOf(chapterOf[i].chapterId)} · {chapterOf[i].title}</p>
           {/if}
@@ -1630,6 +2031,9 @@
             <StopPhotos photos={stop.photos} />
           {/if}
 
+          <!-- what people add to this part of the story is told on cards of its own, straight after this one -->
+          <button type="button" onclick={() => study?.openUp()} class="font-display mt-4 flex w-full cursor-pointer items-center gap-1.5 border-t border-dotted border-[#2f5d62] pt-3 text-[10px] tracking-widest text-[#2f5d62] uppercase hover:text-[var(--ink)]"><span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-full border-[1.5px] border-dotted border-current"></span>Add to this part of the story</button>
+
           <!-- Sources and caveats, folded away until asked for -->
           <details class="mt-4 border-t border-[var(--rule-soft)] pt-3 text-xs text-[var(--ink-3)]">
             <summary class="font-display cursor-pointer tracking-wide uppercase select-none">Sources and notes</summary>
@@ -1665,6 +2069,7 @@
             {/each}
             </div>
           </details>
+          {/if}
         </article>
       </section>
     {/each}

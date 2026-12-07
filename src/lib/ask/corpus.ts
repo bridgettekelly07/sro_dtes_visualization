@@ -12,14 +12,13 @@ import { chapterThree } from '../data/chapterThree'
 import { chapterFour } from '../data/chapterFour'
 import { chapterFive } from '../data/chapterFive'
 import { chapterSix } from '../data/chapterSix'
-import { chapterSeven } from '../data/chapterSeven'
-import { chapterEight } from '../data/chapterEight'
+import { chapterSevenToday } from '../data/chapterEight'
 import { chapters } from '../data/chapters'
 import { sources } from '../data/sources'
 import { roomCounts, roomSources } from '../data/rooms'
 import { hotelRows } from './hotels'
 
-export const story: MapChapter[] = [chapterOne, chapterTwo, chapterThree, chapterFour, chapterFive, chapterSix, chapterSeven, chapterEight]
+export const story: MapChapter[] = [chapterOne, chapterTwo, chapterThree, chapterFour, chapterFive, chapterSix, chapterSevenToday]
 
 const tales = (s: Stop): SideStory[] => [...(s.sideStory ? [s.sideStory] : []), ...(s.sideStories ?? [])]
 

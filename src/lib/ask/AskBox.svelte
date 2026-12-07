@@ -171,7 +171,7 @@
   <button
     type="button"
     onclick={toggle}
-    class="font-display pointer-events-auto fixed bottom-5 left-1/2 z-30 -translate-x-1/2 cursor-pointer bg-[#1f1f1f] px-4 py-2 text-xs tracking-wide text-white uppercase shadow-sm hover:bg-[#8e4233]"
+    class="font-display pointer-events-auto fixed bottom-12 left-1/2 z-30 -translate-x-1/2 cursor-pointer bg-[#1f1f1f] px-4 py-2 text-xs tracking-wide text-white uppercase shadow-sm hover:bg-[#8e4233]"
   >
     Ask the map
   </button>

@@ -237,7 +237,8 @@ export class District3D {
     const F = 96, cell = 128, cols = 8, list = [...new Set(chars)], rows = Math.ceil(list.length / cols);
     const cv = document.createElement("canvas"); cv.width = cell * cols; cv.height = cell * rows;
     const ctx = cv.getContext("2d");
-    ctx.font = "700 " + F + "px 'din-2014', 'DIN 2014', 'DIN Alternate', sans-serif";
+    // base map: the lettering on the ground is DIN 2014 Light (a copy on the computer if the web project has no light weight)
+    ctx.font = "300 " + F + "px 'din-2014', 'DIN 2014 Light', 'DIN 2014', 'DIN Alternate', sans-serif";
     ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     const at = {};
     list.forEach((ch, k) => {
@@ -379,12 +380,64 @@ export class District3D {
     mesh.renderOrder = 2;
     this.gBurn.add(mesh);
   }
+  // base map: a pale veil over the ground outside an area, so the area reads and the rest steps back.
+  // veil: { hole: [[lon, lat], ...], colour, opacity, reach (metres beyond the area it spreads) } or null.
+  // Laid on the ground like the burn, so the buildings standing outside it are left to be drawn faint by the card.
+  setVeil(veil) { this.veil = veil || null; if (this.ready && this.data && this.proj) { this.buildVeil(); this.dirty = true; } }
+  setVeilOpacity(o) { if (this.veilMat) { this.veilMat.uniforms.uOpacity.value = o; this.dirty = true; } }
+  buildVeil() {
+    this.clear(this.gVeil); this.veilMat = null; this.veilBuilt = true;
+    const v = this.veil;
+    if (!v || !v.hole || v.hole.length < 3) return;
+    const proj = this.proj, u = 1 / this.mPerUnit, cell = 40 * u, lift = 0.9 * u, reach = (v.reach == null ? 5000 : v.reach) * u;
+    const P = v.hole.map(([lon, lat]) => [proj.x(lon), proj.y(lat)]);
+    const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    const edge = (x, z) => { let d = Infinity; for (let i = 0; i < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return d * this.mPerUnit; };
+    const xs = P.map((p) => p[0]), zs = P.map((p) => p[1]);
+    const x0 = Math.min(...xs) - reach, x1 = Math.max(...xs) + reach, z0 = Math.min(...zs) - reach, z1 = Math.max(...zs) + reach;
+    const nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell);
+    const pos = [], ed = [], idx = [];
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
+      const x = x0 + i * cell, z = z0 + j * cell;
+      pos.push(x, this.yAt(x, z) + lift, z);
+      // metres outside the area: positive outside, negative within; only worked out near the edge
+      const near = x > Math.min(...xs) - 3 * cell && x < Math.max(...xs) + 3 * cell && z > Math.min(...zs) - 3 * cell && z < Math.max(...zs) + 3 * cell;
+      ed.push(near ? (inside(x, z) ? -edge(x, z) : edge(x, z)) : 1e4);
+    }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const a = i * (nz + 1) + j, c = (i + 1) * (nz + 1) + j;
+      if (ed[a] < -60 && ed[a + 1] < -60 && ed[c] < -60 && ed[c + 1] < -60) continue;   // well within the area: no veil
+      idx.push(a, a + 1, c, c, a + 1, c + 1);
+    }
+    if (!idx.length) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("edge", new THREE.Float32BufferAttribute(ed, 1));
+    geo.setIndex(idx);
+    this.veilMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uColour: { value: new THREE.Color(v.colour || "#ffffff") }, uOpacity: { value: v.opacity == null ? 0.5 : v.opacity } },
+      vertexShader: `attribute float edge; varying float vEdge;
+        void main() { vEdge = edge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uColour; uniform float uOpacity; varying float vEdge;
+        void main() {
+          float a = uOpacity * smoothstep(0.0, 12.0, vEdge);   // feathered over a few metres just outside the line
+          if (a < 0.005) discard;
+          gl_FragColor = vec4(uColour, a);
+        }`,
+    });
+    const mesh = new THREE.Mesh(geo, this.veilMat);
+    mesh.renderOrder = 2;
+    this.gVeil.add(mesh);
+  }
   setFine(groups) { this.fineGroups = groups || []; if (this.ready && this.data && this.proj) { this.buildFine(); this.dirty = true; } }
   buildFine() {
     this.gFine.children.slice().forEach((o) => { this.gFine.remove(o); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     this.fineBuilt = true;
-    const proj = this.proj, u = 1 / this.mPerUnit, lift = 1.4 * u, w = this.wrap.clientWidth || 600, h = this.wrap.clientHeight || 400;
+    const proj = this.proj, u = 1 / this.mPerUnit, w = this.wrap.clientWidth || 600, h = this.wrap.clientHeight || 400;
     (this.fineGroups || []).forEach((g) => {
+      // a line can stand a little higher, clear of the white street fill it would otherwise cut into where it runs down a street
+      const lift = (g.lift == null ? 1.4 : g.lift) * u;
       const pos = [], on = g.dash ? g.dash[0] * u : 0, every = g.dash ? g.dash[1] * u : 12 * u;
       g.lines.forEach((pts) => {
         let until = 0;
@@ -488,7 +541,7 @@ export class District3D {
     if (old) this.shoreMap.value = null;   // kept for the blend, so the rebuild does not dispose it
     this.data = { ...this.data, terrain: { ...this.data.terrain, land } };
     this.shore = undefined; this.outline = undefined; this.shoreBytes = undefined;
-    this.needFoot = true; this.textBuilt = false; this.fineBuilt = false; this.dottedBuilt = false; this.burnBuilt = false;
+    this.needFoot = true; this.textBuilt = false; this.fineBuilt = false; this.dottedBuilt = false; this.burnBuilt = false; this.veilBuilt = false;
     this.build();
     if (this.shoreMap2.value && this.shoreMap2.value !== this.oneLandTex) this.shoreMap2.value.dispose();
     this.landFade = (this.landFade || 0) + 1;
@@ -688,10 +741,11 @@ export class District3D {
     this.gText = new THREE.Group();   // base map: lettering laid on the ground
     this.gFine = new THREE.Group();   // base map: fine annotation lines
     this.gBurn = new THREE.Group();   // base map: charcoal over burned ground
+    this.gVeil = new THREE.Group();   // base map: a pale veil over the ground outside an area
     this.matStorey = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
     this.gGround = new THREE.Group(); this.gFoot = new THREE.Group(); this.gStreets = new THREE.Group();
     this.gSro = new THREE.Group(); this.gSel = new THREE.Group(); this.gNames = new THREE.Group(); this.gTrees = new THREE.Group(); this.gBridges = new THREE.Group(); this.gHarbour = new THREE.Group(); this.gDots = new THREE.Group(); this.gStreetFill = new THREE.Group();
-    this.scene.add(this.gGround, this.gFoot, this.gStreets, this.gNames, this.gTrees, this.gSro, this.gSel, this.gBridges, this.gHarbour, this.gDotted, this.gBurn, this.gFine, this.gText, this.gModels, this.gMarks, this.gDots, this.gStreetFill);
+    this.scene.add(this.gGround, this.gFoot, this.gStreets, this.gNames, this.gTrees, this.gSro, this.gSel, this.gBridges, this.gHarbour, this.gDotted, this.gBurn, this.gVeil, this.gFine, this.gText, this.gModels, this.gMarks, this.gDots, this.gStreetFill);
     this.sroMeshes = [];
     this.bindPointer();
     this.ready = true;
@@ -1267,8 +1321,9 @@ export class District3D {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.computeVertexNormals();
-    this.gBridges.add(new THREE.Mesh(geo, this.matDeck));
-    const l = this.fatLines(new Float32Array(edge), this.matEdge);
+    this.gBridges.add(new THREE.Mesh(geo, this.matModel));
+    // inked with the buildings' pen, which keeps its width at any distance; the base-map pen fades out
+    const l = this.fatLines(new Float32Array(edge), this.matModelEdge);
     if (l) this.gBridges.add(l);
   }
   // BC Place: the roof, oculus and masts on the drum the footprint gives, centred on its round part
@@ -1630,6 +1685,7 @@ export class District3D {
       if (!this.textBuilt) this.buildGroundText();
       if (!this.fineBuilt) this.buildFine();
       if (!this.burnBuilt) this.buildBurn();
+      if (!this.veilBuilt) this.buildVeil();
       this.dirty = true;
       return;
     }
@@ -1641,6 +1697,7 @@ export class District3D {
     if (!this.textBuilt) this.buildGroundText();
     if (!this.fineBuilt) this.buildFine();
     if (!this.burnBuilt) this.buildBurn();
+    if (!this.veilBuilt) this.buildVeil();
     this.dirty = true;
   }
 
@@ -2008,6 +2065,33 @@ export class District3D {
     return { x: (this.v.x + 1) / 2 * r.width, y: (1 - this.v.y) / 2 * r.height,
              on: this.v.z < 1 && Math.abs(this.v.x) < 1.05 && Math.abs(this.v.y) < 1.05 };
   }
+
+  // base map: the camera moved by hand from outside the canvas, since the story's cards lie over it and take the
+  // pointer. `grab` at the start of a drag, `dragTo` as it moves (turning the view, or sliding the ground under
+  // the pointer), `wheelAt` for a zoom about the pointer. A flight in progress is let go.
+  grab(e) {
+    if (!this.ready || !this.cam) return null;
+    this._fly = (this._fly || 0) + 1; this._zoomTarget = null; this.zoomAnchor = null;
+    return { x: e.clientX, y: e.clientY, theta: this.cam.theta, phi: this.cam.phi, g: this.groundPoint(e) };
+  }
+  dragTo(from, e, turn) {
+    if (!from || !this.cam) return;
+    if (turn) {
+      this.cam.theta = from.theta + (e.clientX - from.x) * 0.006;
+      this.cam.phi = from.phi - (e.clientY - from.y) * 0.006;
+    } else if (from.g) {
+      const g = this.groundPoint(e);
+      if (g) { this.cam.tx += from.g.x - g.x; this.cam.tz += from.g.z - g.z; }
+    }
+    this.clamp(); this.place(); this.dirty = true;
+  }
+  wheelAt(e) {
+    if (!this.ready || !this.cam) return;
+    this._fly = (this._fly || 0) + 1;
+    const ndc = this.ndcOf(e);
+    this.zoomTo(this.zoomTarget * wheelZoom(e), { x: ndc.x, y: ndc.y }, this.groundPointAt(ndc));
+  }
+  zoomBy(f) { if (!this.ready || !this.cam) return; this._fly = (this._fly || 0) + 1; this.zoomTo(this.zoomTarget * f, null, null); }
 
   bindPointer() {
     const el = this.renderer.domElement, pointers = new Map(), self = this;

@@ -13,7 +13,7 @@
  * a reservoir, shacks) is put where a source puts it and given a plain form by rule. Each scene's `note`
  * says what was assumed.
  */
-import { block, type Model } from './detail'
+import { block, circle, flag, golfer, hatch, type Model } from './detail'
 import type { DraftScene } from './storyTypes'
 
 /** A place on the map, and which of the place's mapped boundaries it lies inside. */
@@ -42,6 +42,8 @@ export interface Scene {
   rail?: boolean
   pipelines?: boolean
   ponds?: boolean
+  /** Laid out as a garden: lakes ruled as water, planted beds outlined and ruled, paths as solid lines, and the trees a mix of broadleaf and conifer standing in groves with lawn between. */
+  garden?: boolean
   /** Piers: none, only the one the photograph was taken from, or all that are mapped. */
   piers?: 'none' | 'photo' | 'all'
   /** The works of an earlier time, modelled from an archive (the place's `period`). */
@@ -50,8 +52,14 @@ export interface Scene {
   outline?: boolean
   /** What stood then and is gone: models, given the map's cosine of latitude. */
   extra?: (k: number) => Model[]
+  /** Lines drawn on the ground: what a scene lays out and no map has (fairways, a buried tank). */
+  marks?: (k: number) => { lines: [number, number][][]; width: number; colour: string; opacity: number; dash?: [number, number] }[]
+  /** Broadleaf trees mixed in with the conifers. */
+  mixed?: boolean
+  /** How far apart the trees stand at most, in metres (27 where not given). */
+  spacing?: number
   /** What moves: a launch plying to a wharf, figures walking in along the line (or `away`, out along it), figures gathered at the point. */
-  moving?: { launch?: boolean; walk?: boolean; away?: boolean; gather?: boolean }
+  moving?: { launch?: boolean; walk?: boolean; away?: boolean; gather?: boolean; /** A ball played from one place to another, over and over. */ golf?: { from: [number, number]; to: [number, number] } }
   /** What this scene assumes. */
   note: string
 }
@@ -69,7 +77,68 @@ const twelveAcres = (a: Where) => a.lon > GRANVILLE && a.lon < -123.1366 && a.la
 const CLUB: [number, number] = [-123.13633, 49.24007]
 const RESERVOIR: [number, number] = [-123.13575, 49.23916]
 const clubhouse = (k: number) => [block(CLUB, 44, 15, 9, 90, k, 'hip')]
-const reservoir = (k: number) => [block(RESERVOIR, 96, 62, 3.2, 90, k, 'flat', false)]
+
+// ---- The golf links: fairways laid out by rule, after an air photograph of 1948 ----
+// The photograph (Vintage Air Photos BO-48-3047, taken from the west) shows the course as long fairways running
+// east and west, side by side, with single lines of conifers between them, about six abreast between the
+// avenues. These follow that pattern; no one fairway, tee or green is traced from it.
+const ROWS = [49.23815, 49.23869, 49.23923, 49.23977, 49.24031, 49.24085]
+const HOLES: [[number, number], [number, number]][] = [
+  ...ROWS.map((lat, j): [[number, number], [number, number]] => (j % 2 ? [[-123.1334, lat], [-123.1286, lat]] : [[-123.1286, lat], [-123.1334, lat]])),
+  [[-123.1378, ROWS[0]], [-123.1341, ROWS[0]]],
+  [[-123.1341, ROWS[5]], [-123.1376, ROWS[5]]],
+]
+/** The hole played on the map: its green is just north of where the links' point stands. */
+const PLAYED = HOLES[2]
+const KX = M * 0.652
+/** How far a place is from a line between two others, in metres. */
+function fromLine(a: { lon: number; lat: number }, p: [number, number], q: [number, number]) {
+  const x = (a.lon - p[0]) * KX, y = (a.lat - p[1]) * M, dx = (q[0] - p[0]) * KX, dy = (q[1] - p[1]) * M
+  const t = Math.max(0, Math.min(1, (x * dx + y * dy) / (dx * dx + dy * dy)))
+  return Math.hypot(x - dx * t, y - dy * t)
+}
+/** The outline of a fairway: a strip `r` metres to each side of the line from tee to green, rounded at its ends. */
+function fairway([p, q]: [[number, number], [number, number]], r: number, k: number): [number, number][] {
+  const a = Math.atan2((q[1] - p[1]) * M, (q[0] - p[0]) * k * M), out: [number, number][] = []
+  const arc = (c: [number, number], from: number) => { for (let i = 0; i <= 10; i++) { const b = from + (i / 10) * Math.PI; out.push([c[0] + (Math.cos(b) * r) / (k * M), c[1] + (Math.sin(b) * r) / M]) } }
+  arc(q, a - Math.PI / 2)
+  arc(p, a + Math.PI / 2)
+  return [...out, out[0]]
+}
+const square = (c: [number, number], w: number, d: number, k: number): [number, number][] => {
+  const x = w / 2 / (k * M), y = d / 2 / M
+  return [[c[0] - x, c[1] - y], [c[0] + x, c[1] - y], [c[0] + x, c[1] + y], [c[0] - x, c[1] + y], [c[0] - x, c[1] - y]]
+}
+/** The course on the ground: fairways as broken outlines, since their lines are not from a plan; tees and greens as fine ones. */
+const course = (k: number) => [
+  { lines: HOLES.map((h) => fairway(h, 15, k)), width: 0.9, colour: '#3b3b3b', opacity: 0.8, dash: [5, 4] as [number, number] },
+  { lines: HOLES.map(([, green]) => circle(green[0], green[1], 9, k, 24)), width: 0.8, colour: '#1f1f1f', opacity: 0.85 },
+  { lines: HOLES.flatMap(([, green]) => hatch(circle(green[0], green[1], 9, k, 24), 2.2, 30, k)), width: 0.3, colour: '#7a7a7a', opacity: 0.6 },
+  { lines: HOLES.map(([tee]) => square(tee, 7, 7, k)), width: 0.7, colour: '#3b3b3b', opacity: 0.8 },
+  // a sand bunker beside each green, as the photograph shows them: dotted
+  { lines: HOLES.map(([, green], j) => circle(green[0] + ((j % 2 ? 16 : -16) / (k * M)), green[1] + 11 / M, 5, k, 16)), width: 0.7, colour: '#3b3b3b', opacity: 0.8, dash: [1, 2] as [number, number] },
+]
+/** A pin on every green, and a party on the green of the hole played. */
+const players = (k: number): Model[] => [
+  ...HOLES.map(([, green]) => flag(green[0], green[1], 7)),
+  ...[[9, 5, 2.6], [-7, 8, 0.4], [4, -9, 4.4]].map(([x, y, turn]) => golfer(PLAYED[1][0] + x / (k * M), PLAYED[1][1] + y / M, 7, turn)),
+  golfer(PLAYED[0][0] + 5 / (k * M), PLAYED[0][1], 7, Math.PI),
+]
+/** The ground of the old course: the garden's, and the twelve acres west of it. */
+const onLinks = (a: Where) => a.inFocus || (a.lon > -123.1383 && a.lon < -123.1362 && a.lat > 49.2381 && a.lat < 49.2412)
+/**
+ * The share of the course under trees: a line of conifers between one fairway and the next and a grove round the
+ * club house, as the 1948 photograph shows; the fairways, the club house and the reservoir kept clear.
+ */
+const rough = (a: Where, clear = 24) =>
+  HOLES.some((h) => fromLine(a, h[0], h[1]) < clear) || metres(a, CLUB[0], CLUB[1]) < 30 || (Math.abs(a.lon - RESERVOIR[0]) * KX < 41 && Math.abs(a.lat - RESERVOIR[1]) * M < 60) ? 0 : metres(a, CLUB[0], CLUB[1]) < 110 ? 0.85 : 0.6
+// the reservoir as the 1948 photograph seems to show it: covered, under a flat grassed top that stands a little
+// above the ground inside a bank, its long side north and south, with a small house at one corner
+const reservoir = (k: number) => [block(RESERVOIR, 96, 62, 1.6, 0, k, 'flat', false), block([RESERVOIR[0] - 36 / (k * M), RESERVOIR[1] + 54 / M], 12, 7, 4, 90, k, 'gable', false)]
+const buried = (k: number) => [
+  // the foot of the bank, broken, as a line is drawn for what is under the ground
+  { lines: [square(RESERVOIR, 74, 108, k)], width: 1.1, colour: '#1f1f1f', opacity: 0.85, dash: [4, 3] as [number, number] },
+]
 
 const vandusen: Record<string, Scene> = {
   forest: {
@@ -88,30 +157,36 @@ const vandusen: Record<string, Scene> = {
     note: 'The streets and houses of the subdivision the 1932 plan shows, north of 33rd Avenue and west of Oak Street; the ground of the links cleared and empty; bush left standing beyond. The houses are today’s, standing in for those of the time: the open map has no dates, so some drawn here were built later and others have been replaced.',
   },
   links: {
-    trees: (a) => (a.inFocus ? 0.05 : inPlan(a) ? 0 : 0.4),
-    treeHeight: [16, 30],
+    trees: (a) => (onLinks(a) ? rough(a) : inPlan(a) ? 0 : 0.16),
+    treeHeight: [14, 26],
+    spacing: 17,
     buildings: (b) => (inPlan(b) ? 'faint' : null),
     roads: (a) => inPlan(a) || a.lat > AVE_33,
     outline: true,
-    extra: clubhouse,
-    note: 'The links as open ground with a few trees, and the club house where the 1932 plan puts it (to about 10 m), given a plain two-storey form under a hipped roof after a photograph of 1960. The fairways and greens are not on the plan and are not drawn. The neighbourhood is drawn faint; its houses are today’s.',
+    extra: (k) => [...clubhouse(k), ...players(k)],
+    marks: course,
+    moving: { golf: { from: PLAYED[0], to: PLAYED[1] } },
+    note: 'The links after an air photograph of 1948 (Vintage Air Photos BO-48-3047): long fairways running east and west, side by side, with lines of conifers between them, a grove round the club house, sand bunkers by the greens and parties of players out on the grass. The pattern is the photograph’s; the fairways themselves are laid out by rule and drawn as broken outlines, since none is traced from it, and their number, tees and greens are assumed. The 1932 plan names the "Golf Links" and gives no fairway. The figures and pins are drawn several times life size, and a ball is played to one green. The club house stands where the 1932 plan puts it (to about 10 m), in a plain two-storey form under a hipped roof; the photograph shows a larger house of several gables. The neighbourhood is drawn faint; its houses are today’s.',
   },
   reservoir: {
-    trees: (a) => (a.inFocus ? 0.05 : 0),
-    treeHeight: [16, 28],
+    trees: (a) => (onLinks(a) ? rough(a) : 0),
+    treeHeight: [14, 26],
+    spacing: 17,
     buildings: (b) => (b.inFocus || twelveAcres(b) ? null : 'faint'),
     roads: () => true,
     outline: true,
-    extra: (k) => [...clubhouse(k), ...reservoir(k)],
-    note: 'The reservoir on the site the 1932 plan marks for it, as a low covered tank; its size and form are assumed, since the plan gives the site and not the structure. The city round it is today’s, drawn faint, less the townhouses and the garden’s buildings, which came later.',
+    extra: (k) => [...clubhouse(k), ...reservoir(k), ...HOLES.map(([, green]) => flag(green[0], green[1], 7))],
+    marks: (k) => [...course(k), ...buried(k)],
+    note: 'The reservoir on the site the 1932 plan marks for it, drawn as the 1948 air photograph seems to show it: covered, under a flat grassed top a little above the ground, inside a bank, with a small house at its corner. That the grassed platform in the photograph is the reservoir is a reading, made from where it lies beside the club house; no caption says so. Its size is assumed, and its long side is turned north and south after the photograph. The broken line is the foot of the bank. The course round it is laid out by rule, as at the point before. The city is today’s, drawn faint, less the townhouses and the garden’s buildings, which came later.',
   },
   sale: {
-    trees: (a) => (a.inFocus ? 0.06 : 0),
-    treeHeight: [16, 28],
+    trees: (a) => (a.inFocus ? rough(a, 9) : 0),
+    treeHeight: [14, 26],
+    spacing: 17,
     buildings: (b) => (b.inFocus ? null : twelveAcres(b) ? 'solid' : 'faint'),
     roads: () => true,
     outline: true,
-    note: 'The townhouses of the twelve acres drawn solid at the west side of the old course, as the open map has them today; the reservoir and the club house gone; the garden not yet made.',
+    note: 'The townhouses of the twelve acres drawn solid at the west side of the old course, as the open map has them today; the reservoir and the club house gone; the garden not yet made. The course’s trees are left standing on the ground kept for the garden, where the point before drew them by rule, with more grown in along the fairways, which are no longer kept or drawn.',
   },
   garden: {
     trees: (a) => (a.inFocus ? 0.2 : 0),
@@ -120,8 +195,9 @@ const vandusen: Record<string, Scene> = {
     roads: () => true,
     paths: (a) => a.inFocus,
     ponds: true,
+    garden: true,
     outline: true,
-    note: 'The garden as the open map has it today: its lakes, its paths and its buildings, with trees as signs for its planting, spread evenly and not placed from a survey of the collection.',
+    note: 'The garden as the open map has it today: its lakes ruled as water, its paths, its buildings and the planted beds the map names, ruled on the slant. The trees are signs for its planting, broadleaf and conifer mixed and gathered into groves by rule, with lawn left between; none is placed from a survey of the collection.',
   },
 }
 

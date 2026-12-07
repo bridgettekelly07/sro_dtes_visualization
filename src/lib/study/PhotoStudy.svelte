@@ -1,32 +1,31 @@
 <script lang="ts">
   /**
-   * Studying a photograph. A photograph is added (dropped anywhere on the page, chosen, or one of the
-   * samples) and the map is built around it at once:
-   *   - in the Downtown Eastside, the story's own map goes to the city of that year, stands where the camera
-   *     stood and looks the way it looked, with the SRO hotels of that year in red (MapStory.svelte,
-   *     placePhoto), and this panel lists the hotels in front of the camera and what the story tells there;
-   *   - anywhere else, a map of that place drawn from open data (PlaceMap.svelte), with a handful of points
-   *     picked out on it; choosing a point tells what the sources say of it (places.ts).
+   * Adding to the story. A visitor adds one thing to the Downtown Eastside's story: an archival photograph, a
+   * map, a document, or words of their own (a story, a memory, a text copied out). It is dropped anywhere on
+   * the page, chosen, or written here.
    *
-   * Where and when a visitor's photograph was taken is read from it by an AI model (server/study.ts, reached
-   * at `endpoint`). The photograph is made smaller in the browser and sent to be read; the model gives its
-   * evidence, a range of years, a direction, and the id of a place on the project's own list, never
-   * coordinates. A reading that names a place and a date builds the map at once; one that does not is shown
-   * for what it is, and the visitor gives the rest. Everything read is kept under "How it was placed".
-   * The archive comes first: the visitor can give the archive's record with the photograph (a caption, a
-   * reference, a link), and where they do not the model searches archives for it. A photograph of a place the
-   * project has no map of has one drawn on the spot from open data (`placeEndpoint`, vite.config.ts).
-   * Where no model can be reached (no endpoint, or no key on the server) the photograph stays in the browser
-   * and the visitor is asked its year and place. The samples carry readings written ahead of time (demo.ts).
+   * An AI model reads it (server/study.ts, reached at `endpoint`): what it is, what it adds, a range of years,
+   * the id of a place on the project's own list (never coordinates), the card of the story it belongs beside
+   * and, for a photograph, the way the camera looked. The story's own map then goes to the city of that year
+   * and stands at that place, with the SRO hotels of that year in red (MapStory.svelte, placePhoto), and the
+   * visitor confirms or changes the reading and adds the thing to the timeline (contributions.svelte.ts),
+   * under their own name and marked as not checked. Everything read is kept under "How it was placed".
+   *
+   * Only the Downtown Eastside is told here. A thing the model takes to be of somewhere else is said to be so,
+   * and can still be placed by hand if it belongs. (The maps of other places this panel once drew, PlaceMap.svelte,
+   * are no longer reached: `placeEndpoint` and `storyEndpoint` are given empty.)
+   * Where no model can be reached (no endpoint, or no key on the server) the thing stays in the browser and the
+   * visitor is asked its year and place. The samples carry readings written ahead of time (demo.ts).
    */
   import { drawnHotels, nearestHotel } from '../ask/hotels'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
-  import { prerun, samples, type Reading } from './demo'
-  import type { StudyReply } from './types'
+  import { dtesSamples as samples, prerun, type Reading } from './demo'
+  import type { Kind, StudyReply } from './types'
   import type { StoryReply } from './storyTypes'
   import PlaceMap from './PlaceMap.svelte'
   import { placeStories, type PlaceStory } from './places'
   import { draftScene, placeScenes } from './scenes'
+  import { contribute, shared, withdraw } from './contributions.svelte'
 
   let {
     cards,
@@ -35,6 +34,8 @@
     onPhotoClear,
     onCard,
     onHotel,
+    onShowAdded,
+    cardOfYear,
     endpoint = '',
     placeEndpoint = '',
     storyEndpoint = '',
@@ -55,6 +56,10 @@
     onCard: (id: string) => void
     /** Go and stand in front of a hotel; false if it has no footprint to go to. */
     onHotel: (name: string) => boolean
+    /** Go to a photograph just added to the story's timeline: its id, and the card it stands on. */
+    onShowAdded?: (id: string) => void
+    /** The card of the story a photograph of a given year is added to. */
+    cardOfYear?: (year: number) => string
   } = $props()
 
   const WAYS = [
@@ -86,6 +91,12 @@
   let readFail = $state('')
   // what the visitor has of the archive's record, typed or pasted before the photograph is added
   let record = $state('')
+  // words added in place of an image: a story, or a text copied out; `writing` is what is being typed
+  let words = $state('')
+  let writing = $state('')
+  // what the thing in hand is, as the model read it or as it came
+  const kind = $derived<Kind>(ai?.kind ?? (words ? 'story' : 'photograph'))
+  const NAME: Record<Kind, string> = { photograph: 'photograph', map: 'map', document: 'document', story: 'story' }
   // a place the project had no map of, drawn on the spot: what the gazetteer found it as
   let made = $state<{ slug: string; name: string; found: string; under: string } | null>(null)
   let drawFail = $state('')
@@ -98,7 +109,8 @@
   // reading, so the photographs add up to an archive of their own, in order of date. Nothing is kept anywhere else.
   type Kept = { id: string; image: string; label: string; when: string; year: number; at: { lon: number; lat: number; label: string; place?: string }; bearing: number | null; ai: StudyReply | null; made: { slug: string; name: string; found: string; under: string } | null; undated: boolean; assumed: string[] }
   const SHELF = 'study-collection-v1'
-  const shelved = (): Kept[] => { try { const list = JSON.parse(localStorage.getItem(SHELF) ?? '[]'); return Array.isArray(list) ? list : [] } catch { return [] } }
+  // those once studied on maps of other places are left out: only the Downtown Eastside is told here
+  const shelved = (): Kept[] => { try { const list = JSON.parse(localStorage.getItem(SHELF) ?? '[]'); return Array.isArray(list) ? list.filter((c) => !c?.at?.place) : [] } catch { return [] } }
   let collection = $state<Kept[]>(shelved())
   const inOrder = $derived([...collection].sort((p, q) => p.year - q.year))
   // the photograph in hand, as the collection keeps it: its id there, and a small copy of the image
@@ -176,10 +188,13 @@
   const changed = $derived(!!reading && (year !== reading.year || bearing !== reading.bearing || at?.lon !== reading.place.lon || at?.lat !== reading.place.lat))
 
   function reset() {
+    giving = { title: '', note: '', by: '', credit: '' }
+    giveFail = ''
     stopPicking?.()
     picking = false
     if (ownFile && image) URL.revokeObjectURL(image)
     image = ''
+    words = ''
     caption = null
     reading = null
     ownFile = false
@@ -209,9 +224,69 @@
     view = 'add'
     onPhotoClear()
   }
+  /** Open the panel, from a card of the story that asks for a photograph. */
+  export function openUp() {
+    open = true
+  }
+  // ---- Adding the photograph in hand to the story's timeline (contributions.svelte.ts) ----
+  // Only for a photograph placed in the Downtown Eastside. The visitor gives it a title and may say what it is
+  // to them, who they are and whose the picture is; its year and place are the ones it stands at on the map.
+  let giving = $state({ title: '', note: '', by: '', credit: '' })
+  let giveFail = $state('')
+  // the id it is added under: the photograph's own, so adding it again changes it
+  const giveId = $derived(keptId ? `mine-${keptId}` : image ? `mine-${image.split('/').pop()}` : '')
+  // the card the model chose for it holds while the year is the model's own; a year since changed goes by its date
+  const homeId = $derived(ai?.card && cards.has(ai.card) && year === reading?.year ? ai.card : year != null && cardOfYear ? cardOfYear(year) : '')
+  const given = $derived(shared.mine.find((c) => c.id === giveId) ?? null)
+  // the card it is added to: the one whose dates take its year in
+  const home = $derived(cards.get(homeId) ?? null)
+  function give() {
+    if (!context || year == null || !at || !giveId) return
+    // a visitor's own file is kept as its small copy; a photograph of the project's is kept by its path
+    const picture = words ? '' : small || (image.includes('/images/') ? image.slice(image.indexOf('/images/') + 8) : '')
+    if (!picture && !words) { giveFail = 'The image is still being made ready. Try again in a moment.'; return }
+    const title = giving.title.trim() || ai?.title || caption?.title || at.label
+    const ok = contribute({
+      id: giveId,
+      kind,
+      text: words || undefined,
+      card: homeId || undefined,
+      adds: ai?.adds || undefined,
+      image: picture,
+      title: title.charAt(0).toUpperCase() + title.slice(1),
+      when: undated ? 'Undated' : ai && year === reading?.year && ai.yearFrom != null ? span(ai) : `${year}`,
+      year,
+      lon: at.lon,
+      lat: at.lat,
+      place: at.label,
+      note: giving.note.trim(),
+      by: giving.by.trim(),
+      credit: giving.credit.trim() || caption?.credit || (ai?.archive ? `${ai.archive.holder}${ai.archive.ref ? `, ${ai.archive.ref}` : ''}` : ''),
+      url: caption?.url || ai?.archive?.url || undefined,
+      added: new Date().toISOString().slice(0, 10),
+      read: ai ? 'model' : 'hand',
+    })
+    giveFail = ok ? '' : 'This browser has no room left to keep it. Take another photograph off the map, or out of your collection, and try again.'
+  }
+  // The circle at the head of the panel is the same button: it adds what is in hand, at whatever step that is.
+  const headCan = $derived(view === 'add' ? writing.trim().length >= 20 : view === 'map' && !!context)
+  function headAdd() {
+    if (view === 'add') takeText()
+    else if (given) seeGiven()
+    else give()
+  }
+  /** Close the study and go to the photograph where it now stands in the story. */
+  function seeGiven() {
+    if (!given || !context) return
+    const id = given.id
+    reset()
+    open = false
+    onShowAdded?.(id)
+  }
+
   /** Build the map around the photograph in hand. */
   function build() {
-    if (!image || !yearOk || !at || year == null) return
+    if ((!image && !words) || !yearOk || !at || year == null) return
     stopPicking?.()
     picking = false
     chosen = null
@@ -222,7 +297,8 @@
       elsewhere = { slug: at.place, photo }
     } else {
       elsewhere = null
-      context = onPhoto(photo)
+      // the map goes to the place from above: what is added stands in the story, not behind its camera
+      context = onPhoto({ ...photo, bearing: null })
     }
     view = 'map'
     keep()
@@ -246,6 +322,19 @@
     view = 'reading'
     void read(file, turn)
   }
+  /** Take the words written or pasted in place of an image. */
+  function takeText() {
+    const said = writing.trim()
+    if (said.length < 20) return
+    reset()
+    words = said
+    writing = ''
+    open = true
+    keptId = `t${Date.now()}`
+    if (!endpoint) { noModel = true; view = 'place'; return }
+    view = 'reading'
+    void read(null, turn)
+  }
   /** The photograph as a JPEG no longer than 1568 px on its long side, base64: what a model reads well, and a small upload. */
   const shrink = async (file: File) => (await shrinkTo(file, 1568, 0.86)).split(',')[1]
   /** The photograph as a JPEG data URL no longer than `max` px on its long side. */
@@ -260,14 +349,14 @@
     return canvas.toDataURL('image/jpeg', quality)
   }
   /** Have the model read the photograph, and build the map from the reading where it names a place and a date. */
-  async function read(file: File, mine: number) {
+  async function read(file: File | null, mine: number) {
     let reply: StudyReply
     try {
-      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: await shrink(file), mediaType: 'image/jpeg', record: record.trim() || undefined }) })
+      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(file ? { image: await shrink(file), mediaType: 'image/jpeg' } : { text: words }), record: record.trim() || undefined }) })
       const body = await response.json().catch(() => null)
       if (mine !== turn) return
       if (response.status === 503) { noModel = true; view = 'place'; return }
-      if (!response.ok || !body) { readFail = body?.error ?? 'The photograph could not be read.'; view = 'place'; return }
+      if (!response.ok || !body) { readFail = body?.error ?? 'It could not be read.'; view = 'place'; return }
       reply = body as StudyReply
     } catch {
       if (mine !== turn) return
@@ -307,7 +396,7 @@
     if (at && year == null) {
       year = new Date().getFullYear()
       undated = true
-      assumed = [...assumed, 'No date could be read from the photograph or its record, so the map shows the place as it is today.']
+      assumed = [...assumed, 'No date could be read from it or its record, so the map shows the place as it is today.']
     }
     if (at && year != null) {
       reading = { evidence: reply.evidence, year, yearNote: reply.yearNote, place: at, bearing: reply.bearing, caution: reply.caution || undefined }
@@ -341,9 +430,13 @@
     }
     drafting = false
   }
+  /** The years a card's dates name, shortly: "1986", or "1974–76". */
+  const yearsOf = (kicker: string) => {
+    const y = [...kicker.matchAll(/\b(1[89]\d\d|20\d\d)\b/g)].map((m) => m[1])
+    return !y.length ? kicker : y[0] === y[y.length - 1] ? y[0] : `${y[0]}–${y[y.length - 1].slice(2)}`
+  }
   const span = (r: StudyReply) => (r.yearFrom == null ? 'no date' : r.yearFrom === r.yearTo ? `${r.yearFrom}` : `${r.yearFrom} to ${r.yearTo}`)
   const SURE = { high: 'sure of the place', medium: 'fairly sure of the place', low: 'not sure of the place' }
-  const chooseFile = (e: Event) => take((e.currentTarget as HTMLInputElement).files?.[0])
   function trySample(k: number) {
     reset()
     const s = samples[k]
@@ -408,6 +501,43 @@
   }
 </script>
 
+{#snippet inHand(tall: string)}
+  {#if words}
+    <blockquote class="{tall} overflow-y-auto border-l-4 border-[#2f5d62] bg-[#2f5d62]/8 px-3 py-2 text-sm leading-relaxed whitespace-pre-line text-[var(--ink-2)]">{words}</blockquote>
+  {:else}
+    <img src={image} alt={caption?.title ?? 'What is being added'} class="{tall} w-full object-contain grayscale" />
+  {/if}
+{/snippet}
+
+<!-- Where the thing added stands in the story, drawn: the card it goes on, the two before and the two after, on one line -->
+{#snippet placedOn()}
+  {@const all = [...cards.entries()]}
+  {@const h = all.findIndex(([id]) => id === homeId)}
+  {#if h >= 0 && year != null}
+    {@const from = Math.max(0, Math.min(h - 2, all.length - 5))}
+    <div class="mt-3">
+      <p class="font-display text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Where it stands in the story{#if home} · Chapter {home.chapter}{/if}</p>
+      <ol class="relative mt-7 grid grid-cols-5">
+        <li aria-hidden="true" class="absolute top-[5px] right-0 left-0 h-px bg-[#1f1f1f]/40"></li>
+        {#each all.slice(from, from + 5) as [id, c] (id)}
+          {@const here = id === homeId}
+          <li class="relative flex flex-col items-center px-0.5 text-center">
+            {#if here}
+              <span class="font-display absolute -top-6 text-[10px] font-semibold tabular-nums text-[#2f5d62]">{undated ? 'undated' : year}</span>
+              <span aria-hidden="true" class="absolute -top-[5px] h-5 w-5 rounded-full border-2 border-dotted border-[#2f5d62]"></span>
+            {/if}
+            <button type="button" onclick={() => onCard(id)} title="Go to this card" class="group flex cursor-pointer flex-col items-center">
+              <span class="relative block h-[11px] w-[11px] rounded-full border border-[#1f1f1f] {here ? 'bg-[#2f5d62]' : 'bg-white group-hover:bg-[#1f1f1f]'}"></span>
+              <span class="font-display mt-2 text-[9px] tabular-nums {here ? 'text-[var(--ink)]' : 'text-[var(--ink-3)]'}">{yearsOf(c.kicker)}</span>
+              <span class="mt-0.5 text-[10px] leading-tight {here ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-3)] group-hover:text-[var(--ink)]'}">{c.title}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet record_of(r: StudyReply)}
   <p class="mt-2 border-l-2 border-[#8e4233] pl-2 text-xs leading-snug text-[var(--ink-2)]">
     {#if r.archive}
@@ -438,7 +568,7 @@
 <!-- while a file is held over the page, the whole window says it can be let go -->
 {#if dragging}
   <div class="pointer-events-none fixed inset-3 z-40 flex items-center justify-center border-2 border-dashed border-[#1f1f1f] bg-white/70">
-    <p class="font-display text-sm tracking-wide text-[var(--ink)] uppercase">Drop the photograph to build the map around it</p>
+    <p class="font-display text-sm tracking-wide text-[var(--ink)] uppercase">Drop it to add it to the story</p>
   </div>
 {/if}
 
@@ -447,26 +577,29 @@
 {/if}
 
 {#if !open}
-  <button type="button" onclick={() => (open = true)} class="font-display pointer-events-auto fixed z-30 cursor-pointer bg-[#1f1f1f] px-4 py-2 text-xs tracking-wide text-white uppercase shadow-sm hover:bg-[#8e4233] {elsewhere ? 'top-5 right-5' : 'right-8 bottom-5'}">{elsewhere ? (story?.city ?? placed?.name ?? 'The place') : 'Study a photograph'}</button>
+  <button type="button" onclick={() => (open = true)} class="font-display pointer-events-auto fixed z-30 cursor-pointer bg-[#1f1f1f] px-4 py-2 text-xs tracking-wide text-white uppercase shadow-sm hover:bg-[#8e4233] {elsewhere ? 'top-5 right-5' : 'right-8 bottom-12'}">{elsewhere ? (story?.city ?? placed?.name ?? 'The place') : '◌ Add to the story'}</button>
 {:else}
-  <aside aria-label="Study a photograph" class="pointer-events-auto fixed right-4 bottom-4 z-30 flex max-h-[88dvh] w-[calc(100vw-2rem)] max-w-md flex-col rounded-lg bg-white/95 shadow-sm backdrop-blur-sm">
+  <aside aria-label="Add to the story" class="pointer-events-auto fixed right-4 bottom-4 z-30 flex max-h-[88dvh] w-[calc(100vw-2rem)] max-w-md flex-col rounded-lg bg-white/95 shadow-sm backdrop-blur-sm">
     <header class="flex items-center justify-between px-5 pt-4">
-      <p class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase">{#if elsewhere}<span class="font-semibold text-[var(--ink)]">{story?.city ?? placed?.name ?? ''}</span>{:else}Study a photograph{/if}</p>
+      <p class="font-display text-xs tracking-wide text-[var(--ink-3)] uppercase">{#if elsewhere}<span class="font-semibold text-[var(--ink)]">{story?.city ?? placed?.name ?? ''}</span>{:else}<button type="button" onclick={headAdd} disabled={!headCan} title={headCan ? 'Add to the story' : ''} class="font-display inline-flex items-center gap-1.5 tracking-wide text-[#2f5d62] uppercase enabled:cursor-pointer enabled:hover:text-[var(--ink)]"><span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-full border-[1.5px] border-dotted border-current {given ? 'bg-[#2f5d62]' : ''}"></span>Add to the story</button>{/if}</p>
       <button type="button" onclick={() => (open = false)} aria-label="Close" class="font-display cursor-pointer px-1 text-sm text-[var(--ink-3)] hover:text-[var(--ink)]">✕</button>
     </header>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-4" aria-live="polite">
       {#if view === 'add'}
-        <p class="text-sm leading-relaxed text-[var(--ink-2)]">Add an archival photograph and the map is built around it: where the camera stood, the way it looked, and the place as near to that time as the map can draw it.</p>
-        <label for="study-file" class="font-display mt-4 block cursor-pointer border border-dashed border-black/30 px-4 py-6 text-center text-xs tracking-wide text-[var(--ink-2)] uppercase hover:border-[#1f1f1f]">Drop a photograph anywhere on the page<span class="mt-1 block text-[10px] text-[var(--ink-3)] normal-case">or click to choose one</span></label>
-        <input id="study-file" type="file" accept="image/*" onchange={chooseFile} class="sr-only" />
+        <p class="text-sm leading-relaxed text-[var(--ink-2)]">This map is a history still being gathered. Add what you hold of the Downtown Eastside: a photograph, a map, a page from an archive, or a story of your own.</p>
+        <p class="font-display mt-4 border border-dashed border-[#2f5d62]/60 px-4 py-6 text-center text-xs tracking-wide text-[var(--ink-2)] uppercase">Drop a file</p>
         {#if endpoint}
-          <label for="study-record" class="font-display mt-3 block text-[10px] tracking-widest text-[var(--ink-3)] uppercase">The archive’s record, if you have it</label>
-          <textarea id="study-record" bind:value={record} rows="2" maxlength="2000" placeholder="Paste its caption, reference number or link before adding the photograph. Left empty, archives are searched for it." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-xs leading-snug outline-none placeholder:text-[var(--ink-3)] focus:border-[#8e4233]"></textarea>
+          <label for="study-record" class="font-display mt-3 block text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Its record, if you have it</label>
+          <textarea id="study-record" bind:value={record} rows="2" maxlength="2000" placeholder="Paste its caption, reference number or link before adding the image. Left empty, archives are searched for it." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-xs leading-snug outline-none placeholder:text-[var(--ink-3)] focus:border-[#2f5d62]"></textarea>
         {/if}
 
+        <label for="study-words" class="font-display mt-4 block text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Or tell it in words</label>
+        <textarea id="study-words" bind:value={writing} rows="4" maxlength="8000" placeholder="A story of your own, a memory someone told you, or a passage copied from a newspaper, a report or a letter. Say where and when if you can." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-sm leading-snug outline-none placeholder:text-xs placeholder:text-[var(--ink-3)] focus:border-[#2f5d62]"></textarea>
+        <button type="button" onclick={takeText} disabled={writing.trim().length < 20} class="font-display mt-1.5 cursor-pointer bg-[#2f5d62] px-3 py-1.5 text-xs tracking-wide text-white uppercase hover:bg-[#1f1f1f] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#2f5d62]">{endpoint ? 'Read it' : 'Place it'}</button>
+
         {#if collection.length}
-          <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Your collection <span class="tabular-nums">· {collection.length} {collection.length === 1 ? 'photograph' : 'photographs'}</span></p>
+          <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">What you have read here <span class="tabular-nums">· {collection.length}</span></p>
           <ul class="mt-2 max-h-52 space-y-1.5 overflow-y-auto">
             {#each inOrder as c (c.id)}
               <li class="flex items-center gap-2">
@@ -478,34 +611,21 @@
               </li>
             {/each}
           </ul>
-          <p class="mt-1.5 text-[10px] leading-snug text-[var(--ink-3)]">The photographs you have studied, in order of date, each with its reading. Kept in this browser only. Choose one to stand on the map there again.</p>
+          <p class="mt-1.5 text-[10px] leading-snug text-[var(--ink-3)]">The images you have had read, in order of date, each with its reading. Kept in this browser only. Choose one to stand on the map there again, and to add it to the story.</p>
         {/if}
 
-        <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Or try one <span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Demo</span></p>
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          {#each samples as s, k (s.photo.file)}
-            <button type="button" onclick={() => trySample(k)} class="group cursor-pointer text-left {missing[s.photo.file] ? 'hidden' : ''}">
-              <img src={base + s.photo.file} alt={s.photo.alt} onerror={() => (missing = { ...missing, [s.photo.file]: true })} class="h-24 w-full object-cover grayscale group-hover:opacity-80" />
-              <span class="mt-1 block text-[11px] leading-snug text-[var(--ink-2)]">{s.photo.title}</span>
-            </button>
-          {/each}
-          {#each prerun as s, k (s.file)}
-            <button type="button" onclick={() => tryPrerun(k)} class="group cursor-pointer text-left {missing[s.file] ? 'hidden' : ''}">
-              <img src={base + s.file} alt={s.alt} onerror={() => (missing = { ...missing, [s.file]: true })} class="h-24 w-full object-cover grayscale group-hover:opacity-80" />
-              <span class="mt-1 block text-[11px] leading-snug text-[var(--ink-2)]">{s.title} <span class="font-display ml-0.5 bg-[#1f1f1f] px-1 py-0.5 text-[9px] tracking-wide text-white uppercase">Read by AI</span></span>
-            </button>
-          {/each}
-        </div>
-        <p class="mt-2 text-[10px] leading-snug text-[var(--ink-3)]">The one marked “Read by AI” was put through an AI model ahead of time: it read the photograph, a map of the place was drawn, and it drafted a site history laid out on that map. It opens as it came out, unchecked, and nothing is sent anywhere when you open it.</p>
+        <details class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">
+          <summary class="font-display cursor-pointer tracking-widest uppercase">How this works</summary>
         {#if endpoint}
-          <p class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">A photograph of your own is sent to an AI model to be read: what its signs say, what can be seen, and what an archive’s record says of it, given by you or searched for. This site’s server keeps no copy; once it is on the map a small copy is kept in this browser, as your collection. The model’s provider handles it under its own terms. The model never gives coordinates: it chooses a place from the project’s own list, or names one for OpenStreetMap’s gazetteer to find, and a map of a place not yet drawn is drawn from open data. Its reading is shown in full, unchecked. The one above was placed ahead of time, by hand.</p>
+          <p class="mt-1.5">What you add is sent to an AI model to be read: what it is, what its lettering or its words say, and what an archive’s record says of it, given by you or searched for. This site’s server keeps no copy. The model’s provider handles it under its own terms. The model never gives coordinates: it chooses a place from the project’s own list of corners, landmarks and hotels, and a card from the story. Its reading is shown in full, unchecked, and nothing goes on the timeline until you add it.</p>
         {:else}
-          <p class="mt-4 text-[10px] leading-snug text-[var(--ink-3)]">No AI model is connected here. These photographs were prepared ahead of time, to show how the study works. A photograph of your own is not read, and stays in this browser: you are asked its year and place.</p>
+          <p class="mt-1.5">No AI model is connected here, so nothing you add is read or sent anywhere: you are asked its year and place.</p>
         {/if}
+        </details>
       {:else if view === 'reading'}
-        <img src={image} alt="The photograph being read" class="max-h-48 w-full object-contain grayscale" />
-        <p class="font-display mt-3 animate-pulse text-xs tracking-wide text-[var(--ink-2)] uppercase">Reading the photograph…</p>
-        <p class="mt-1 text-xs leading-snug text-[var(--ink-3)]">An AI model is looking for lettering, buildings and the lie of the street, {record.trim() ? 'and checking them against the record you gave' : 'and searching archives for the photograph’s record'}. This can take a minute or two.</p>
+        {@render inHand('max-h-48')}
+        <p class="font-display mt-3 animate-pulse text-xs tracking-wide text-[#2f5d62] uppercase">Reading it…</p>
+        <p class="mt-1 text-xs leading-snug text-[var(--ink-3)]">{#if words}An AI model is reading your words for the places and dates they name, and for the part of the story they belong beside. Your words are not changed.{:else}An AI model is looking at what this is, its lettering, its buildings and the lie of the street, {record.trim() ? 'and checking them against the record you gave' : 'and searching archives for its record'}. This can take a minute or two.{/if}</p>
         <button type="button" onclick={reset} class="font-display mt-4 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Stop</button>
       {:else if view === 'drawing'}
         <img src={image} alt="The photograph read" class="max-h-48 w-full object-contain grayscale" />
@@ -513,18 +633,19 @@
         <p class="mt-1 text-xs leading-snug text-[var(--ink-3)]">The model takes this to be {ai?.placeName || ai?.placeQuery}. The project has no map of it, so one is being drawn from OpenStreetMap and open terrain data: the place as it is mapped today.</p>
         <button type="button" onclick={reset} class="font-display mt-4 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Stop</button>
       {:else if view === 'place'}
-        <img src={image} alt={caption?.title ?? 'The photograph chosen'} class="max-h-48 w-full object-contain grayscale" />
+        {@render inHand('max-h-48')}
         {#if ai && !reading}
           <!-- read, but not placed: what the model made of it, and what is still wanted -->
           <p class="mt-3 border-l-2 border-[#1f1f1f] pl-2 text-xs leading-snug text-[var(--ink-2)]">
-            The model read this photograph but {at ? 'could not date it' : ai.where === 'elsewhere' ? 'takes it to be somewhere the project has no map of' : 'could not put it at any place the project can draw'}{ai.placeName ? `: ${ai.placeName}` : ''}{ai.yearFrom != null ? ` (${span(ai)})` : ''}. {drawFail} Give {at ? 'the year' : 'the place'} yourself if you know it.
+            The model read this {NAME[ai.kind]} but {at ? 'could not date it' : ai.where === 'elsewhere' ? 'takes it to be of somewhere outside the Downtown Eastside' : 'could not put it at any place on the map'}{ai.placeName ? `: ${ai.placeName}` : ''}{ai.yearFrom != null ? ` (${span(ai)})` : ''}. {ai.where === 'elsewhere' && !at ? 'This map tells the Downtown Eastside only. If it does belong to it, say where.' : `Give ${at ? 'the year' : 'the place'} yourself if you know it.`}
           </p>
+          {#if ai.adds}<p class="mt-2 text-xs leading-snug text-[var(--ink-2)]">{ai.adds}</p>{/if}
           {@render record_of(ai)}
           {@render evidence(ai.evidence, ai.caution)}
         {:else if readFail}
-          <p class="mt-3 border-l-2 border-[#8e4233] pl-2 text-xs leading-snug text-[var(--ink-2)]">{readFail} Nothing was read from this photograph. Say when and where it was taken, and the map is built around it.</p>
+          <p class="mt-3 border-l-2 border-[#8e4233] pl-2 text-xs leading-snug text-[var(--ink-2)]">{readFail} Nothing was read from it. Say when and where it belongs, and the map goes there.</p>
         {:else if !reading}
-          <p class="mt-3 border-l-2 border-[#1f1f1f] pl-2 text-xs leading-snug text-[var(--ink-2)]">No AI model is connected, so nothing has been read from this photograph. Say when and where it was taken, and the map is built around it.</p>
+          <p class="mt-3 border-l-2 border-[#1f1f1f] pl-2 text-xs leading-snug text-[var(--ink-2)]">No AI model is connected, so nothing has been read from it. Say when and where it belongs, and the map goes there.</p>
         {/if}
         <div class="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-xs">
           <label for="study-year" class="text-[var(--ink-3)]">Year</label>
@@ -552,13 +673,14 @@
             {/each}
           </select>
         </div>
-        <p class="mt-2 text-[10px] leading-snug text-[var(--ink-3)]">Only the Downtown Eastside can be clicked. A place elsewhere needs a map of its own drawn first.</p>
+        <p class="mt-2 text-[10px] leading-snug text-[var(--ink-3)]">Only the Downtown Eastside can be clicked: it is the place this map tells.</p>
         <div class="mt-4 flex items-center gap-3">
-          <button type="button" onclick={build} disabled={!yearOk || !at} class="font-display cursor-pointer bg-[#1f1f1f] px-3 py-1.5 text-xs tracking-wide text-white uppercase disabled:cursor-default disabled:opacity-40">Build the map</button>
-          <button type="button" onclick={reset} class="font-display cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Another photograph</button>
+          <button type="button" onclick={build} disabled={!yearOk || !at} class="font-display cursor-pointer bg-[#1f1f1f] px-3 py-1.5 text-xs tracking-wide text-white uppercase disabled:cursor-default disabled:opacity-40">Go there on the map</button>
+          <button type="button" onclick={reset} class="font-display cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Start again</button>
         </div>
       {:else if year != null && at}
-        <img src={image} alt={caption?.title ?? 'The photograph on the map'} class="w-full object-contain grayscale {point ? 'max-h-20' : 'max-h-44'}" />
+        {@render inHand(point ? 'max-h-20' : 'max-h-44')}
+        {#if ai?.title && !elsewhere}<p class="font-display mt-2 text-base font-semibold tracking-tight">{ai.title} <span class="ml-1 align-middle text-[9px] font-normal tracking-widest text-[var(--ink-3)] uppercase">{NAME[kind]}</span></p>{/if}
         <p class="font-display mt-2 text-sm font-semibold tabular-nums">{undated ? 'Undated' : ai && reading && year === reading.year && ai.yearFrom != null && ai.yearFrom !== ai.yearTo ? span(ai) : `${elsewhere ? 'About ' : ''}${year}`} · {at.label}{#if wayOf(bearing)}, looking {wayOf(bearing)}{/if}</p>
         {#if !point}
           {#each assumed as line (line)}
@@ -568,27 +690,29 @@
             <p class="mt-0.5 text-[11px] leading-snug text-[var(--ink-3)]">{caption.title}. {#if caption.url}<a href={caption.url} target="_blank" rel="noreferrer" class="underline">{caption.credit}</a>{:else}{caption.credit}.{/if}</p>
           {/if}
 
-          <!-- how the photograph came to be where it is: the reading, folded away -->
+          {#if context}{@render placedOn()}{/if}
+
+          <!-- how it came to be where it is: the reading in full, folded away -->
           <details class="mt-2 text-xs leading-snug text-[var(--ink-2)]">
-            <summary class="font-display cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase">How it was placed {#if ai}<span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Read by AI</span>{:else if reading}<span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Demo</span>{/if}</summary>
+            <summary class="font-display cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase">The reading in full {#if ai}<span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Read by AI</span>{:else if reading}<span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Demo</span>{/if}</summary>
             {#if ai}
               {@render record_of(ai)}
               {@render evidence(ai.evidence, ai.caution)}
               <p class="mt-2 text-[10px] text-[var(--ink-3)]">
-                Read from the photograph by {ai.model}, an AI model, which was {SURE[ai.confidence]}{ai.placeName ? ` (“${ai.placeName}”)` : ''}.
+                Read from the {NAME[ai.kind]} by {ai.model}, an AI model, which was {SURE[ai.confidence]}{ai.placeName ? ` (“${ai.placeName}”)` : ''}.
                 {#if made}
                   The place is not on the project’s list, so the model named it (“{made.under}”) and OpenStreetMap’s gazetteer found it as “{made.found}”. The camera is put at that point, which is the gazetteer’s and not where the camera is known to have stood. The map around it was drawn just now from open data, and shows the place as it is mapped today, not as it was.
                 {:else}
                   It chose {ai.place ? 'this place' : 'no place'} from the project’s list of {ai.listed} corners, landmarks and hotels; where the camera is put is that place’s position in the project’s data, not a position the model gave.
                 {/if}
-                {#if ai.yearFrom != null}It dated the photograph {span(ai)}{ai.yearFrom !== ai.yearTo ? `; the map is drawn at ${year}` : ''}. {ai.yearNote}{/if}
+                {#if ai.yearFrom != null}It dated it {span(ai)}{ai.yearFrom !== ai.yearTo ? `; the map is drawn at ${year}` : ''}. {ai.yearNote}{/if}
                 None of this is checked against an archive.{changed || !reading ? ' You have since changed or given some of it.' : ''}
               </p>
             {:else if reading}
               {@render evidence(reading.evidence, reading.caution ?? '')}
               <p class="mt-2 text-[10px] text-[var(--ink-3)]">This reading was written ahead of time in the form an AI model would give it. {reading.place.place ? 'Its place, direction and date are not confirmed by an archive.' : 'The place, direction and date are the archive’s own.'} {reading.yearNote}{changed ? ' You have since changed them.' : ''}</p>
             {:else}
-              <p class="mt-2">Nothing was read from this photograph: its year and place are as you gave them, and are not checked.</p>
+              <p class="mt-2">Nothing was read from it: its year and place are as you gave them, and are not checked.</p>
             {/if}
             <button type="button" onclick={change} class="font-display mt-2 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Change the year or place</button>
           </details>
@@ -703,57 +827,43 @@
             </details>
           {/if}
         {:else if context}
-          {@const card = cards.get(context.card)}
-          <!-- in the Downtown Eastside: everything here is worked out from the project's own data -->
-          <div class="mt-3 border-l-4 border-[#8e4233] bg-[#8e4233]/8 px-3 py-2.5">
-            <p class="text-sm leading-relaxed text-[var(--ink-2)]">
-              The map shows the city as the story draws it {context.cardYear === year ? 'that year' : `at its nearest card before then (${context.cardYear})`}{#if bearing != null}, from where the camera stood, looking the way it looked{/if}.
-              The red buildings are the <span class="font-semibold tabular-nums">{context.standing}</span> of today’s SRO hotels that the property records have standing by {year}.
-            </p>
-            {#if card}
-              <button type="button" onclick={() => onCard(context!.card)} class="mt-1.5 cursor-pointer text-left text-xs text-[var(--ink-2)] underline decoration-dotted hover:text-[#8e4233]">Chapter {card.chapter} · {card.title} <span class="text-[var(--ink-3)]">({card.kicker})</span> →</button>
+          <!-- what the model gathered around the thing added: what it adds, and the archive's record of it -->
+          {#if ai && (ai.adds || ai.archive)}
+            <div class="mt-3 border-l-4 border-[#1f1f1f] bg-black/5 px-3 py-2.5">
+              <p class="font-display text-[10px] tracking-widest text-[var(--ink-3)] uppercase">What it adds <span class="ml-1 bg-[#1f1f1f] px-1.5 py-0.5 text-white">Read by AI</span></p>
+              {#if ai.adds}<p class="mt-1.5 text-sm leading-relaxed text-[var(--ink)]">{ai.adds}</p>{/if}
+              {#if ai.archive}<p class="mt-1.5 text-xs leading-snug text-[var(--ink-2)]">{ai.archive.from === 'given' ? 'Its record, as you gave it' : 'A record found by searching'}: {ai.archive.title}{ai.archive.date ? `, ${ai.archive.date}` : ''}. {#if ai.archive.url}<a href={ai.archive.url} target="_blank" rel="noreferrer" class="underline">{ai.archive.holder}{ai.archive.ref ? `, ${ai.archive.ref}` : ''}</a>{:else}{ai.archive.holder}{ai.archive.ref ? `, ${ai.archive.ref}` : ''}{/if}.</p>{/if}
+              {#if ai.caution}<p class="mt-1.5 text-xs leading-snug text-[var(--ink-3)]">{ai.caution}</p>{/if}
+            </div>
+          {/if}
+
+          <!-- adding it to the story's own timeline -->
+          <div class="mt-3 border-l-4 border-[#2f5d62] bg-[#2f5d62]/8 px-3 py-2.5">
+            {#if given}
+              <p class="text-sm leading-relaxed text-[var(--ink-2)]">“{given.title}” is in the story{#if home}, on “{home.title}”{/if}.</p>
+              <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                <button type="button" onclick={seeGiven} class="cursor-pointer text-[var(--ink-2)] underline decoration-dotted hover:text-[#2f5d62]">See it in the story →</button>
+                <button type="button" onclick={() => withdraw(given!.id)} class="cursor-pointer text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take it off the map</button>
+              </p>
+            {:else}
+              <label class="block text-[11px] text-[var(--ink-3)]">A title for it
+                <input type="text" bind:value={giving.title} maxlength="80" placeholder={ai?.title || caption?.title || at.label} class="mt-0.5 block w-full border border-[var(--rule-soft)] bg-white px-2 py-1 text-sm text-[var(--ink)]" />
+              </label>
+              <label class="mt-2 block text-[11px] text-[var(--ink-3)]">What it is to you, or what you know of it (optional)
+                <textarea bind:value={giving.note} maxlength="600" rows="3" class="mt-0.5 block w-full border border-[var(--rule-soft)] bg-white px-2 py-1 text-sm text-[var(--ink)]"></textarea>
+              </label>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <label class="block text-[11px] text-[var(--ink-3)]">Your name (optional)
+                  <input type="text" bind:value={giving.by} maxlength="60" class="mt-0.5 block w-full border border-[var(--rule-soft)] bg-white px-2 py-1 text-sm text-[var(--ink)]" />
+                </label>
+                <label class="block text-[11px] text-[var(--ink-3)]">{words ? 'Whose words, or where from' : 'Whose it is, and where held'}
+                  <input type="text" bind:value={giving.credit} maxlength="120" placeholder={caption?.credit || (ai?.archive ? `${ai.archive.holder}${ai.archive.ref ? `, ${ai.archive.ref}` : ''}` : words ? 'e.g. my own, or the paper and date' : 'e.g. family album')} class="mt-0.5 block w-full border border-[var(--rule-soft)] bg-white px-2 py-1 text-sm text-[var(--ink)]" />
+                </label>
+              </div>
+              <button type="button" onclick={give} class="font-display mt-2.5 cursor-pointer bg-[#2f5d62] px-3 py-1.5 text-xs tracking-wide text-white uppercase hover:bg-[#1f1f1f]">Add to the story</button>
+              {#if giveFail}<p class="mt-1.5 text-xs text-[#8e4233]">{giveFail}</p>{/if}
             {/if}
           </div>
-
-          {#if bearing != null}
-            <p class="font-display mt-3 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">In front of the camera, then and now</p>
-            {#if context.inView.length}
-              <ul class="mt-1 divide-y divide-black/10">
-                {#each context.inView as h (h.name)}
-                  <li class="flex items-baseline justify-between gap-2 py-1 text-xs">
-                    <span class="min-w-0 truncate text-[var(--ink)]">{nice(h.name)} <span class="text-[var(--ink-3)] tabular-nums">· built {h.built} · {h.metres} m</span></span>
-                    <span class="font-display shrink-0 text-[10px] tracking-wide uppercase {h.now === 'rooms today' ? 'text-[#8e4233]' : 'text-[var(--ink-3)]'}">{h.now}</span>
-                  </li>
-                {/each}
-              </ul>
-              <p class="mt-1 text-[10px] leading-snug text-[var(--ink-3)]">Hotels within 260 m in the direction of the view, by the plan, not by what the lens could see. Only today’s SRO hotels and three lost ones are in the project; other buildings since pulled down are not.</p>
-            {:else}
-              <p class="mt-1 text-xs text-[var(--ink-2)]">None of the hotels in the project is recorded standing in that direction by then.</p>
-            {/if}
-          {/if}
-
-          <p class="font-display mt-3 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">SRO hotels within 200 m, standing by {year}</p>
-          {#if context.hotels.length}
-            <ul class="mt-1 flex max-h-24 flex-wrap gap-1 overflow-y-auto">
-              {#each context.hotels as h (h.name)}
-                <li><button type="button" onclick={() => onHotel(h.name)} title="Built {h.built} · {h.metres} m away" class="font-display cursor-pointer border border-[#8e4233] px-1.5 py-0.5 text-[10px] tracking-wide text-[#8e4233] uppercase hover:bg-[#8e4233] hover:text-white">{nice(h.name)} <span class="tabular-nums opacity-70">{h.metres} m</span></button></li>
-              {/each}
-            </ul>
-          {:else}
-            <p class="mt-1 text-xs text-[var(--ink-2)]">None of today’s SRO hotels is recorded standing that near by then.</p>
-          {/if}
-
-          {#if context.cards.length}
-            <p class="font-display mt-3 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Told around that time</p>
-            <ul class="mt-1 flex flex-col items-start gap-1">
-              {#each context.cards as id (id)}
-                {@const other = cards.get(id)}
-                {#if other}
-                  <li><button type="button" onclick={() => onCard(id)} class="cursor-pointer text-left text-xs text-[var(--ink-2)] underline decoration-dotted hover:text-[#8e4233]">Chapter {other.chapter} · {other.title} <span class="text-[var(--ink-3)]">({other.kicker})</span> →</button></li>
-                {/if}
-              {/each}
-            </ul>
-          {/if}
         {/if}
 
         {#if beside && collection.length > 1 && !point}
@@ -763,7 +873,7 @@
             {#if beside.after}<button type="button" onclick={() => reopen(beside!.after!.id)} class="cursor-pointer underline hover:text-[var(--ink)]">{beside.after.when} →</button>{:else}<span></span>{/if}
           </div>
         {/if}
-        <button type="button" onclick={reset} class="font-display mt-4 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Another photograph</button>
+        <button type="button" onclick={reset} class="font-display mt-4 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Add something else</button>
       {/if}
     </div>
   </aside>

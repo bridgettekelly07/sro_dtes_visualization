@@ -391,7 +391,7 @@ export const placeStories: Record<string, PlaceStory> = {
       { point: 'garden', title: 'Artist’s rendering of a desert garden dome', date: '1979', ref: 'dome-1979', credit: 'Vancouver Archives, as the dossier captions it', shows: 'The proposed dome among the garden’s trees.', image: 'study/vandusen/desert-dome-1979.jpg', local: true, url: '' },
     ],
     archives: [
-      { title: 'Vintage Air Photos, aerial looking south-west over the Shaughnessy Golf Course, with the reservoir', date: '1948', holder: 'Vintage Air Photos', ref: 'BO-48-3047', url: 'https://vintageairphotos.com/bo-48-3047/', point: 'reservoir', kind: 'photograph' },
+      { title: 'Vintage Air Photos, aerial looking east over the Shaughnessy Golf Course from above Granville Street, with the club house and what seems to be the covered reservoir', date: '1948', holder: 'Vintage Air Photos', ref: 'BO-48-3047', url: 'https://vintageairphotos.com/bo-48-3047/', point: 'reservoir', kind: 'photograph' },
       { title: 'Bruce Macdonald, Vancouver: A Visual History', date: '1992', holder: 'book', ref: 'book', url: 'https://go.exlibris.link/0GWWZ3tK', point: 'forest', kind: 'book' },
     ],
   },

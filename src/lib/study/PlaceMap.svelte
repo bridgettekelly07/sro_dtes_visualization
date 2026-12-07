@@ -21,7 +21,7 @@
   import type { PlacedPhoto } from '../ask/types'
   import type { StoryPoint } from './places'
   import type { Scene, Where } from './scenes'
-  import { beside, circle, conifer, house, launch, pipeRun, tank, track, wharf } from './detail'
+  import { beside, broadleaf, circle, conifer, hatch, house, launch, pipeRun, tank, track, wharf } from './detail'
 
   let {
     slug,
@@ -130,6 +130,8 @@
     roads: { line: Line; at: Where }[]
     service: { line: Line; at: Where }[]
     paths: { line: Line; at: Where }[]
+    water: Line[]
+    beds: { ring: Line; ruling: Line[] }[]
     tracks: ReturnType<typeof track>[]
     runs: ReturnType<typeof pipeRun>[]
     bunds: Line[]
@@ -212,6 +214,9 @@
       roads: p.roads.map((line) => ({ line, at: where(mid(line)) })),
       service: p.service.map((line) => ({ line, at: where(mid(line)) })),
       paths: p.paths.map((line) => ({ line, at: where(mid(line)) })),
+      // lakes ruled east to west as water; the planted beds the map names inside the garden, ruled on the slant
+      water: (p.ponds ?? []).flatMap((q) => hatch(q.ring, 5, 0, k)),
+      beds: (p.green ?? []).filter((q) => q.name !== focus && !!focusRing && inRing(focusRing, centre(q.ring))).map((q) => ({ ring: q.ring, ruling: hatch(q.ring, 3.5, 45, k) })),
       tracks: p.rail.map((l) => track(l, k)),
       runs: p.pipelines.map((l) => pipeRun(l, k)),
       bunds: p.buildings
@@ -242,17 +247,31 @@
     const v = Math.sin(a * 127.1 + b * 311.7 + salt * 74.7) * 43758.5453
     return v - Math.floor(v)
   }
+  /** Smooth noise over the ground, 0 to 1, in patches about `size` metres across: where a garden's groves stand. */
+  function patch(lon: number, lat: number, k: number, size: number) {
+    const x = (lon * k * 111_320) / size, y = (lat * 111_320) / size, i = Math.floor(x), j = Math.floor(y)
+    const fx = x - i, fy = y - j, ease = (v: number) => v * v * (3 - 2 * v), u = ease(fx), v = ease(fy)
+    const at = (a: number, b: number) => rand(a, b, 9)
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v
+  }
   function forest(p: Place, m: Prepared, s: Scene, taken: Set<string>): object[] {
     if (!s.trees) return []
-    const [w, so, e, n] = p.bbox, k = m.k, dLon = SPACING / (k * 111_320), dLat = SPACING / 111_320
+    // a garden's trees stand closer, in groves, and are mixed; a forest's are conifers spread evenly
+    const g = !!s.garden, mix = g || !!s.mixed, spacing = s.spacing ?? (g ? 15 : SPACING)
+    const [w, so, e, n] = p.bbox, k = m.k, dLon = spacing / (k * 111_320), dLat = spacing / 111_320
     const [h0, h1] = s.treeHeight ?? [20, 36], out: object[] = []
+    const wet = g ? (p.ponds ?? []).map((q) => q.ring) : []
     for (let i = 0; w + i * dLon < e; i++)
       for (let j = 0; so + j * dLat < n; j++) {
         const lon = w + (i + 0.5 + (rand(i, j, 1) - 0.5) * 0.7) * dLon, lat = so + (j + 0.5 + (rand(i, j, 2) - 0.5) * 0.7) * dLat
         if (!m.land(lon, lat) || taken.has(cellOf(lon, lat, k))) continue
-        if (rand(i, j, 3) >= s.trees(m.where([lon, lat]))) continue
-        const tree = conifer(lon, lat, h0 + rand(i, j, 4) * (h1 - h0), rand(i, j, 5) * 6)
-        keys.set(tree, `t${i},${j}`)
+        const share = s.trees(m.where([lon, lat]))
+        if (!share) continue
+        if (rand(i, j, 3) >= (g ? share * (patch(lon, lat, k, 75) > 0.45 ? 4 : 0.5) : share)) continue
+        if (wet.some((ring) => inRing(ring, [lon, lat]))) continue
+        const h = h0 + rand(i, j, 4) * (h1 - h0), turn = rand(i, j, 5) * 6
+        const tree = mix && rand(i, j, 6) < 0.65 ? broadleaf(lon, lat, h * 0.8, turn) : conifer(lon, lat, h, turn)
+        keys.set(tree, `${spacing === SPACING ? 't' : `s${spacing}:`}${i},${j}`)
         out.push(tree)
       }
     return out
@@ -271,8 +290,10 @@
 
   // ---- Drawing a scene: the place as it stood at the point chosen, or, with none chosen, as it is mapped today ----
   let still: object[] = []
-  let movingNow: { launch?: boolean; walk?: boolean; away?: boolean; gather?: boolean } = {}
+  let movingNow: NonNullable<Scene['moving']> = {}
   const forests = new Map<Scene, object[]>()
+  /** The trees of a garden as it stands today, for the map with no point chosen. */
+  const TODAY_GARDEN: Scene = { trees: (a) => (a.inFocus ? 0.2 : 0), treeHeight: [9, 22], garden: true, buildings: () => 'solid', roads: () => true, note: '' }
   const extras = new Map<Scene, object[]>()
   function draw(s: Scene | null) {
     const p = place, m = made
@@ -287,16 +308,19 @@
     const paths = m.paths.filter((r) => (s ? !!s.paths?.(r.at) : true)).map((r) => r.line)
     const rail = !s || !!s.rail, pipes = !s || !!s.pipelines, piers = s ? (s.piers ?? 'none') : 'all', old = s ? !!s.period : !!period
     const extra = s ? (extras.get(s) ?? (extras.set(s, s.extra?.(k) ?? []), extras.get(s)!)) : []
+    // with no point chosen, a place whose story is about a garden is drawn as that garden stands today
+    const garden = s ? !!s.garden : !!focus
+    const ts = s ?? (focus ? TODAY_GARDEN : null)
     let trees: object[] = []
-    if (s?.trees) {
-      trees = forests.get(s) ?? []
-      if (!forests.has(s)) {
+    if (ts?.trees) {
+      trees = forests.get(ts) ?? []
+      if (!forests.has(ts)) {
         // keep the trees off whatever else the scene draws
         const taken = new Set<string>()
         for (const l of [...roads, ...service, ...(rail ? p.rail : []), ...(piers !== 'none' ? p.piers : [])]) occupy(taken, l, k)
         for (const q of shown) occupy(taken, [...q.x.b.ring, q.x.b.ring[0]], k)
         for (const o of [...extra, ...(old ? m.periodModels : [])] as { lon: number; lat: number }[]) occupy(taken, [[o.lon, o.lat], [o.lon, o.lat]], k)
-        forests.set(s, (trees = forest(p, m, s, taken)))
+        forests.set(ts, (trees = forest(p, m, ts, taken)))
       }
     }
     const next = [
@@ -315,7 +339,14 @@
     const focusRing = (p.green ?? []).filter((g) => g.name === focus).map((g) => g.ring)
     map.fine([
       { lines: service.flatMap((l) => [beside(l, 1.7, k), beside(l, -1.7, k)]), width: 0.5, colour: '#7a7a7a', opacity: 0.55 },
-      { lines: paths, width: 0.4, colour: '#8a8a8a', opacity: 0.45, dash: [2, 3] },
+      { lines: garden ? [] : paths, width: 0.4, colour: '#8a8a8a', opacity: 0.45, dash: [2, 3] },
+      // a garden's own paths as solid lines; its lakes ruled as water; its planted beds outlined and ruled
+      { lines: garden ? paths : [], width: 0.7, colour: '#5a5a5a', opacity: 0.8 },
+      { lines: garden && (!s || s.ponds) ? m.water : [], width: 0.4, colour: '#5a5a5a', opacity: 0.55 },
+      { lines: garden ? m.beds.flatMap((b) => b.ruling) : [], width: 0.35, colour: '#7a7a7a', opacity: 0.5 },
+      { lines: garden ? m.beds.map((b) => b.ring) : [], width: 0.6, colour: '#3b3b3b', opacity: 0.7 },
+      // what the scene lays out on the ground and no map has
+      ...(s?.marks?.(k) ?? []),
       // railway lines as track: the bed's edges, the sleepers and the two rails
       { lines: rail ? m.tracks.flatMap((t) => t.bed) : [], width: 0.4, colour: '#7a7a7a', opacity: 0.5 },
       { lines: rail ? m.tracks.flatMap((t) => t.ties) : [], width: 0.7, colour: '#3b3b3b', opacity: 0.6 },
@@ -383,8 +414,7 @@
   $effect(() => {
     if (!ready || !place || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const p = place, k = proj!.k
-    const moving = given ?? found(p)
-    if (!moving) return
+    const moving: NonNullable<typeof given> = given ?? found(p) ?? {}
     const m = ([lon, lat]: [number, number]): [number, number] => [lon * k * 111_320, lat * 111_320]
     // the way along the tracks: the rail lines joined end to end toward the place walked to, from the map's edge
     let walk: Line = []
@@ -447,6 +477,11 @@
         // a crowd at the point: figures standing close, shifting a little, with a ring that widens from them
         const pulse = (t % 2.4) / 2.4
         map?.dots([...Array.from({ length: 22 }, (_, i) => { const a = i * 2.399, r = 5 + Math.sqrt(i) * 5.5 + Math.sin(t * 1.3 + i) * 1.2; return { lon: at.lon + (Math.cos(a) * r) / (k * 111_320), lat: at.lat + (Math.sin(a) * r) / 111_320, r: 3.2 } }), { lon: at.lon, lat: at.lat, r: 14 + pulse * 34 }])
+        dotted = true
+      } else if (movingNow.golf) {
+        // a ball played from the tee to the green and then a wait: drawn larger at the top of its flight
+        const { from, to } = movingNow.golf, c = (t % 7) / 7, f = Math.min(1, c / 0.4)
+        map?.dots(c < 0.55 ? [{ lon: from[0] + (to[0] - from[0]) * f, lat: from[1] + (to[1] - from[1]) * f, r: 1.6 + Math.sin(f * Math.PI) * 2.4 }] : [])
         dotted = true
       } else if (dotted) {
         map?.dots([])

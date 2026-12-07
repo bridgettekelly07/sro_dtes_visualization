@@ -21,6 +21,7 @@ import sroHeritage from './sroHeritage.json'
 import sroIssues from './sroIssues.json'
 import { BRIDGES86, CITY, DARK, GUIDEWAY, RED, SHORE, SOUTH, corner, edges, hotels, lateCity, landmark, rail, skytrainIds, streetFill, streetStyle, streets } from './chapterFive'
 import { redevelopment } from './chapterSix'
+import { chapterSeven } from './chapterSeven'
 import { inRing } from './district1912'
 
 type Listed = { name: string; rooms: number; tenure: string; ownerType: string; operator: string; note?: string }
@@ -34,7 +35,6 @@ const shut = survey.filter(isClosed)
 const owned = (o: string) => survey.filter((b) => b.ownerType === o)
 const rented = (t: string) => survey.filter((b) => b.tenure === t)
 
-const MID = '#8c8c8c'
 const PALE = '#e3d9d5'
 const EMPTY = '#cfcfcf'
 type Ring = [number, number][]
@@ -80,17 +80,13 @@ const openIssues = sroIssues.issues as Record<string, { open: number; units: num
 const withIssues = listed.filter((h) => openIssues[h.name])
 const issuesTotal = withIssues.reduce((a, h) => a + openIssues[h.name].open, 0)
 const worst = [...withIssues].sort((a, b) => openIssues[b.name].open - openIssues[a.name].open)[0]
-// three steps that read apart at the scale of the district: the hotels' red in the middle, a darker one above it
-const PALE_RED = '#d3a094'
-const MID_RED = RED
-const DEEP_RED = '#4f1a12'
-// a Chinese benevolent society's building: a pale red, since the cream used before could not be told from the white city
-const SOCIETY = '#d3a094'
 const issuesDate = new Date(`${sroIssues.retrieved}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
 const core = (year: number) => roomCounts.find((r) => r.series === 'core-private' && r.year === year)!.rooms
-const byBoom = listed.filter((h) => h.built != null && h.built <= 1914).length
-const dated = listed.filter((h) => h.built != null).length
+// The 1970 stock as the 2007 survey report's Table F1 gives it (PDF p. 60), read; the project's series (rooms.ts)
+// follows the 2009 survey's revision, about 50 rooms higher, which has not been read.
+const CORE_1970_READ = 13412
+const privatelyOwned = (b: Listed) => b.ownerType === 'Private' || b.ownerType === 'Chinese Society'
 
 // The hotels that can be gone to on the map: those of the boom that have a photograph from the street whose
 // front can be read (hotelFronts.ts) and a place on the Vancouver Heritage Register (sroHeritage.json).
@@ -131,6 +127,10 @@ const chosenView = (() => {
 })()
 const numberWord = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen'][chosen.length] ?? String(chosen.length)
 
+/**
+ * Today's rooms, the closing cards of chapter 7 (they were a chapter 8 of their own until it was folded in):
+ * the 2024 survey's rooms, and what remains of the stock since 1970.
+ */
 export const chapterEight: MapChapter = {
   chapterId: 'rooms-today',
   title: 'The rooms today',
@@ -141,113 +141,44 @@ export const chapterEight: MapChapter = {
   stops: [
     {
       id: 'rooms-today',
-      kicker: '2024',
+      sideStories: [...hotelStories['who-owns'], ...hotelStories['state-of-repair']],
+      kicker: '2024 to 2026',
       title: 'The rooms today',
       text: [
         `This is what remains. The 2024 SRO Tenant Survey lists 143 buildings and ${fmt(sum(survey))} rooms: single rooms, most with a shared bathroom down the hall.`,
-        'They are still the last housing before the street.',
+        `About half, ${fmt(sum(rented('market')))} rooms, are rented on the private market. In 2003, 1,700 private rooms rented at the welfare shelter rate; by 2023, 52 did. ${fmt(sum(rented('nonmarket')))} more are non-market housing, most in buildings governments own and non-profit societies run.`,
+        `On ${issuesDate}, ${withIssues.length} of the buildings had unresolved by-law issues on file with the City, ${fmt(issuesTotal)} between them.`,
       ],
       view: wide,
       ...base,
       highlight: { from: corner.mainHastings, ms: 7000 },
-      stat: { value: fmt(sum(survey)), label: 'rooms in 143 buildings, 2024', after: 8000 },
-      growth: { from: 2025, to: 2025, buildings: city(() => RED) },
-      context: context(`Checked 20 November 2026: no page outside the report was found that gives the 2024 survey's totals; they are as transcribed from its list. Every building on the survey's list turns red outward from Main and Hastings. That most rooms share a bathroom is the type as the City's surveys define it, not counted building by building here.`, 'sro-tenant-survey-2024'),
-    },
-    {
-      id: 'who-owns',
-      sideStories: hotelStories['who-owns'],
-      kicker: '2024',
-      title: 'Who owns them',
-      text: [
-        `Private owners hold ${owned('Private').length} of the buildings and ${fmt(sum(owned('Private')))} rooms, a little under half.`,
-        `Governments own ${owned('Government').length} buildings with ${fmt(sum(owned('Government')))} rooms, most of them run by non-profit societies. Non-profits own ${owned('Non-profit').length} more (${fmt(sum(owned('Non-profit')))} rooms), and Chinese benevolent societies ${owned('Chinese Society').length} (${fmt(sum(owned('Chinese Society')))} rooms).`,
-      ],
-      view: wide,
-      ...base,
-      legend: [
-        { colour: RED, label: 'Private' },
-        { colour: DARK, label: 'Government' },
-        { colour: MID, label: 'Non-profit' },
-        { colour: SOCIETY, label: 'Chinese society' },
-      ],
-      stat: { value: fmt(sum(owned('Private'))), label: 'rooms still privately owned', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city((b) => (!b ? undefined : b.ownerType === 'Private' ? RED : b.ownerType === 'Government' ? DARK : b.ownerType === 'Non-profit' ? MID : SOCIETY)) },
-      context: context(`Each building is coloured by its owner type as Appendix B gives it; the survey does not say which government owns a building. The public and non-profit ownership is largely the result of the purchases of chapter 7.`, 'sro-tenant-survey-2024'),
-    },
-    {
-      id: 'market',
-      kicker: '2024',
-      title: 'Half in the market',
-      text: [
-        `${fmt(sum(rented('market')))} rooms in ${rented('market').length} buildings are rented on the private market, at whatever the owner can get. ${fmt(sum(rented('nonmarket')))} rooms in ${rented('nonmarket').length} buildings are non-market housing, held at rents people on assistance can pay.`,
-        'Each private room that is sold, emptied or re-rented at more is one fewer at the bottom of the market.',
-      ],
-      view: wide,
-      ...base,
       legend: [
         { colour: RED, label: 'Market rooms' },
         { colour: DARK, label: 'Non-market rooms' },
         { colour: '#ffffff', label: 'Not surveyed' },
       ],
-      stat: { value: fmt(sum(rented('market'))), label: 'rooms rented on the private market', after: 2500 },
+      stat: { value: fmt(sum(survey)), label: 'rooms in 143 buildings, 2024', after: 8000 },
       growth: { from: 2025, to: 2025, buildings: city((b) => (!b ? undefined : b.tenure === 'market' ? RED : b.tenure === 'nonmarket' ? DARK : undefined)) },
-      context: context(`Market and non-market are the survey's two groups of buildings; ${rented('not surveyed').length} buildings (${fmt(sum(rented('not surveyed')))} rooms) it did not survey are white. What the rooms rent for is not shown as a figure: the City's surveys could not be opened to read. A news report of the City's 2023 survey gives the average rent of a private SRO room as $561 in 2019 and $681 in 2023, and the rooms renting at the old $375 shelter rate as 1,700 in 2003 and 52 in 2023; these are secondhand and wait on the council report itself. That non-market rents are held to what assistance pays is the general meaning of the term, not a figure from the survey.`, 'sro-tenant-survey-2024'),
-    },
-    {
-      id: 'same-buildings',
-      kicker: '1900 to 2024',
-      title: 'The same buildings',
-      text: [
-        'These are the hotels of chapter 2. Of the 128 buildings the property records date, 110 were standing by 1914, built to lodge loggers, miners and fishers between seasons.',
-        'A century on they are housing of last resort, in buildings never meant to be lived in for a lifetime.',
-      ],
-      view: wide,
-      ...base,
-      legend: [
-        { colour: RED, label: 'Built by 1914' },
-        { colour: MID, label: 'Built since' },
-        { colour: '#ffffff', label: 'No year on record' },
-      ],
-      stat: { value: `${byBoom} of ${dated}`, label: 'dated SRO buildings were standing by 1914', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city((_, h) => (h.built == null ? undefined : h.built <= 1914 ? RED : MID)) },
-      context: context(`A building's year is its lot's in the City's property tax report, as in chapter 2; ${listed.length - dated} buildings have no year there and are white. The buildings' open by-law issues are on the next card. That they were not meant to be lived in for a lifetime is the chapter's reading of what they were built for.`, 'cov-property-tax'),
-    },
-    {
-      id: 'state-of-repair',
-      sideStories: hotelStories['state-of-repair'],
-      kicker: issuesDate,
-      title: 'The state of the buildings',
-      text: [
-        `The City keeps a public record of rental buildings with unresolved issues under its by-laws: maintenance, building, electrical, plumbing. On ${issuesDate}, ${withIssues.length} of the SRO buildings on this map were on it, with ${fmt(issuesTotal)} issues outstanding between them.`,
-        `One building alone had ${openIssues[worst.name].open}.`,
-      ],
-      view: wide,
-      ...base,
-      legend: [
-        { colour: DEEP_RED, label: '10 or more open issues' },
-        { colour: MID_RED, label: '5 to 9' },
-        { colour: PALE_RED, label: '1 to 4' },
-        { colour: '#ffffff', label: 'None on file' },
-      ],
-      stat: { value: `${withIssues.length} of ${listed.length}`, label: 'SRO buildings with unresolved by-law issues on file', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city((_, h) => { const n = openIssues[h.name]?.open ?? 0; return n >= 10 ? DEEP_RED : n >= 5 ? MID_RED : n >= 1 ? PALE_RED : undefined }) },
-      context: context(`The counts are from the City's open dataset "Rental standards: current issues", read on ${issuesDate} and matched to the survey's list by street address. It is a snapshot of one day: the City updates it daily and keeps no history in it. It covers licensed rental buildings of five or more units, counts open issues without saying what they are or how serious, and does not include fire by-law orders. A white building has no open issue on file, or is not in the dataset's scope; it is not a statement that the building is in good repair. Two pairs of names on the list share an address and so share a count. The building with the most is the ${worst.name.replace(/\w\S*/g, (w) => w[0] + w.slice(1).toLowerCase())}, ${(worst as unknown as { addr: string }).addr}. What tenants themselves report (pests, heat, bathrooms, elevators) is in the 2024 SRO Tenant Survey, which could not be opened to read.`, 'cov-rental-standards'),
+      context: context(`Checked 20 November 2026: no page outside the report was found that gives the 2024 survey's totals; they are as transcribed from its list. That most rooms share a bathroom is the type as the City's surveys define it, not counted building by building here. Market and non-market are the survey's two groups of buildings; ${rented('not surveyed').length} buildings (${fmt(sum(rented('not surveyed')))} rooms) it did not survey are white. By owner, as Appendix B gives it: private owners hold ${owned('Private').length} buildings and ${fmt(sum(owned('Private')))} rooms; governments ${owned('Government').length} buildings and ${fmt(sum(owned('Government')))} rooms, most run by non-profit societies; non-profits ${owned('Non-profit').length} (${fmt(sum(owned('Non-profit')))} rooms); Chinese benevolent societies ${owned('Chinese Society').length} (${fmt(sum(owned('Chinese Society')))} rooms). The survey does not say which government owns a building; the public ownership is largely the purchases of 2007 on. The rents are the City's 2023 Low-Income Housing Survey as Storeys reported it (24 May 2023), secondhand, as the City's report could not be opened: since 2003 the privately owned SRO rooms renting at the shelter component of income assistance, $375, fell from 1,700 to 52; the average rent in private SROs rose from $561 to $681 in the three years before 2023; the vacancy rate in private SROs was around 2 per cent. The shelter component rose to $500 in July 2023. The by-law issues are from the City's open dataset "Rental standards: current issues", read on ${issuesDate} and matched to the survey's list by street address: a snapshot of one day, of licensed rental buildings of five or more units, counting open issues without saying what they are or how serious, and without fire by-law orders. The building with the most, ${openIssues[worst.name].open}, is the ${worst.name.replace(/\w\S*/g, (w) => w[0] + w.slice(1).toLowerCase())}, ${(worst as unknown as { addr: string }).addr.replace(/\.$/, '')}.`, 'sro-tenant-survey-2024'),
     },
     {
       id: 'what-remains',
       kicker: '1970 to 2023',
       title: 'What remains',
       text: [
-        'In January 1970 there were 13,462 privately owned SRO rooms in the downtown core. In January 2023 there were 3,305.',
+        `In January 1970 there were ${fmt(CORE_1970_READ)} privately owned SRO rooms in the downtown core. In 2023 there were ${fmt(core(2023))}.`,
         'Some were bought to be kept as housing. The rest were closed, converted, demolished or burned.',
-        'The rooms that are left are on this map.',
+        'What is left is on this map: in red the rooms still privately owned, in dark those now in public hands.',
       ],
       view: { lon: -123.1005, lat: 49.2816, dist: 1700, theta: SOUTH, phi: 0.75 },
       ...base,
-      stat: { value: `${fmt(core(1970))} → ${fmt(core(2023))}`, label: 'privately owned SRO rooms in the downtown core, 1970 and 2023', after: 2500 },
-      growth: { from: 2025, to: 2025, buildings: city(() => RED) },
-      context: context(`Checked 20 November 2026: the City's surveys refuse automated reading. The 3,305 of 2023 is confirmed secondhand (Storeys; downtowneastside.org); the 13,462 of 1970 was seen only in a search summary of the 2009 survey. The two figures are the City's counts of privately owned SRO rooms in the downtown core (Burrard Street to Clark Drive): ${fmt(core(1970))} on 1 January 1970, from Table A1 of the 2009 survey, and ${fmt(core(2023))} in January 2023, from the 2023 survey, which includes rooms owned by Chinese benevolent societies and private rooms run by non-profits. The count falls when rooms close, are converted or demolished, and also when government buys them: rooms in public hands leave it but are still lived in. The red buildings are all of the 2024 survey's list, public and private.`, 'cov-survey-2009'),
+      legend: [
+        { colour: RED, label: 'Privately owned' },
+        { colour: DARK, label: 'Government or non-profit' },
+      ],
+      stat: { value: `${fmt(CORE_1970_READ)} → ${fmt(core(2023))}`, label: 'privately owned SRO rooms in the downtown core, 1970 and 2023', after: 2500 },
+      growth: { from: 2025, to: 2025, buildings: city((b) => (!b ? undefined : privatelyOwned(b) ? RED : DARK)) },
+      context: context(`Checked 20 November and again on 6 December 2026. The 1970 figure is the City's count of SRO rooms in the downtown core on 1 January 1970, ${fmt(CORE_1970_READ)}, from Table F1 of the 2007 survey report (PDF p. 60), read; the downtown core runs from Burrard Street to Clark Drive, from the waterfront to Terminal Avenue and False Creek. In 1970 the public purchases had not begun, so nearly all of that stock was privately owned. The 2009 survey's Table A1, as transcribed in the project, gives ${fmt(core(1970))}: its series runs about 50 rooms above Table F1 in every year, a revision, but that table has not been read, so the read figure is used here (an earlier version used the transcribed one). The 2023 figure, ${fmt(core(2023))} rooms in the Downtown Core, down from 4,055 in 2019, is from the City's 2023 Low-Income Housing Survey as the Downtown Eastside Residents Association's page gives it (19 October 2024), secondhand, as the City's own presentation could not be opened; the page calls them SRO rooms, and that they are the privately owned rooms follows from the City's total of about 6,500 rooms, about half privately owned, as Storeys reported it (24 May 2023). An earlier version credited the 2023 figure to Storeys, which does not give it. The survey ran from December 2022 to March 2023. The City's private count includes rooms owned by Chinese benevolent societies and private rooms run by non-profits. The count falls when rooms close, are converted or demolished, and also when government buys them: rooms in public hands leave it but are still lived in. The buildings are all of the 2024 survey's list: red where Appendix B gives a private owner or a Chinese benevolent society, dark where it gives a government or a non-profit.`, 'cov-survey-2007'),
     },
     {
       id: 'hotels-up-close',
@@ -269,3 +200,6 @@ export const chapterEight: MapChapter = {
     },
   ],
 }
+
+/** Chapter 7 with today's cards at its end: the story's last chapter. */
+export const chapterSevenToday: MapChapter = { ...chapterSeven, stops: [...chapterSeven.stops, ...chapterEight.stops] }

@@ -10,6 +10,7 @@ import { type GrowthBuilding, type MapChapter } from './stops'
 import { hotelStories } from './hotelStories'
 import landmarks from './landmarks.json'
 import woodwards2010 from './woodwards2010.json'
+import downtownCore from './downtownCore.json'
 import { STORE_TOWER_TOP } from './models'
 import {
   BRIDGES86,
@@ -194,20 +195,19 @@ export const chapterSix: MapChapter = {
     { id: 'woodwards-closed', label: "Woodward's, closed 1993", stem: 34, lon: storeAt.lon, lat: storeAt.lat, located: true, basis: "The Woodward's store on the block north of Hastings between Abbott and Cambie streets; marked at the middle of the store as it is drawn here." },
     { id: 'woodsquat', label: 'Woodsquat, 2002', stem: 34, lon: storeAt.lon, lat: storeAt.lat, located: true, basis: "The empty Woodward's building at Hastings and Abbott streets, where the rally was held and the squat began." },
     { id: 'emergency', label: 'Public health emergency, 1997', ring: 420, lon: corner.mainHastings[0] - 0.0012, lat: corner.mainHastings[1] + 0.0004, located: false, basis: 'A ring over the blocks around Main and Hastings, not a boundary: the declaration named no area on the map.' },
-    { id: 'insite', label: 'Insite, 139 East Hastings', stem: 20, lon: insiteAt[0], lat: insiteAt[1], located: true, basis: "Placed by its street number along the north side of the 100 block of East Hastings; the building is the dated footprint nearest that point, not confirmed against a plan." },
+    { id: 'insite', label: 'Insite, 2003', stem: 75, lon: insiteAt[0], lat: insiteAt[1], located: true, basis: "Placed by its street number along the north side of the 100 block of East Hastings; the building is the dated footprint nearest that point, not confirmed against a plan." },
   ],
   routes: [
     {
       id: 'march-path',
       points: marchWay,
       drawIn: true,
-      colour: RED,
-      highlight: true,
+      // dashed, in the map's ink: red is kept for the hotels, and the line joins places, it is not the route walked
       revealSites: true,
       ms: 9000,
       located: false,
       basis: 'A way along the street grid joining the three places the march is known to keep, in the order it keeps them.',
-      caveat: "The red line joins the Carnegie, Oppenheimer Park and the Japanese Language Hall in the march's order, along the streets: east on Hastings, north on Dunlevy, around the park by Cordova and Jackson, and north on Jackson to Alexander. It is one way the grid allows, not the route: the streets the march walks between them, and its stops on the way, are not in the sources read.",
+      caveat: "The dashed line joins the Carnegie, Oppenheimer Park and the Japanese Language Hall in the march's order, along the streets: east on Hastings, north on Dunlevy, around the park by Cordova and Jackson, and north on Jackson to Alexander. It is one way the grid allows, not the route: the streets the march walks between them, and its stops on the way, are not in the sources read.",
     },
   ],
   stops: [
@@ -216,17 +216,18 @@ export const chapterSix: MapChapter = {
       kicker: '14 February 1992',
       title: 'The march',
       text: [
-        'After the murder of Cheryl Ann Joe, her family and neighbours gather on 14 February 1992 where she was found, to remember her.',
-        'It becomes the Women\'s Memorial March, walked every 14 February for missing and murdered Indigenous women and girls: from the Carnegie, to a healing circle in Oppenheimer Park, to a feast at the Japanese Language Hall.',
+        'Cheryl Ann Joe, 26, of the shíshálh Nation, a mother of three, is murdered on 20 January 1992. On 14 February her mother Linda and several dozen others gather in the parking lot off Powell Street where she was found, to remember her.',
+        'It becomes the Women\'s Memorial March, walked every 14 February for missing and murdered Indigenous women and girls: from the Carnegie, to a healing circle in Oppenheimer Park, to a feast at the Japanese Language Hall. Up to 7,000 people walk it, and more than 970 names have been added to its list.',
       ],
       view: { lon: -123.0967, lat: 49.2825, dist: 1350, theta: SOUTH, phi: 0.6 },
       sites: ['march-carnegie', 'march-park', 'march-hall'],
       ...base,
       routes: [...base.routes, 'march-path'],
       faint: backdrop(1992),
+      stat: { value: '970+', label: 'names of women missing or murdered in the Downtown Eastside, added to the march\'s list since 1992', after: 10500 },
       growth: { from: 1992, to: 1992, buildings: city(1992, { carnegie: DARK, hotels: null }) },
       context: context(
-        `The red line joins the march's three known places in order along the street grid, and each place is named as the line reaches it. The streets are a way the grid allows between them (Hastings, Dunlevy, Cordova and Jackson), drawn on the City's street centrelines, not the route walked. The march's own notices give where it gathers (the Carnegie Community Centre, at Main and Hastings), the healing circle in Oppenheimer Park and the feast at the Japanese Language Hall, 487 Alexander Street, and say that it stops where women were last seen or found; none of the pages read names the streets it walks. The parking lot of the 1992 gathering, off Powell Street, is not located and is not marked. The hall is placed by its street number, on the north side of Alexander near Jackson. The Carnegie is dark; the hotels are white on this card, so the red here is the line alone.`,
+        `Cheryl Ann Joe's age, nation and children, the date of her murder, the several dozen people who met on 14 February 1992 with her mother Linda Joe, the march's size (up to 7,000, by its organizers' count) and the more than 970 names are from The Canadian Encyclopedia's article of 2020, read 6 December 2026. The dashed line joins the march's three known places in order along the street grid, and each place is named as the line reaches it. The streets are a way the grid allows between them (Hastings, Dunlevy, Cordova and Jackson), drawn on the City's street centrelines, not the route walked. The march's own notice for 2023 gives where it starts (from the Carnegie, at Main and Hastings), the healing circle in Oppenheimer Park and the feast at the Japanese Language Hall, 487 Alexander Street, and says that it makes many stops where women were last seen or found; it does not name the streets it walks. They are the places of the march in recent years, not of 1992. The parking lot of the 1992 gathering, off Powell Street, is not located and is not marked. The hall is placed by its street number, on the north side of Alexander near Jackson. The Carnegie is dark; the hotels are white on this card, so there is no red on it.`,
         'tce-memorial-march',
       ),
       eventId: 'memorial-march',
@@ -254,21 +255,21 @@ export const chapterSix: MapChapter = {
     },
     {
       id: 'health-emergency',
-      kicker: '25 September 1997',
+      kicker: '1997 to 2003',
       title: 'A public health emergency',
       text: [
-        'HIV spreads fast among people who inject drugs in the neighbourhood: in 1996 and 1997 the rate of new infection reaches 19 per cent. On 25 September 1997 the health board declares a public health emergency.',
-        'The hotels take in people the health and housing systems have dropped, without the staffing or repair to support them.',
+        'HIV spreads fast in the neighbourhood: in 1996 and 1997 the rate of new infection reaches 19 per cent. Residents press the health board for months, and on 25 September 1997 it declares a public health emergency.',
+        'In September 2003 Insite opens on East Hastings Street: the first legal supervised drug injection site in North America.',
       ],
       view: { lon: -123.1000, lat: 49.2814, dist: 1500, theta: SOUTH, phi: 0.78 },
-      sites: ['emergency'],
+      sites: ['emergency', 'insite'],
       ...base,
       faint: backdrop(1997),
       highlight: { from: corner.mainHastings, ms: 6000 },
-      stat: { value: '19%', label: 'rate of new HIV infection among people who inject drugs here, 1996 to 1997', after: 6500 },
+      stat: { value: '19%', label: 'rate of new HIV infection in the Downtown Eastside, 1996 to 1997', after: 6500 },
       growth: { from: 1997, to: 1997, buildings: city(1997) },
       context: context(
-        `Checked 20 November 2026: the date of the declaration is on the Georgia Straight's page, and the 19 per cent incidence of 1996 to 1997 is The Tyee's, quoting the BC Centre for Excellence in HIV/AIDS. An earlier version gave more than a quarter of 1,200 people tested as positive; that is on neither page and was taken out. The ring is a label over the blocks around Main and Hastings, not a boundary. The date is as the Georgia Straight gives it; a Health Canada release of 14 November 1997 says the board had recently declared a health emergency and gives the study: 1,200 people who inject drugs, 27 per cent of them HIV-positive. Journal articles put new infections at about 18 per cent a year at the peak. Today's SRO hotels standing by 1997 turn red outward from Main and Hastings: they are where rooms were, not a map of cases.`,
+        `Read 6 December 2026: the date of the declaration is from Travis Lupick in the Georgia Straight (2019), who tells how the Downtown Eastside activists Bud Osborn and Ann Livingston pressed the health board through the summer of 1997; the 19 per cent incidence of 1996 to 1997 is from Elaine Brière in The Tyee (2006), quoting Dr. Thomas Kerr of the BC Centre for Excellence in HIV/AIDS, and the article does not say among whom it was measured. None of the three pages read mentions the hotels: an earlier version said the hotels took in people the health and housing systems had dropped, which is in none of them and was taken out. An earlier version gave more than a quarter of 1,200 people tested as positive; that is on neither page and was taken out. The ring is a label over the blocks around Main and Hastings, not a boundary. The date is as the Georgia Straight gives it; a Health Canada release of 14 November 1997 says the board had recently declared a health emergency and gives the study: 1,200 people who inject drugs, 27 per cent of them HIV-positive. Journal articles put new infections at about 18 per cent a year at the peak. Today's SRO hotels standing by 1997 turn red outward from Main and Hastings: they are where rooms were, not a map of cases. Insite's opening in September 2003 and its place as the first legal supervised drug injection site in North America are from PHS Community Services (2020), which gives no address; its mark stands at the dated footprint nearest 139 East Hastings, the address commonly given, not confirmed on the pages read or against a plan.`,
         'straight-emergency-1997',
       ),
       eventId: 'health-emergency-1997',
@@ -278,7 +279,8 @@ export const chapterSix: MapChapter = {
       kicker: '14 September to 12 December 2002',
       title: 'Woodsquat',
       text: [
-        'Woodward\'s has stood empty for nine years. On 14 September 2002 housing activists occupy it and demand that it become social housing: "homes, not jails".',
+        'Woodward\'s, the department store at Hastings and Abbott since 1903, closed in 1993 and has stood empty since. Plans for it have come and gone: condominiums in 1995, 200 co-op homes promised in 1996 and dropped.',
+        'On 14 September 2002 the Anti-Poverty Committee and neighbourhood residents occupy it, and demand that all of it become social housing.',
         'Six days in, police arrest 54 squatters. A tent city grows on the sidewalk outside and lasts until 12 December, when its residents accept rooms in hotels.',
       ],
       view: { lon: -123.1082, lat: 49.2823, dist: 600, theta: SOUTH, phi: 0.38 },
@@ -289,7 +291,7 @@ export const chapterSix: MapChapter = {
       crowd: { points: tentCity, r: 4.5, after: 2500 },
       stat: { value: '54', label: 'squatters arrested, six days into the occupation', after: 7500 },
       context: context(
-        `Checked 20 November 2026: the dates and the 54 arrests are from the CBC article's text, supplied by hand; the one other page read says only that police arrested several people. The dates, the 54 arrests, the tent city and what was built are as CBC News told them twenty years on; that a rally at Abbott and Hastings began it, with the first squatters entering by a ladder through a boarded window, is Julie Chapman's account. The grey dots are the tent city on the sidewalks along the block's Hastings and Abbott sides: their number and places are illustrative, not a count, and the camp's size is not recorded here. The dark building is Woodward's. ${STORE} The hotels the camp's residents moved to are not named in the sources read. Today's SRO hotels standing by 2002 are red.`,
+        `Checked 6 December 2026: the dates (14 September and 12 December 2002), the 54 arrests six days in, the tent city and the move to hotel rooms are as CBC News told them twenty years on. That article refuses automated reading: its text was supplied by hand in November, and a search summary of it read today agrees, so these stand secondhand until the page is read again. The store's opening in 1903, its closing in 1993, the condominium plan of 1995 that the low-income community opposed for having no social housing, and the 200 co-operative units the Province announced in 1996 and then funded elsewhere are from the City's report of April 2003, read today. That the Anti-Poverty Committee organized it, that a rally of about 150 at Abbott and Hastings began it with the first squatters entering by a ladder through a boarded window, and that the demand was one hundred per cent social housing are Julie Chapman's account, read today; she gives the closing as 1992, the year of the company's bankruptcy, and says only that police arrested several people. An earlier version quoted a slogan, "homes, not jails", which is on neither page read and was taken out. The grey dots are the tent city on the sidewalks along the block's Hastings and Abbott sides: their number and places are illustrative, not a count, and the camp's size is not recorded here. The dark building is Woodward's. ${STORE} The hotels the camp's residents moved to are not named in the sources read. Today's SRO hotels standing by 2002 are red.`,
         'cbc-woodsquat-2022',
       ),
       eventId: 'woodsquat',
@@ -316,23 +318,28 @@ export const chapterSix: MapChapter = {
     {
       id: 'sra-bylaw',
       sideStories: hotelStories['sra-bylaw'],
-      kicker: '2003',
+      kicker: 'October 2003',
       title: 'The Single Room Accommodation By-law',
       text: [
-        'The City enacts the Single Room Accommodation By-law, covering rooms under 320 square feet in the downtown core.',
-        'An owner must now apply to council to convert or demolish a room. Council may refuse, or charge a fee for each room lost.',
+        'In October 2003 the City enacts the Single Room Accommodation By-law. It lists every rooming house and residential hotel in the Downtown Core, and non-market rooms under 320 square feet.',
+        'An owner must now ask council to convert or demolish a listed room. Council weighs where the tenants would go and the supply of cheap rooms, and may refuse, or charge a fee for each room lost to pay for new housing.',
+        'It does not stop an owner from closing a hotel and leaving it empty.',
       ],
-      view: { lon: -123.1000, lat: 49.2818, dist: 1900, theta: SOUTH, phi: 0.77 },
+      view: { lon: -123.1130, lat: 49.2770, dist: 4800, theta: SOUTH - 0.6, phi: 0.85 },
       sites: [],
       ...base,
       faint: backdrop(2003),
       highlight: { from: corner.mainHastings, ms: 7000 },
       stat: { value: String(hotelsBy(2003).length), label: "of today's SRO buildings on this map were standing in 2003", after: 8000 },
       growth: { from: 2003, to: 2003, buildings: city(2003) },
-      context: context(
-        `The red buildings are today's SRO buildings (the 2024 SRO Tenant Survey's list) standing by 2003, turning red outward from Main and Hastings; the figure counts them. They stand in for the buildings the by-law designated: its own schedule of 2003 is not yet read into the project, and buildings designated then and since lost are not drawn. The permit and its conditions are as the City's fact sheet on the by-law sets them out; the fee council could attach was $5,000 a room at first and $15,000 from 2007, and far higher since. Accounts of 2006 give about 180 or 198 buildings designated, and later City reports about 9,400 rooms; the by-law's own schedule could not be opened to settle the count.`,
-        'cov-report-2020',
-      ),
+      context: {
+        ...context(
+          `The black line is the Downtown Core, the area the by-law covers, with the ground outside it paled; as the City's 2007 survey report gives it: from Burrard Street to Clark Drive, and from the waterfront south to Terminal Avenue and False Creek. The report gives it in words only; the line runs down the middle of Burrard, Clark and Terminal on today's centrelines and along today's shore, keeping to the heads of the slips behind the wharves, and its joins at the head of False Creek and at Burrard Street are judged (scripts/build-downtown-core.py). The red buildings are today's SRO buildings (the 2024 SRO Tenant Survey's list) standing by 2003, turning red outward from Main and Hastings; the figure counts them. They stand in for the buildings the by-law listed: its own schedule of 2003 could not be opened, and buildings listed then and since lost are not drawn. What the by-law covered and how a permit is decided are as the 2007 report sets them out (PDF pp. 15, 24 and 27): it took in all the rooming houses and residential hotels in the Downtown Core, all non-market housing with rooms or studios under 320 square feet, and rooms closed by fire or for other reasons, since they could re-open; buildings thought already converted were listed too, and their owners could ask to have them taken off, as most were by 2007. Council weighs the accommodation open to the tenants, the supply of low-cost rooms in the Downtown Core, the state of the building and the need to replace or improve rooms. The fee for each room lost was $5,000, raised to $15,000 in June 2007. Up to a tenth of a building's rooms could be let to tourists; from June 2007 the operator had to name those rooms. The report finds that conversions to tourist hotels and backpacker hostels were behind much of the loss of rooms in these years, and that buildings could close and re-open without a permit. How many buildings and rooms were listed in 2003 is not settled here.`,
+          'cov-survey-2007',
+        ),
+        outlines: [downtownCore.ring as [number, number][]],
+        veilOutside: true,
+      },
       eventId: 'sra-bylaw',
     },
   ],

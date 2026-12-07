@@ -5,15 +5,24 @@ The Canadian Pacific laid its line along the Burrard Inlet foreshore in 1886 and
 trestle over the beach below the bluff. This is the 1880s land with that roadbed added: a strip about
 12 m either side of the line the map draws for the first train (the line Goad's 1912 atlas shows, from
 src/lib/data/cpr1912.ts; the 1889 plan's track across the mill site, from src/lib/data/millSite.ts; and
-the stand-in on today's tracks east of the atlas, from the approachFromEast points in stops.ts), carried
-on to the end of the line, the terminus marked near today's Waterfront Station, with about 30 m of
-station ground round it. Water
+the stand-in on today's tracks east of the atlas, from the approachFromEast points in stops.ts). The
+roadbed stops at the west edge of the old townsite (about Cambie Street). From there the map carries the
+line on a trestle over open water to the end of the line on the shore under the bluff, as the City of
+Vancouver Archives photograph of the first train shows it (LGN 460), so no ground is added under that
+stretch; about 30 m of station ground is added round the end of the line. Water
 shut in between the roadbed and the old shore is filled where it is under about 1.4 ha (400 cells);
 larger coves are left as water, as the line crossed them on trestle.
 
 The strip's width is a drawing choice, not a survey: the 1887 roadbed's real edges are not traced.
 
+With `town` as a second argument it makes land-1885.json instead: only the ground in front of the old
+townsite (Carrall to Cambie), without the rest of the railway's roadbed, for the cards of 1885 and 1886.
+The buildings of the townsite's shore side stood out over the beach; the map draws that beach as ground
+out to the same line as in 1887, so the town does not change shape between the cards. This is a drawing
+choice: the 1885 shore in front of the town is not surveyed here.
+
 Usage: python3 scripts/build-land-1887.py public/data/district/land-1887.json
+       python3 scripts/build-land-1887.py public/data/district/land-1885.json town
 """
 import json
 import re
@@ -37,7 +46,7 @@ def points(text):
     return [(float(a), float(b)) for a, b in re.findall(r'\[\s*(-123\.\d+)\s*,\s*(49\.\d+)\s*\]', text)]
 
 
-def main(out):
+def main(out, town=False):
     old = json.load(open('public/data/district/land-1880s.json'))
     lon0, lat0, lon1, lat1 = json.load(open('public/data/district/dtes-terrain.json'))['bbox']
     nx, ny = old['nx'], old['ny']
@@ -48,17 +57,32 @@ def main(out):
     stops = open('src/lib/data/stops.ts').read()
     east = points(re.search(r'const approachFromEast[^\]]*\](?:[^;]*?)\n\]', stops, re.S).group(0))
     east = [p for p in east if p[0] > max(q[0] for q in cpr)]
-    # on to the end of the line: from the atlas line's west end to the terminus marked on the map (the
-    # 'terminus' site in stops.ts, near today's Waterfront Station), with the station ground around it
+    # the roadbed ends where the trestle begins, at the west edge of the old townsite; the end of the line
+    # (the 'terminus' site in stops.ts) is on the old shore, with the station ground around it
     terminus = (-123.1135, 49.2862)
-    west_end = min(cpr, key=lambda p: p[0])
-    end = [west_end, terminus]
+    TRESTLE_FROM = -123.1093
+    cpr = [p for p in cpr if p[0] >= TRESTLE_FROM]
+    if town:
+        # only the stretch in front of the townsite, from where the line leaves the old shore east of Carrall
+        cpr = [p for p in cpr if p[0] <= -123.0985]
+        mill, east = [], []
 
     def cell(lon, lat):
         return (lon - lon0) / (lon1 - lon0) * nx, (lat - lat0) / (lat1 - lat0) * ny
 
+    # the west edge of the fill: from where the trestle begins, straight south to the old shore, so that
+    # the water between the roadbed and the townsite is shut in (and filled below) but the bay west of it is not
+    head = min(cpr, key=lambda p: p[0])
+    lat = head[1]
+    while lat > lat0:
+        i, j = cell(head[0], lat)
+        if land[round(j)][round(i)]:
+            break
+        lat -= 0.00002
+    edge = [head, (head[0], lat)]
+
     added = 0
-    for line in (cpr, mill, east, end):
+    for line in (cpr, mill, east, edge):
         for (xa, ya), (xb, yb) in zip(line, line[1:]):
             (ia, ja), (ib, jb) = cell(xa, ya), cell(xb, yb)
             steps = int(max(abs(ib - ia), abs(jb - ja)) * 2) + 1
@@ -117,7 +141,7 @@ def main(out):
         runs.append(n)
         rows.append(runs)
     json.dump({**{k: v for k, v in old.items() if k != 'rows'}, 'rows': rows,
-               'source': "The 1880s land (land-1880s.json) with the Canadian Pacific's 1887 roadbed along the inlet added. Made by scripts/build-land-1887.py."}, open(out, 'w'))
+               'source': "The 1880s land (land-1880s.json) with the beach in front of the old townsite drawn as ground, out to the line of the 1887 roadbed. Made by scripts/build-land-1887.py town." if town else "The 1880s land (land-1880s.json) with the Canadian Pacific's 1887 roadbed along the inlet added as far west as the old townsite; west of it the line is on a trestle over water. Made by scripts/build-land-1887.py."}, open(out, 'w'))
 
 
-main(sys.argv[1])
+main(sys.argv[1], len(sys.argv) > 2 and sys.argv[2] == 'town')

@@ -317,3 +317,82 @@ export function conifer(lon: number, lat: number, h: number, turn = 0): Model {
   s.line([0, 0, -2], [0, 0, foot])
   return { lon, lat, bearing: 0, minBase: 0, parts: [s.s], fill: '#ffffff' }
 }
+
+/**
+ * A broadleaf tree at a place: a trunk under a rounded crown of six sides, `h` metres tall. A sign for a
+ * planted tree, as `conifer` is for a forest one.
+ */
+export function broadleaf(lon: number, lat: number, h: number, turn = 0): Model {
+  const s = solid(), foot = h * 0.3, c = h - foot, R = h * 0.3
+  // rings of the crown, bottom to top: height above the trunk's top as a share of the crown, and radius as a share of R
+  const rings: [number, number][] = [[0, 0.4], [0.28, 0.95], [0.62, 1], [0.88, 0.6]]
+  const at = (ring: number, k: number): P3 => {
+    const [z, r] = rings[ring], a = turn + (k / 6) * Math.PI * 2
+    return [Math.cos(a) * R * r, Math.sin(a) * R * r, foot + z * c]
+  }
+  const top: P3 = [0, 0, h], under: P3 = [0, 0, foot]
+  for (let k = 0; k < 6; k++) {
+    s.tri(at(0, k), at(0, k + 1), under)
+    for (let ring = 0; ring < rings.length - 1; ring++) s.quad(at(ring, k), at(ring, k + 1), at(ring + 1, k + 1), at(ring + 1, k))
+    s.tri(at(rings.length - 1, k), at(rings.length - 1, k + 1), top)
+    s.line(at(2, k), at(2, k + 1))
+    if (k % 3 === 0) for (let ring = 0; ring < rings.length - 1; ring++) s.line(at(ring, k), at(ring + 1, k))
+  }
+  s.line([0, 0, -2], under)
+  return { lon, lat, bearing: 0, minBase: 0, parts: [s.s], fill: '#ffffff' }
+}
+
+/**
+ * Ruled lines across an area, `spacing` metres apart and turned `angle` degrees from east: a tone for water or
+ * for planted ground. Lines on the ground, cut to the area's outline.
+ */
+export function hatch(ring: Line, spacing: number, angle: number, kLon: number): Line[] {
+  const [lon0, lat0] = ring[0], a = (angle * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a)
+  // metres from the first corner, turned so that the ruling runs along x
+  const pts = ring.map(([lon, lat]): [number, number] => {
+    const x = (lon - lon0) * kLon * M, y = (lat - lat0) * M
+    return [x * cos + y * sin, -x * sin + y * cos]
+  })
+  const back = (x: number, y: number): [number, number] => [lon0 + (x * cos - y * sin) / (kLon * M), lat0 + (x * sin + y * cos) / M]
+  const ys = pts.map((q) => q[1]), out: Line[] = []
+  for (let y = Math.ceil(Math.min(...ys) / spacing) * spacing + spacing / 2; y < Math.max(...ys); y += spacing) {
+    const xs: number[] = []
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j]
+      if (yi > y !== yj > y) xs.push(xi + ((y - yi) / (yj - yi)) * (xj - xi))
+    }
+    xs.sort((p, q) => p - q)
+    for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > 1) out.push([back(xs[i], y), back(xs[i + 1], y)])
+  }
+  return out
+}
+
+/** A flag on a pin, `h` metres tall: the hole of a golf green. A sign, drawn far taller than a real pin so that it shows. */
+export function flag(lon: number, lat: number, h: number): Model {
+  const s = solid(), a: P3 = [0, 0, h], b: P3 = [0, 0, h * 0.72], c: P3 = [h * 0.4, 0, h * 0.86]
+  s.tri(a, b, c)
+  s.loop(a, b, c)
+  s.line([0, 0, 0], a)
+  return { lon, lat, bearing: 0, minBase: 0, parts: [s.s], fill: '#1f1f1f' }
+}
+
+/**
+ * A standing figure with a club, `h` metres tall and turned `turn` radians: a sign for a golfer, drawn several
+ * times life size so that it shows among the trees.
+ */
+export function golfer(lon: number, lat: number, h: number, turn = 0): Model {
+  const s = solid(), cos = Math.cos(turn), sin = Math.sin(turn)
+  const at = (x: number, y: number, z: number): P3 => [x * cos - y * sin, x * sin + y * cos, z]
+  const box = (w: number, d: number, z0: number, z1: number) => {
+    const q = (z: number): P3[] => [at(-w, -d, z), at(w, -d, z), at(w, d, z), at(-w, d, z)]
+    const lo = q(z0), hi = q(z1)
+    for (let i = 0; i < 4; i++) { s.quad(lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]); s.line(lo[i], hi[i]) }
+    s.quad(hi[0], hi[1], hi[2], hi[3])
+    s.loop(...hi)
+  }
+  box(h * 0.11, h * 0.07, 0, h * 0.76)
+  box(h * 0.075, h * 0.075, h * 0.8, h * 0.95)
+  // the club, from the hands to the ground in front
+  s.line(at(h * 0.11, 0, h * 0.48), at(h * 0.42, 0, 0))
+  return { lon, lat, bearing: 0, minBase: 0, parts: [s.s], fill: '#ffffff' }
+}

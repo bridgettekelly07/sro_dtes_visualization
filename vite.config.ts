@@ -150,7 +150,7 @@ function askDev(): Plugin {
         res.setHeader('Content-Type', 'application/json')
         res.end(readFileSync(file))
       })
-      // Reading a photograph for "Study a photograph": POST /api/study, answered by server/study.ts.
+      // Reading what is added to the story (a photograph, a map, a document, a story): POST /api/study, answered by server/study.ts.
       server.middlewares.use('/api/study', async (req, res) => {
         const send = (status: number, body: object) => {
           res.statusCode = status
@@ -168,7 +168,10 @@ function askDev(): Plugin {
           }
           const { study, readerFor } = await server.ssrLoadModule('/server/study.ts')
           const { gazetteer } = await server.ssrLoadModule('/src/lib/study/gazetteer.ts')
-          const result = await study(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), gazetteer, readerFor(keys))
+          // the cards of the story, so the model can say which one a thing belongs beside
+          const { story } = await server.ssrLoadModule('/src/lib/ask/corpus.ts')
+          const cards = (story as { stops: { id: string; kicker?: string; title: string }[] }[]).flatMap((c, n) => c.stops.map((s) => ({ id: s.id, note: `Chapter ${n + 1}, ${s.kicker ?? ''}: ${s.title}` })))
+          const result = await study(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), gazetteer, readerFor(keys), cards)
           send(result.ok ? 200 : result.status, result.ok ? result.reply : { error: result.error })
         } catch (error) {
           send(500, { error: error instanceof Error ? error.message : 'The photograph could not be read.' })

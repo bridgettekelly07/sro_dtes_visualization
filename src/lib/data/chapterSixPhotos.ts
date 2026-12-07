@@ -22,7 +22,8 @@ export const chapterSixPhotos: Record<string, Photo[]> = {
       sourceId: 'commons-memorial-march-2010',
     },
   ],
-  'woodwards-closes': [
+  // the photograph of the empty store, on the card of the squat since the card of its closing was folded in
+  woodsquat: [
     {
       file: 'chapter-6/woodwards-empty-2005_commons-zhatt.jpg',
       title: "The Woodward's building, empty",

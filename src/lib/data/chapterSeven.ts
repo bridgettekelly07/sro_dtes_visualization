@@ -11,6 +11,7 @@ import { type GrowthBuilding, type MapChapter } from './stops'
 import { hotelStories } from './hotelStories'
 import { inRing } from './district1912'
 import landmarks from './landmarks.json'
+import dtesPlanArea from './dtesPlanArea.json'
 import { BRIDGES86, CITY, DARK, GUIDEWAY, RED, SHORE, SOUTH, corner, edges, hotels, lateCity, landmark, rail, skytrainIds, streetFill, streetStyle, streets } from './chapterFive'
 import { redevelopment, woodwardsKept, woodwardsNew, woodwardsStore } from './chapterSix'
 import { chapterSevenPhotos } from './chapterSevenPhotos'
@@ -88,31 +89,31 @@ export const chapterSeven: MapChapter = {
     {
       id: 'province-buys',
       sideStories: hotelStories['province-buys'],
-      kicker: '2007',
+      kicker: 'April 2007',
       title: 'The Province buys hotels',
       text: [
-        'Hotels are being sold and emptied as land prices rise. In early 2007 the Province buys ten SRO hotels, 595 rooms in all, to keep them as housing.',
+        'Rents in the hotels are rising and empty rooms are scarce. In April 2007 the Province buys ten of the buildings, 595 rooms, to keep them as housing.',
         `By the Province's later count it bought 13 buildings that year; renovated, they hold about 855 units of supportive housing.`,
       ],
-      view: { lon: -123.1000, lat: 49.2816, dist: 2100, theta: SOUTH, phi: 0.77 },
+      view: { lon: -123.1080, lat: 49.2795, dist: 5000, theta: SOUTH - 0.6, phi: 0.85 },   // from the south-east, so the two downtown, the Marble Arch and the St. Helen's, are in view
       sites: [],
       ...base,
       faint: backdrop(2007),
-      stat: { value: '595', label: 'rooms in the ten hotels bought in 2007', after: 3500 },
+      stat: { value: '595', label: 'rooms in the ten buildings bought in April 2007', after: 3500 },
       growth: { from: 2007, to: 2007, buildings: city(2007, { bought: true, store: false }) },
       context: context(
-        `Checked 20 November 2026: the mayor's bulletin gives 595 rooms in ten SRO hotels, and the card now says so (an earlier version called one of the ten an apartment building). The 13 buildings and about 855 units are from the Province's release of 24 March 2017 on the end of the renovations (news.gov.bc.ca/releases/2017MNGD0050-000837); an earlier version gave 13 hotels and about 900 rooms by 2011, which was not found on a page read. The two counts, ten and 13, are each source's own. The dark buildings are the ten the Province bought in 2007, as BC Housing listed them then: the Marble Arch, the St. Helen's, the Carl Rooms, the Rice Block, the Molson's Bank building, the Park Hotel, the Walton, the Orange Hall, the Orwell and the Savoy. Eight are found in the 2024 survey's list by their addresses; the Orange Hall (329 to 341 Gore; the heritage register gives 341, four storeys, 1907) is picked by address from the footprints and not confirmed. The Rice Block and the Molson's Bank building (the Roosevelt Hotel) had each other's addresses in the project's list and are corrected here: the Rice Block at 404 Hawks, the Roosevelt at 166 East Hastings. The Carl Rooms is at 335 Princess in the 2007 list and 375 Princess in the 2024 one; they are taken as one building. The list is read from a bulletin of the mayor's of April 2007 that reprints BC Housing's table; the City's 2007 report gives the same totals. That hotels were being sold and emptied as prices rose is the chapter's summary, not a count. The other SRO hotels of today's list standing by 2007 are red. Woodward's block is empty: the store was demolished in 2006.`,
+        `Checked 20 November 2026 and again on 6 December: the mayor's bulletin gives 595 rooms in ten SRO hotels; the City's 2007 survey report gives the same 595 units in ten buildings, but calls them nine SRO buildings and one market-rental apartment building (PDF pp. 4, 29), so the card says ten buildings. The report dates the purchase to April (PDF p. 27), and finds that in June the ten were still run as market SROs, with 500 rooms open, while non-profit operators were chosen (PDF p. 29). The rising rents and scarce empty rooms are the report's own conclusion: increasing SRO rents and 'the dramatic decline in the SRO vacancy rates' (PDF p. 5). The 13 buildings and about 855 units are from the Province's release of 24 March 2017 on the end of the renovations (news.gov.bc.ca/releases/2017MNGD0050-000837); an earlier version gave 13 hotels and about 900 rooms by 2011, which was not found on a page read. The two counts, ten and 13, are each source's own. The dark buildings are the ten the Province bought in 2007, as BC Housing listed them then: the Marble Arch, the St. Helen's, the Carl Rooms, the Rice Block, the Molson's Bank building, the Park Hotel, the Walton, the Orange Hall, the Orwell and the Savoy. Eight are found in the 2024 survey's list by their addresses; the Orange Hall (329 to 341 Gore; the heritage register gives 341, four storeys, 1907) is picked by address from the footprints and not confirmed. The Rice Block and the Molson's Bank building (the Roosevelt Hotel) had each other's addresses in the project's list and are corrected here: the Rice Block at 404 Hawks, the Roosevelt at 166 East Hastings. The Carl Rooms is at 335 Princess in the 2007 list and 375 Princess in the 2024 one; they are taken as one building. The list is read from a bulletin of the mayor's of April 2007 that reprints BC Housing's table; the City's 2007 report gives the same totals. The other SRO hotels of today's list standing by 2007 are red. Woodward's block is empty: the store was demolished in 2006.`,
         'sullivan-bulletin-2007',
       ),
       eventId: 'province-buys-hotels',
     },
     {
       id: 'woodwards-rebuilt',
-      kicker: '2006 to 2010',
+      kicker: '2003 to 2010',
       title: "Woodward's rebuilt",
       text: [
-        'In 2006 the store is demolished, all but its oldest corner. In 2010 the block reopens: two towers of market condominiums, shops, a university arts school and social housing.',
-        'The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are.',
+        'The City buys the site from the Province in 2003. In 2006 the store is demolished, all but its oldest corner. In 2010 the block reopens: two towers of market condominiums, Simon Fraser University\'s arts school and social housing.',
+        'The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are; 125 of them are single rooms at the welfare shelter rate, in a building of their own.',
       ],
       view: { lon: -123.1079, lat: 49.2829, dist: 640, theta: SOUTH - 0.45, phi: 1.08 },
       sites: ['woodwards-rebuilt'],
@@ -124,8 +125,8 @@ export const chapterSeven: MapChapter = {
       clear: { old: woodwardsStore(), then: woodwardsNew, fill: DARK, at: 3000, ms: 3200 },
       stat: { value: '200 of 736', label: 'homes are non-market; the squat demanded all of them', after: 9500 },
       context: context(
-        `Checked 20 November 2026: the count of homes is The Tyee's (25 February 2015): 536 market condominiums and 200 below-market units, 125 of them single rooms at the shelter rate and 75 with rent geared to income. An earlier version said about a fifth, CBC's figure, which may be measured differently. The dark store that comes down is Woodward's as it had grown to stand: the block from Hastings to Cordova, and from Abbott west to the older buildings at the Cambie end, at the height of its surviving corner; neither is from a plan of the store. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The dark "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm. The dates and the developer's selection are as CBC News gave them in 2022.`,
-        'cbc-woodsquat-2022',
+        `Checked 20 November 2026 and again on 6 December. The Tyee (25 February 2015) gives the City's purchase of the site from the Province in 2003, the opening in 2010 and the homes: 536 market condominiums and 200 below-market units, 125 of them beds at a flat $375 a month, the welfare shelter rate, in a separate building run by the Portland Hotel Society, and 75 with rent geared to income on their own floors of the market towers. An earlier version said about a fifth, CBC's figure, which may be measured differently. Simon Fraser University's page on the building's history gives the purchase, the store's closing in 1993, and its School for the Contemporary Arts moving in in January 2010. The demolition in 2006 with the oldest corner kept is not on either page: accounts found in a search give 30 September 2006 and the part of 1903 to 1908 kept, but none of them meets this project's bar, so it is unconfirmed. The Tyee says the squat was to demand more social housing; that the squatters demanded all of it is from the account behind the Woodsquat card, and is kept so the two cards agree. Shops on the block are not on the pages read and are left out. The dark store that comes down is Woodward's as it had grown to stand: the block from Hastings to Cordova, and from Abbott west to the older buildings at the Cambie end, at the height of its surviving corner; neither is from a plan of the store. What rises is the redevelopment from the roof parts of the City's 2009 footprints at their LiDAR heights, surveyed a year before it opened: the two towers, about 120 m and 96 m, and the lower buildings along Hastings. The oldest corner of the store, at Hastings and Abbott, was kept and built into it: it is taken to be the building the City's footprints draw on that corner, and stands while the rest comes down. The dark "W" is drawn as a type over that corner, a letter of about 5 m on a lattice tower of about 20 m, neither measured, and placed on the corner's roof by judgement; the W there today is understood to be a replica made for the reopening, which the sources read do not confirm.`,
+        'tyee-woodwards-2015',
       ),
       eventId: 'olympics-woodwards',
     },
@@ -134,10 +135,10 @@ export const chapterSeven: MapChapter = {
       kicker: 'March 2014',
       title: 'The Downtown Eastside Plan',
       text: [
-        'Council adopts the Downtown Eastside Plan in March 2014. It calls for replacing 4,500 SRO rooms with self-contained units over thirty years.',
-        'Until they are replaced, the rooms are still the housing.',
+        'Council adopts the Downtown Eastside Plan in March 2014. It calls for replacing 4,500 SRO rooms with self-contained homes over thirty years.',
+        'It counts a building as social housing if a third of its homes rent at the welfare shelter rate.',
       ],
-      view: { lon: -123.1000, lat: 49.2816, dist: 2000, theta: SOUTH, phi: 0.77 },
+      view: { lon: -123.0930, lat: 49.2770, dist: 5200, theta: SOUTH, phi: 0.8 },   // the whole plan area, east to Clark Drive
       sites: [],
       ...base,
       faint: backdrop(2014),
@@ -145,8 +146,9 @@ export const chapterSeven: MapChapter = {
       stat: { value: '4,500', label: 'SRO rooms to be replaced over thirty years', after: 8000 },
       growth: { from: 2014, to: 2014, buildings: city(2014) },
       context: context(
-        `Checked 20 November 2026: the City's reports refuse automated reading. Summaries of them give 4,500 rooms over thirty years in the 2015 survey and 5,000 in the 2020 report; neither was read. The plan's boundary and sub-areas are not drawn: they are not yet read into the project. Today's SRO buildings standing by 2014 turn red outward from Main and Hastings; they are not a list of the 4,500 rooms, which the plan counts across the stock.`,
+        `Checked 20 November 2026 and again on 6 December. The City's reports refuse automated reading, so their words are taken from search excerpts of them, not from the documents read whole: the council report of July 2015 gives the plan's adoption on 15 March 2014, and the report of May 2016 and the 2015 survey give its goal of "replacing 4,500 SRO rooms with safe, secure and self-contained dwelling units over a 30-year period". A separate target, 4,400 new social housing units inside the area over thirty years, is not the 4,500 rooms to be replaced. The definition of social housing is as The Mainlander (17 March 2014) quotes the amendment council passed in the hearing: rental housing in which at least one third of the homes go to people on income assistance or on the old age pension with its supplement, at no more than the shelter component of income assistance; the Mainlander writes against the plan, and the plan's own text has not been read. The outline is the plan's area as the City drew it in 2013 (chapter 5); outside it the ground is paled. Its sub-areas are not drawn. Today's SRO buildings standing by 2014 turn red outward from Main and Hastings; they are not a list of the 4,500 rooms, which the plan counts across the stock.`,
         'cov-report-2016',
+        { outlines: [dtesPlanArea.ring as [number, number][]], veilOutside: true },
       ),
       eventId: 'dtes-plan',
     },
@@ -156,7 +158,7 @@ export const chapterSeven: MapChapter = {
       title: 'A second emergency',
       text: [
         'A toxic drug supply is killing people across the province. In April 2016 the provincial health officer and the health minister declare a public health emergency over opioid overdoses.',
-        'It is the second public health emergency in twenty years to fall hardest on these blocks.',
+        'In the Vancouver region, a third of the deaths in 2016 and 2017 happen in SRO, social or supportive housing; elsewhere in the province, 9 per cent at most.',
       ],
       view: { lon: -123.1000, lat: 49.2814, dist: 1500, theta: SOUTH, phi: 0.78 },
       sites: ['overdose'],
@@ -164,10 +166,11 @@ export const chapterSeven: MapChapter = {
       faint: backdrop(2016),
       // the same spreading mark as the emergency of 1997, from the same corner
       highlight: { from: corner.mainHastings, ms: 6000 },
+      stat: { value: '33%', label: 'of overdose deaths in the Vancouver region in 2016 and 2017 happened in SRO, social or supportive housing', after: 7000 },
       growth: { from: 2016, to: 2016, buildings: city(2016) },
       context: context(
-        `The ring is a label over the blocks around Main and Hastings, not a boundary: the emergency was declared for all of British Columbia. That it fell hardest on these blocks is the chapter's reading, after the health emergency of 1997; no figure for the neighbourhood is given here, and the hotels are red as where the rooms are, not as a map of deaths.`,
-        'bc-gov-overdose-2016',
+        `Checked 6 December 2026. The declaration is from the Province's bulletin of 18 August 2016: in April 2016 the provincial health officer, Dr. Perry Kendall, and the health minister, Terry Lake, declared a public health emergency in response to the opioid overdose crisis; it gives no day. The figures are the BC Coroners Service's study of 27 September 2018, of 872 completed investigations of illicit drug deaths in 2016 and 2017 (35 per cent of the suspected overdose deaths then): in the Vancouver Coastal Health region, 33 per cent of the deaths occurred in social, supportive or SRO housing and 45 per cent in private residences, against 65 to 74 per cent in private residences in the other health authorities, the next highest share in social, supportive or SRO housing being 9 per cent, in Island and Northern Health (PDF p. 18); 30 per cent of those who died in Vancouver Coastal lived in such housing, against 3 to 10 per cent elsewhere (PDF p. 10). The study counts SRO hotels together with social and supportive housing, and Vancouver Coastal Health is a region far larger than these blocks, so the figure is not a count for the hotels on the map. The ring is a label over the blocks around Main and Hastings, not a boundary: the emergency was declared for all of British Columbia. The hotels are red as where the rooms are, not as a map of deaths.`,
+        'bccs-drug-deaths-2018',
       ),
       eventId: 'overdose-emergency',
     },
@@ -223,8 +226,8 @@ export const chapterSeven: MapChapter = {
       kicker: '5 April 2023',
       title: 'The tents on Hastings',
       text: [
-        'With rooms closed, burned and too dear, people are living in tents along East Hastings. More than a hundred tents line the street.',
-        `On 5 April 2023 City crews, with police, begin removing the tents and structures still there, about 80 by the City's count, block by block. Shelters say they are overwhelmed.`,
+        'People are living in tents along East Hastings: more than a hundred line the street. The City points to more than 400 fires on the street in eight months.',
+        `On 5 April 2023 City crews, with police, begin removing the tents and structures still there, about 80 by the City's count, block by block. By evening six people have taken the shelter offered; advocates say there is nowhere else to go.`,
       ],
       view: { lon: -123.1006, lat: 49.2814, dist: 620, theta: SOUTH, phi: 0.62 },
       sites: ['encampment'],
@@ -234,7 +237,7 @@ export const chapterSeven: MapChapter = {
       scatter: { from: along(columbiaHastings, corner.mainHastings, 24), count: 80, away: [-123.0999, 49.2813], reach: [300, 900], ms: 10000, delay: 4500, standing: true },
       stat: { value: '≈ 80', label: 'tents and structures left to remove on 5 April 2023', after: 9000 },
       context: context(
-        `Checked 20 November 2026: the card now follows the Global News page cited: more than 100 tents, about 80 tents and structures remaining by the City's count on 5 April, removed block by block from Columbia toward Main with police. An earlier version gave 180 structures at the peak, 94 taken down over two days and about a hundred police; none of those is on the page. The grey dots stand along the street before they leave. Each grey dot is one of the 94 structures the City says its crews took down, leaving East Hastings between Columbia and Main streets, the block Global News reports cleared on the first day; the Globe and Mail gives the stretch as Main to Abbott, and the next day police closed Main to Gore. Their places along the street and where the people went are illustrative. The figures (180 structures at the peak, 94 removed) are the City's, as CBC News reported them, read in summary; the City and police gave falling assaults and fires as their reasons, and residents and advocates said the removal did more harm than good. That people were in tents because rooms were closed, burned or too dear is the chapter's argument, not the sources' wording. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
+        `Checked 20 November and again on 6 December 2026, against Global News (Amy Judd, 5 April 2023, with files from The Canadian Press); everything on the card is from that page. City staff, with police officers, moved in on the morning of Wednesday 5 April to remove the remaining tents and structures, about 80 by the City's count; a caption on the page gives more than 100 tents lining the street, and the page does not reconcile the two. That the crews worked between Columbia and Main, block by block, is from a reporter's post on the page; the street was closed between Main and Columbia for most of the day. The City cited a steady deterioration in public safety and more than 400 outdoor fires on East Hastings in the previous eight months, after the fire chief's order of July 2022 to remove structures beside buildings; the police cited rising assaults in the encampment. By 5 p.m. six people from the encampment had asked for shelter and been given it, by the City's account; advocates from Stop the Sweeps and VANDU said there was nowhere for people to go and called for a moratorium until there is housing. The page does not mention the SRO hotels. Earlier versions gave 180 structures at the peak, 94 removed, about a hundred police, a stretch from Main to Abbott and shelters overwhelmed; none of those is on the page read, and they are taken out. The grey dots are the City's 80 tents and structures, standing along East Hastings between Columbia and Main before they leave; their places and where the people went are illustrative. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
         'global-decampment-2023',
       ),
       eventId: 'hastings-decampment',

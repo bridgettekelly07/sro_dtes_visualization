@@ -124,7 +124,7 @@ export const chapters: Chapter[] = [
       draft('carnegie-library', 1903, 'Carnegie Library opens', 'The Carnegie building at Main and Hastings opens as the city\'s main library.', 'municipal', 'none', [], {
         verified: true,
         citations: [
-          { sourceId: 'vhf-carnegie' },
+          { sourceId: 'crhp-carnegie', note: 'The Carnegie Library at Main and Hastings, built 1901-03.' },
         ],
       }),
       draft('woodwards-opens', 1903, 'Woodward\'s opens on Hastings', 'Woodward\'s department store is established at Hastings and Abbott and becomes one of the city\'s main retail destinations, anchoring Hastings Street.', 'market', 'none', [], {
@@ -146,16 +146,16 @@ export const chapters: Chapter[] = [
     id: 'neighbours-and-exclusion',
     index: 3,
     title: 'Neighbours and exclusion',
-    period: { start: 1907, end: 1942 },
+    period: { start: 1907, end: 1949 },
     summary:
-      'Chinatown, Paueru Gai and Hogan\'s Alley grow alongside the hotel district under racist law and violence, while the Depression fills the area with unemployed men.',
+      'Chinatown, Paueru Gai and Hogan\'s Alley grow on the same streets as the hotels, under racist law and violence, while the Depression fills the area with unemployed men.',
     sroThread:
       'Rooms shift from seasonal workers to the long-term unemployed and the aging. Short stays become permanent ones.',
     // Narrative only. Play starts in chapter 4, when the planning department exists.
     office: null,
     factions: [],
     body: [
-      { text: 'The hotel district shares its streets with Chinatown, with Paueru Gai, the Japanese Canadian neighbourhood along Powell Street, and with Hogan\'s Alley, the city\'s Black community. On 7 September 1907 a mob of white rioters attacks Chinatown, damaging nearly every building, then marches on Powell Street, where residents resist.' },
+      { text: 'The hotels stand among three neighbourhoods: Chinatown, Paueru Gai, the Japanese Canadian neighbourhood along Powell Street, and Hogan\'s Alley, the city\'s Black community. On 7 September 1907 a mob of white rioters attacks Chinatown, damaging nearly every building, then marches on Powell Street, where residents resist.' },
       { text: 'Law follows violence. The Chinese Immigration Act of 1 July 1923 bans virtually all Chinese immigration until its repeal in 1947. It separates families and leaves a "bachelor society" of men living alone.' },
       { text: 'The Depression fills the area with unemployed men. In April 1935 about 1,500 strike from the federal relief camps and gather in Vancouver. After two months of protest, more than 1,000 leave on 3 June atop freight cars, bound for Ottawa.' },
       { text: 'In 1938 unemployed protesters occupy public buildings in the city and are removed by force.', needsSource: true },
@@ -191,13 +191,23 @@ export const chapters: Chapter[] = [
           { sourceId: 'nikkei-museum' },
         ],
       }),
+      // Draft, added 4 December 2026 to close the gap between 1942 and 1950; wording to be refined.
+      draft('dispossession-1943', 1943, 'Japanese Canadians dispossessed', 'The Custodian of Enemy Property holds the homes, shops and boats of the Japanese Canadians removed from the coast. An order-in-council of 23 January 1943 permits their forced sale, and they are sold, usually for a fraction of their value. No one may return to the coast until 1 April 1949; only a small trickle does, and Powell Street is not resettled.', 'federal', 'none', [], {
+        endYear: 1949,
+        verified: true,
+        citations: [
+          { sourceId: 'tce-internment', locator: '"Dispossession and Detention"; "Dispersal and Deportation"', note: 'Read 4 December 2026: the order-in-council of 23 January 1943 permitting forced sales, the boats sold by the authorities, the proceeds used to pay for the confinement, and the return barred until 1 April 1949.' },
+          { sourceId: 'roy-recreation-2008', locator: '"The Return to the Coast, 1945-1960s"', note: 'Read 4 December 2026: houses and shops sold usually for a fraction of their value, Powell Street largely empty through the war, a small trickle of returnees, and the movement back to Powell Street ending about 1954.' },
+          { sourceId: 'loi-historical-overview', note: 'Read 4 December 2026: sold despite earlier government promises to the contrary. That the sales were made without the owners\' consent is how Landscapes of Injustice research describes them in search results; the page where it says so was not read.' },
+        ],
+      }),
     ],
   },
   {
     id: 'centre-moves-west',
     index: 4,
     title: 'The centre moves west',
-    period: { start: 1950, end: 1972 },
+    period: { start: 1945, end: 1972 },
     summary:
       'Transit, institutions and retail leave for the new downtown. The area is labelled "Skid Road" and targeted for clearance and a freeway.',
     sroThread:
@@ -206,18 +216,28 @@ export const chapters: Chapter[] = [
     factions: factions('owners', 'council', 'province', 'merchants', 'health'),
     layers: layers('rail-and-streetcar', 'sro-buildings', 'urban-renewal'),
     events: [
+      // Draft, added 4 December 2026 to close the gap between 1942 and 1950: a gradual shift, not an event, and not yet verified.
+      draft('rooms-become-homes', 1945, 'The hotels become long-term homes', 'Through the 1940s the hotels built for men passing through become places to stay. The war brings shipyard and munitions workers to the city; after it, as the resource industries need fewer seasonal men, veterans and pensioners age in place in the rooms.', 'market', 'none', [], {
+        endYear: 1955,
+        citations: [
+          { sourceId: 'masuda-abandoning-sro', locator: '"Bylaw Enforcement and the Cordon Sanitaire, 1914-1969"', note: 'Read 4 December 2026. Supports the aging in place of war veterans, pensioners and others left behind in the postwar economy, and that the district was no longer a haven for resource workers. It gives no dates within the postwar years.' },
+          { sourceId: 'pollon-saving-skid-row', note: 'Read 4 December 2026. Supports who lived in the hotels by the 1940s, and the men too old to go back to work who moved in for good.' },
+          { sourceId: 'tyee-paulsen-2007', note: 'Supports loggers, miners and seamen retiring into the hotels.' },
+          { sourceId: 'roy-recreation-2008', note: 'Supports a great influx of munitions and shipyard workers to Vancouver during the war. Not confirmed: that those workers filled the hotels and rooming houses of this district (the same passage says Powell Street stayed largely empty), and that falling seasonal work in logging, fishing and mining is what kept the men in the rooms.' },
+        ],
+      }),
       draft('streetcars-end', 1955, 'Streetcar service ends', 'The last streetcar in regular service runs on 22 April 1955.', 'market', 'none', [], {
         verified: true,
         citations: [
           { sourceId: 'translink-buzzer-2017' },
         ],
       }),
-      draft('library-moves', 1957, 'Main library leaves Main and Hastings', 'A new central library is built on Burrard Street and the Carnegie stops being the main branch. The building serves as the Vancouver Museum until 1968, then stands empty.', 'municipal', 'decide', [], {
+      draft('library-moves', 1957, 'Main library leaves Main and Hastings', 'A new central library opens at 750 Burrard Street on 1 November 1957 and the Carnegie stops being the main library. The Vancouver Museum, on its top floor since 1905, moves to Kitsilano Point in 1968.', 'municipal', 'decide', [], {
         verified: true,
         historicalChoiceVerified: true,
         citations: [
-          { sourceId: 'cov-carnegie-page', locator: '"History of Carnegie"' },
-          { sourceId: 'vhf-carnegie' },
+          { sourceId: 'vpl-central-story' },
+          { sourceId: 'crhp-carnegie', locator: 'Heritage value' },
         ],
       }),
       draft('interurban-closes', 1958, 'Interurban service ends', 'BC Electric interurban passenger service ends in 1958.', 'market', 'none', [], {
@@ -229,24 +249,28 @@ export const chapters: Chapter[] = [
       draft('strathcona-clearance', 1958, 'Strathcona urban renewal', 'Blocks of housing are expropriated and demolished for public housing projects. By 1967, 15 Strathcona blocks have been cleared.', 'municipal', 'decide', [], {
         endYear: 1968,
         citations: [
-          { sourceId: 'vhf-chan-house', note: 'Confirms the 15 blocks by 1967. The 1958 start and the 1968 end are not yet confirmed.' },
+          { sourceId: 'vhf-chan-house', note: 'Confirms the 15 blocks demolished for public housing by 1967.' },
+          { sourceId: 'sra-strathcona-history', note: 'Gives 1958 for the East End being targeted for urban renewal, and Phase One from 1960. The 1968 end is not yet confirmed.' },
           { sourceId: 'anderson-chinatown' },
           { sourceId: 'hasson-ley' },
           { sourceId: 'opening-doors' },
         ],
       }),
-      draft('freeway-fight', 1967, 'Freeway fight', 'A freeway through Strathcona and Chinatown is announced in 1967. Residents led by Mary Lee Chan form the Strathcona Property Owners and Tenants Association, win a federal freeze on urban renewal funds and stop the plan.', 'municipal', 'decide', [], {
+      draft('freeway-fight', 1967, 'Freeway fight', 'Council approves an elevated freeway down Carrall Street through Chinatown on 18 October 1967 and, after protest from Chinatown and across the city, rescinds it on 10 January 1968. Later in 1968 Strathcona residents led by Mary Lee Chan form the Strathcona Property Owners and Tenants Association, win over the federal housing minister, who freezes urban renewal funds, and stop the clearance.', 'municipal', 'decide', [], {
         verified: true,
         citations: [
+          { sourceId: 'mackie-viaduct-1972', note: 'The approval, the protests and the rescinding.' },
+          { sourceId: 'knowbc-strathcona-protest', note: 'SPOTA formed in November 1968, and the freeze after it.' },
           { sourceId: 'vhf-chan-house' },
           { sourceId: 'tce-hogans-alley' },
           { sourceId: 'hasson-ley' },
         ],
       }),
-      draft('viaducts', 1967, 'Viaducts built over Hogan\'s Alley', 'Beginning in 1967 the City levels the western half of Hogan\'s Alley to build the Georgia and Dunsmuir viaducts, the first stage of the freeway. Community opposition stops the remaining stages.', 'municipal', 'decide', [], {
+      draft('viaducts', 1970, 'Viaducts built over Hogan\'s Alley', 'Houses and businesses on Union, Prior and Main, including most of Hogan\'s Alley, are demolished for the Georgia and Dunsmuir viaducts, the first stage of the freeway. Construction begins in 1970; the viaducts open on 28 June 1971 and 9 January 1972. Community opposition stops the remaining stages.', 'municipal', 'decide', [], {
         verified: true,
         citations: [
-          { sourceId: 'tce-hogans-alley', note: 'This event was first drafted as the 1972 opening, which is not yet confirmed.' },
+          { sourceId: 'mackie-viaduct-1972', note: 'The demolitions for the approaches, construction from 1970, and the two openings. When the demolition began is not given.' },
+          { sourceId: 'tce-hogans-alley' },
           { sourceId: 'compton-canaan' },
         ],
       }),
@@ -266,24 +290,44 @@ export const chapters: Chapter[] = [
     factions: factions('tenants', 'owners', 'council', 'province', 'merchants', 'health'),
     layers: layers('sro-buildings', 'services', 'evictions-and-closures'),
     events: [
-      draft('dera-founded', 1973, 'DERA founded', 'The Downtown Eastside Residents Association forms and gives the neighbourhood its name.', 'civil', 'respond', ['hasson-ley']),
-      draft('fire-bylaw-enforcement', 1974, 'Fire by-law enforcement closes hotels', 'The City begins upgrading hotels under the Fire By-law in mid-1974, starting with Downtown Eastside buildings of more than 20 rooms. Most comply, but enforcement contributes to the closure, conversion or demolition of an estimated 2,300 rental units by 1976.', 'municipal', 'decide', [], {
+      draft('dera-founded', 1973, 'DERA founded', 'Bruce Eriksen and a handful of others form the Downtown Eastside Residents Association, with the support of the City\'s Social Planning Department. Its members must live in the neighbourhood, and its first act is to name the area, long known as Skid Road, the Downtown Eastside.', 'civil', 'respond', [], {
+        verified: true,
+        citations: [
+          { sourceId: 'davis-1973', note: 'Jim Green\'s account, from The Greater Vancouver Book (1997), as quoted.' },
+          { sourceId: 'hasson-ley' },
+        ],
+      }),
+      draft('fire-bylaw-enforcement', 1974, 'Fire by-law enforcement closes hotels', 'After hotel fires in 1971 and 1972, Council makes the downtown hotels meet new fire requirements. The City begins upgrading hotels under the Fire By-law in mid-1974, starting with Downtown Eastside buildings of more than 20 rooms. Most comply, but by-law enforcement contributes to the closure, conversion or demolition of an estimated 2,300 rental units in the downtown peninsula and Strathcona by 1976.', 'municipal', 'decide', [], {
         endYear: 1976,
         verified: true,
-        citations: [{ sourceId: 'cov-survey-2007', locator: 'PDF pp. 57-58 (Appendix E)', note: 'The 2,300 figure is a 1977 City Planning estimate for the downtown peninsula and Strathcona.' }],
+        citations: [
+          { sourceId: 'cov-survey-2007', locator: 'PDF p. 58, report p. 49 (Appendix E)', note: 'Read 6 December 2026. The mid-1974 start with buildings of more than 20 rooms, most brought into compliance, and the 2,300 units: a 1977 City Planning estimate of what by-law enforcement as a whole influenced in the downtown peninsula and Strathcona, 1974 to 1976.' },
+          { sourceId: 'cov-survey-2007', locator: 'Table F1, report p. 51', note: 'SRO rooms in the Downtown Eastside, Chinatown, Gastown and Strathcona on 1 January: 8,491 in 1974, 7,503 in 1977, a net loss of 988.' },
+          { sourceId: 'cov-sprinkler-1995', note: 'The hotel fires of 1971 and 1972 and the retroactive requirements, sprinklers the main one, that followed.' },
+          { sourceId: 'davis-1973', note: 'The forty fire deaths of 1973, the worst year in the city\'s history, partly for want of sprinklers in hotels and rooming houses (fire department historian Alex Matches, as quoted).' },
+          { sourceId: 'masuda-abandoning-sro', locator: '"Adding Carrots to Sticks, 1970-1978"', note: 'The residents\' association\'s pressure on the Lodging House By-law, and its criticism of weak fines.' },
+        ],
       }),
-      draft('carnegie-centre', 1980, 'Carnegie Community Centre opens', 'The residents\' association proposes turning the empty building into a community centre with a library. Council approves in 1978 and the centre opens on 20 January 1980.', 'municipal', 'decide', [], {
+      draft('carnegie-centre', 1980, 'Carnegie Community Centre opens', 'Empty since the museum closed in 1968, saved from demolition by heritage status in 1972 and unsold in 1974, the building is proposed by the residents\' association as a community centre with a library. Council approves in 1978, with $1.2 million, and the centre opens on 20 January 1980.', 'municipal', 'decide', [], {
         verified: true,
         historicalChoiceVerified: true,
         citations: [
-          { sourceId: 'cov-carnegie-page', locator: '"History of Carnegie"' },
-          { sourceId: 'vhf-carnegie' },
+          { sourceId: 'cov-carnegie-booklet-2020', locator: 'pp. 6-9', note: 'Read 6 December 2026. The 1968 closing, the years empty, the association\'s proposal, the 1978 approval and the reopening on 20 January 1980.' },
+          { sourceId: 'crhp-carnegie', note: 'The rehabilitation as the Carnegie Centre, 1978-80.' },
         ],
       }),
-      draft('expo-evictions', 1986, 'Expo 86 evictions', 'Long-term hotel tenants are evicted so rooms can be rented to tourists. An estimated 700 to 1,000 residents are displaced, mainly in February and March 1986. Almost all the hotels return to residential use within a year.', 'provincial', 'respond', [], {
+      draft('skytrain-opens', 1985, 'SkyTrain opens', 'Built for Expo 86, the SkyTrain opens on 11 December 1985 from Waterfront to New Westminster, about 22 km with 15 stations; paid service begins on 3 January 1986. Its Main Street station stands under a kilometre south of the hotels. The new Cambie Bridge opens three days before it.', 'provincial', 'none', [], {
         verified: true,
         citations: [
-          { sourceId: 'cov-survey-2007', locator: 'PDF p. 59 (Appendix E)', note: 'The City report gives the estimate by citing Olds (1989); it says the number of rooms converted could not be established.' },
+          { sourceId: 'translink-skytrain-30-2015', note: 'Read 6 December 2026. The opening date, the free rides and paid service from 3 January 1986, the length and stations, and the line as a legacy of Expo 86.' },
+          { sourceId: 'cva-pam-1985-72', note: 'The Cambie Bridge\'s official opening on 8 December 1985.' },
+        ],
+      }),
+      draft('expo-evictions', 1986, 'Expo 86 evictions', 'Long-term hotel tenants are evicted so rooms can be rented to tourists. An estimated 700 to 1,000 residents are displaced, mainly in February and March 1986. Almost all the hotels return to residential use within a year. Foreseeing losses, the City had set up an Expo Housing program in 1984, which provided at least eight non-market projects with over 700 units.', 'provincial', 'respond', [], {
+        verified: true,
+        citations: [
+          { sourceId: 'cov-survey-2007', locator: 'PDF p. 59 (Appendix E)', note: 'Read 6 December 2026. The City report gives the estimate by citing Olds (1989); it says the number of rooms converted could not be established, that the impact on residents may have been severe, and describes the Expo Housing program of 1984.' },
+          { sourceId: 'olds-1989', note: 'The estimate\'s origin, as the City report cites it; unread here.' },
           { sourceId: 'olds-expo' },
         ],
       }),
@@ -302,10 +346,11 @@ export const chapters: Chapter[] = [
     factions: factions('tenants', 'owners', 'council', 'province', 'merchants', 'health'),
     layers: layers('sro-buildings', 'services', 'evictions-and-closures'),
     events: [
-      draft('memorial-march', 1992, 'First Women\'s Memorial March', 'After the murder of Cheryl Ann Joe, her family and neighbours gather on 14 February 1992. The memorial becomes an annual march honouring missing and murdered Indigenous women and girls.', 'civil', 'respond', [], {
+      draft('memorial-march', 1992, 'First Women\'s Memorial March', 'After the murder of Cheryl Ann Joe, 26, of the shíshálh Nation, on 20 January 1992, her mother Linda and several dozen others gather on 14 February where she was found. The memorial becomes an annual march honouring missing and murdered Indigenous women and girls, walked by up to 7,000 people.', 'civil', 'respond', [], {
         verified: true,
         citations: [
-          { sourceId: 'tce-memorial-march' },
+          { sourceId: 'tce-memorial-march', note: 'Read 6 December 2026.' },
+          { sourceId: 'wmm-notice-2023', note: 'The places the march keeps in recent years.' },
           { sourceId: 'red-women-rising' },
           { sourceId: 'forsaken' },
         ],
@@ -318,9 +363,11 @@ export const chapters: Chapter[] = [
           { sourceId: 'hv-woodwards-2005' },
         ],
       }),
-      draft('health-emergency-1997', 1997, 'Public health emergency declared', 'The Vancouver/Richmond Health Board declares a public health emergency over the surge in HIV infection among people who inject drugs.', 'provincial', 'respond', [], {
+      draft('health-emergency-1997', 1997, 'Public health emergency declared', 'After Downtown Eastside residents press it through the summer, the Vancouver/Richmond Health Board declares a public health emergency on 25 September 1997 over the surge in HIV infection in the neighbourhood.', 'provincial', 'respond', [], {
+        verified: true,
         citations: [
-          { sourceId: 'tyee-insite-2006', note: 'Confirms the declaration and ties it to the 1996-1997 infection rate, but does not give the year it was declared.' },
+          { sourceId: 'straight-emergency-1997', note: 'Read 6 December 2026. The date of the declaration, and Bud Osborn and Ann Livingston pressing the board.' },
+          { sourceId: 'tyee-insite-2006', note: 'Read 6 December 2026. Names the board and ties the declaration to the 19 per cent incidence of 1996-1997; gives no date.' },
           { sourceId: 'thousand-dreams' },
         ],
       }),
@@ -329,7 +376,7 @@ export const chapters: Chapter[] = [
           { sourceId: 'thousand-dreams', note: 'Online sources disagree on the founding year: some give 1997, others 1998.' },
         ],
       }),
-      draft('woodsquat', 2002, 'Woodward\'s squat', 'On 14 September 2002 housing activists occupy the empty Woodward\'s building, demanding social housing. Six days in, police arrest 54 squatters; a tent city on the sidewalk outside lasts until 12 December, when its residents accept hotel rooms.', 'civil', 'respond', ['blomley-unsettling', 'cbc-woodsquat-2022', 'cag-woodsquat']),
+      draft('woodsquat', 2002, 'Woodward\'s squat', 'On 14 September 2002 the Anti-Poverty Committee and neighbourhood residents occupy the empty Woodward\'s building, demanding that all of it become social housing. Six days in, police arrest 54 squatters; a tent city on the sidewalk outside lasts until 12 December, when its residents accept hotel rooms.', 'civil', 'respond', ['blomley-unsettling', 'cbc-woodsquat-2022', 'cag-woodsquat', 'cov-woodwards-2003']),
       draft('insite', 2003, 'Insite opens', 'Insite, the first legal supervised drug injection site in North America, opens in September 2003.', 'provincial', 'respond', [], {
         verified: true,
         citations: [
@@ -337,10 +384,10 @@ export const chapters: Chapter[] = [
           { sourceId: 'thousand-dreams' },
         ],
       }),
-      draft('sra-bylaw', 2003, 'Single Room Accommodation By-law', 'The City enacts the Single Room Accommodation By-law, regulating the conversion and demolition of rooms under 320 square feet in rooming houses and residential hotels in the downtown core.', 'municipal', 'decide', [], {
+      draft('sra-bylaw', 2003, 'Single Room Accommodation By-law', 'In October 2003 the City enacts the Single Room Accommodation By-law, listing every rooming house and residential hotel in the Downtown Core, and non-market rooms under 320 square feet. Converting or demolishing a listed room now needs a permit from council.', 'municipal', 'decide', [], {
         verified: true,
         historicalChoiceVerified: true,
-        citations: [{ sourceId: 'cov-report-2020', locator: 'PDF p. 3' }, { sourceId: 'cov-sra-bylaw' }],
+        citations: [{ sourceId: 'cov-survey-2007', locator: 'PDF pp. 2, 15' }, { sourceId: 'cov-report-2020', locator: 'PDF p. 3' }, { sourceId: 'cov-sra-bylaw' }],
       }),
     ],
   },
@@ -350,29 +397,34 @@ export const chapters: Chapter[] = [
     title: 'Speculation and loss',
     period: { start: 2003, end: null },
     summary:
-      'Public purchases and private speculation pull the hotel stock in opposite directions while a toxic drug supply drives a second emergency.',
+      'Public purchases and private speculation pull the hotel stock in opposite directions while a toxic drug supply drives a second emergency. It ends with the rooms that remain today.',
     sroThread:
       'Rooms are lost to rent increases, conversion, closure orders and fire faster than replacement housing is built.',
     office: office('Planning, Urban Design and Sustainability'),
     factions: factions('tenants', 'owners', 'council', 'province', 'merchants', 'health'),
     layers: layers('sro-buildings', 'ownership', 'evictions-and-closures'),
     events: [
-      draft('province-buys-hotels', 2007, 'Province buys SRO hotels', 'The Province buys nine SRO hotels and one apartment building, 595 units in all, in early 2007. By 2011 BC Housing has bought and renovated 13 hotels with about 900 rooms.', 'provincial', 'respond', [], {
+      draft('province-buys-hotels', 2007, 'Province buys SRO hotels', 'In April 2007 the Province buys ten buildings in the Downtown Core, nine SRO hotels and one rental apartment building, 595 units in all. By its later count it bought 13 buildings that year, which hold about 855 units of supportive housing once renovated.', 'provincial', 'respond', [], {
         verified: true,
         citations: [
-          { sourceId: 'cov-survey-2007', locator: 'PDF pp. 4, 29' },
-          { sourceId: 'cov-report-2020', locator: 'PDF p. 5' },
+          { sourceId: 'cov-survey-2007', locator: 'PDF pp. 4, 27, 29' },
+          { sourceId: 'sullivan-bulletin-2007' },
+          { sourceId: 'bc-gov-sro-renewal-2017' },
         ],
       }),
-      draft('olympics-woodwards', 2010, 'Winter Olympics and the Woodward\'s redevelopment', 'A mixed-income tower opens on the Woodward\'s site as the city hosts the Games.', 'municipal', 'decide', ['blomley-unsettling', 'ccap-hotel-reports']),
-      draft('dtes-plan', 2014, 'Downtown Eastside Plan adopted', 'Council adopts the Downtown Eastside Plan in March 2014. It calls for replacing 4,500 SRO rooms with self-contained units over 30 years.', 'municipal', 'decide', [], {
+      draft('olympics-woodwards', 2010, 'The Woodward\'s redevelopment opens', 'The Woodward\'s redevelopment opens in 2010, with 536 market condominiums and 200 below-market homes, 125 of them single rooms at the welfare shelter rate, and Simon Fraser University\'s School for the Contemporary Arts.', 'municipal', 'decide', [], {
         verified: true,
-        citations: [{ sourceId: 'cov-report-2016', locator: 'PDF pp. 2, 20' }, { sourceId: 'cov-dtes-plan' }],
+        citations: [{ sourceId: 'tyee-woodwards-2015' }, { sourceId: 'sfu-woodwards-history' }],
+      }),
+      draft('dtes-plan', 2014, 'Downtown Eastside Plan adopted', 'Council adopts the Downtown Eastside Plan on 15 March 2014. It calls for replacing 4,500 SRO rooms with self-contained homes over 30 years.', 'municipal', 'decide', [], {
+        verified: true,
+        citations: [{ sourceId: 'cov-report-2016', locator: 'PDF pp. 2, 20' }, { sourceId: 'mainlander-dtes-plan-2014' }, { sourceId: 'cov-dtes-plan' }],
       }),
       draft('overdose-emergency', 2016, 'Overdose public health emergency', 'In April 2016 the provincial health officer and the health minister declare a public health emergency in response to the opioid overdose crisis.', 'provincial', 'respond', [], {
         verified: true,
         citations: [
           { sourceId: 'bc-gov-overdose-2016' },
+          { sourceId: 'bccs-drug-deaths-2018', locator: 'PDF pp. 10, 18' },
           { sourceId: 'bc-coroners' },
         ],
       }),
@@ -386,22 +438,11 @@ export const chapters: Chapter[] = [
         ],
       }),
       draft('winters-fire', 2022, 'Winters Hotel fire', 'A fire destroys an SRO in Gastown and kills residents.', 'market', 'respond', ['ccap-hotel-reports']),
-      draft('hastings-decampment', 2023, 'Hastings Street decampment', 'The city and police remove the tent encampment along East Hastings.', 'municipal', 'decide', ['ccap-hotel-reports']),
+      draft('hastings-decampment', 2023, 'Hastings Street decampment', 'On 5 April 2023 City crews, with police, begin removing about 80 tents and structures along East Hastings Street, between Columbia and Main.', 'municipal', 'decide', [], {
+        verified: true,
+        citations: [{ sourceId: 'global-decampment-2023' }],
+      }),
     ],
-  },
-  {
-    id: 'rooms-today',
-    index: 8,
-    title: 'The rooms today',
-    period: { start: 2026, end: null },
-    summary:
-      'What remains of the stock: who owns it, what condition it is in and what it costs to live there.',
-    sroThread:
-      'The same buildings from chapter 2, more than a century on, are still the last housing before the street.',
-    office: office('Planning, Urban Design and Sustainability'),
-    factions: factions('tenants', 'owners', 'council', 'province', 'merchants', 'health'),
-    layers: layers('sro-buildings', 'ownership'),
-    events: [],
   },
 ]
 

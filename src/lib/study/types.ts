@@ -4,12 +4,19 @@ export const BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315] as const
 export const EVIDENCE_KINDS = ['read', 'seen', 'record', 'inferred'] as const
 export const WHERES = ['district', 'place', 'elsewhere', 'unknown'] as const
 export const SURENESS = ['high', 'medium', 'low'] as const
+/** What a thing added to the story is: a photograph, a map or plan, a document (a page, a clipping, a record), or a story someone tells. */
+export const KINDS = ['photograph', 'map', 'document', 'story'] as const
+export type Kind = (typeof KINDS)[number]
 
-/** What the page sends: the photograph, made smaller in the browser first. */
+const nullable = (schema: object) => ({ anyOf: [schema, { type: 'null' }] })
+
+/** What the page sends: an image (a photograph, a map, a page), made smaller in the browser first, or words (a story, a text from an archive). */
 export interface StudyRequest {
   /** The image, base64, with no data: prefix. */
-  image: string
-  mediaType: 'image/jpeg' | 'image/png' | 'image/webp'
+  image?: string
+  mediaType?: 'image/jpeg' | 'image/png' | 'image/webp'
+  /** Words in place of an image: a story the visitor tells, or a text they have copied out. */
+  text?: string
   /** What the visitor has of the archive's record, if anything: its caption, its reference, a link to it. */
   record?: string
 }
@@ -27,6 +34,14 @@ export interface ArchiveRecord {
 
 /** What the model is held to. It names a place from the project's list; it never gives coordinates. */
 export interface ModelReading {
+  /** What the thing is. */
+  kind: Kind
+  /** A short title for it, for the story's timeline. */
+  title: string
+  /** One or two sentences on what it adds to the story the map tells. */
+  adds: string
+  /** The id of the card of the story it belongs with; null where none fits. */
+  card: string | null
   evidence: { text: string; kind: (typeof EVIDENCE_KINDS)[number] }[]
   yearFrom: number | null
   yearTo: number | null
@@ -55,13 +70,16 @@ export interface StudyReply extends Omit<ModelReading, 'anchor'> {
   listed: number
 }
 
-const nullable = (schema: object) => ({ anyOf: [schema, { type: 'null' }] })
 /** The reading's shape, as JSON Schema (the form Claude takes it). */
 export const readingSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['evidence', 'archive', 'yearFrom', 'yearTo', 'yearNote', 'where', 'placeName', 'anchor', 'placeQuery', 'placeArea', 'bearing', 'caution', 'confidence'],
+  required: ['kind', 'title', 'adds', 'card', 'evidence', 'archive', 'yearFrom', 'yearTo', 'yearNote', 'where', 'placeName', 'anchor', 'placeQuery', 'placeArea', 'bearing', 'caution', 'confidence'],
   properties: {
+    kind: { type: 'string', enum: [...KINDS] },
+    title: { type: 'string' },
+    adds: { type: 'string' },
+    card: nullable({ type: 'string' }),
     evidence: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text', 'kind'], properties: { text: { type: 'string' }, kind: { type: 'string', enum: [...EVIDENCE_KINDS] } } } },
     yearFrom: nullable({ type: 'integer' }),
     yearTo: nullable({ type: 'integer' }),

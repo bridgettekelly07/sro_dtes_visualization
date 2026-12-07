@@ -73,7 +73,7 @@ export interface Stop {
    * `px` is the height of the letters on screen; `colour` defaults to white, for names on water.
    */
   /** Words laid on the ground. `later`: held back until the stop's growth has finished. */
-  lettering?: { text: string; at: [number, number]; px: number; colour?: string; tracking?: number; along?: [number, number][]; later?: boolean }[]
+  lettering?: { text: string; at: [number, number]; px: number; colour?: string; tracking?: number; along?: [number, number][]; later?: boolean; /** Metres the letters' feet stand to the left of the line they follow, whatever their size: to keep them clear of a track on that line. */ offset?: number; /** Stand the letters astride the line they follow, half above and half below, at any size: for a name down the middle of a street. */ centred?: boolean }[]
   /** Names the shoreline drawn at this stop, laid along it near `near`. */
   shoreLabel?: { text: string; near: [number, number] }
   /**
@@ -81,6 +81,10 @@ export interface Stop {
    * each a site id and model id as in `models`, in the order they rise.
    */
   rises?: [string, string, string?][]
+  /** How long the rise waits, in ms, after the card has arrived: for something that must come first (a canoe landing). */
+  risesAfter?: number
+  /** How long between one building starting to rise and the next, in ms, where they rise in order of distance (`risesFrom`). */
+  risesGap?: number
   /** The card's `models` as they stand once the rise is done: a building can change colour when another is up. */
   risesThen?: [string, string, string?][]
   /**
@@ -96,6 +100,8 @@ export interface Stop {
     delay?: number
     buildings: GrowthBuilding[]
     landAt?: [number, LandTime][]
+    /** A running count shown above the year: how many of the buildings filled with `fill` are up, and what to call them. */
+    tally?: { fill: string; label: string }
     /** Lines on the ground that appear once the count passes a year: roads and railways on new fill. */
     linesAt?: [number, { lines: number[][][]; width?: number; colour?: string; opacity?: number }[]][]
   }
@@ -123,7 +129,8 @@ export interface Stop {
    * The site marks in a sequence: each step's sites replace the last's at `after` ms once the camera has
    * settled, the old rings closing and the new ones opening.
    */
-  marksSequence?: { sites: string[]; after: number }[]
+  /** With `outline`, that step also brings the card's outlines (`context.outlines`) in: they fade up as its marks open, and are not drawn before. */
+  marksSequence?: { sites: string[]; after: number; outline?: boolean }[]
   /**
    * A clearance: `old` stand from the start (in `fill`), sink into the ground from `at` ms after the camera
    * settles over `ms`, and then `then` rise in their place over `ms`.
@@ -138,7 +145,9 @@ export interface Stop {
    */
   lay?: { site: string; model: string; fill?: string; ms?: number }[]
   /** A figure shown large over the map once the camera has settled, with what it counts beneath it. */
-  stat?: { value: string; label: string; after?: number }
+  /** A figure on a plate. With `count`, it counts through the years given, [label, value], over `ms`, the label of the
+   *  year shown above it, and `sub` appears under it once the count is done. */
+  stat?: { value: string; label: string; after?: number; count?: { steps: [string, number][]; ms: number }; sub?: string }
   /**
    * People leaving: `count` small figures, each starting at one of `from` (chosen in proportion to `weight`),
    * walk out `reach` metres in a direction away from `away` over `ms`, and go.
@@ -163,6 +172,14 @@ export interface Stop {
   marksAfterGrowth?: boolean
   /** Buildings drawn faintly, as context: the rest of the city, where it is a stand-in rather than a record. */
   faint?: GrowthBuilding[]
+  /** With `faint`: those buildings stand whole when the card arrives, and go faint this many ms after the camera settles. */
+  faintAfter?: number
+  /** With `faintAfter`: the buildings go faint one at a time over this many ms, rather than all at once. */
+  faintMs?: number
+  /** With `faintAfter`: once the last building has gone faint, the card's outline (`context.outlines`) fades away. */
+  outlineGoes?: boolean
+  /** With `outlineGoes`: the card's site tags, by id, that go when the outline does. */
+  outlineSites?: string[]
   /** Things that travel in as the stop arrives: a model from models.ts, moved from one [lon, lat] to another. */
   arrivals?: {
     model: string
@@ -183,12 +200,16 @@ export interface Stop {
     fill?: string
     /** The card's `models` as they stand once this has arrived: a building can change colour at its coming. */
     then?: [string, string, string?][]
+    /** Along a route with a track: once arrived, the track fades away, as rails taken up. */
+    lift?: boolean
+    /** Not drawn: only its timing is kept, for `then` and `lift`. */
+    unseen?: boolean
   }[]
   /**
    * Faint lines and names from a period map, laid on the ground to give the place its surroundings.
    * `note` says which map, of what date, and how it was put on the ground; it is shown in the card.
    */
-  context?: { lines: [number, number][][]; minor?: [number, number][][]; burnArea?: [number, number][]; burnFrom?: [number, number]; /** Where the streets draw themselves in from, nearest first; left out, they are simply there. */ streetsFrom?: [number, number]; /** Parcel outlines, drawn as the lightest lines. */ parcels?: number[][][]; /** Boundaries drawn as solid ink lines on the ground, such as a neighbourhood's. */ outlines?: number[][][]; /** Major roads and bridges, drawn as heavier solid lines. */ roads?: number[][][]; /** Street edges, already cut at the crossings into block outlines. */ streets?: number[][][]; /** Street centrelines to fill in white on the ground, each about 20 m wide (a chain). */ streetFill?: number[][][]; /** How the streets are drawn, where the faint default is too light. */ streetStyle?: { width?: number; colour?: string; opacity?: number }; names: { text: string; along: [number, number][] }[]; note: string; sourceId: string }
+  context?: { lines: [number, number][][]; minor?: [number, number][][]; burnArea?: [number, number][]; burnFrom?: [number, number]; /** Where the streets draw themselves in from, nearest first; left out, they are simply there. */ streetsFrom?: [number, number]; /** Parcel outlines, drawn as the lightest lines. */ parcels?: number[][][]; /** Boundaries drawn as solid ink lines on the ground, such as a neighbourhood's. */ outlines?: number[][][]; /** Veil the ground outside the first outline pale, so the area it bounds reads and the rest steps back. */ veilOutside?: boolean; /** Major roads and bridges, drawn as heavier solid lines. */ roads?: number[][][]; /** Street edges, already cut at the crossings into block outlines. */ streets?: number[][][]; /** Street centrelines to fill in white on the ground, each about 20 m wide (a chain). */ streetFill?: number[][][]; /** How the streets are drawn, where the faint default is too light. */ streetStyle?: { width?: number; colour?: string; opacity?: number }; names: { text: string; along: [number, number][] }[]; note: string; sourceId: string }
   /** Longer dashed lines along a route, by id. One marked `drawIn` is drawn from its first point to its last as the stop arrives. */
   routes?: string[]
   /** The event in chapters.ts this stop tells, for its sources. */
@@ -197,7 +218,7 @@ export interface Stop {
   sourceId?: string
 }
 
-export type LandTime = '1880s' | '1887' | '1900' | '1912' | '1917' | '1973' | '1986' | 'today'
+export type LandTime = '1880s' | '1885' | '1887' | '1900' | '1912' | '1917' | '1973' | '1986' | 'today'
 
 export interface GrowthBuilding {
   name: string
@@ -212,13 +233,27 @@ export interface GrowthBuilding {
   lon: number
   lat: number
   parts: { kind: 'prism'; x: number; y: number; ring: [number, number][]; h: number }[]
+  /** Parts that are not raised from a footprint (a landmark's dome, roofs and columns), shown once the building stands at full height. */
+  extra?: import('./models').Part[]
 }
 
 /**
  * Cards left out of the story for now: the ones about one particular hotel. Their data is kept (the chapters
  * still define them) so they can be put back by taking their ids off this list.
  */
-export const hiddenStops = new Set(['balmoral-regent', 'winters-fire', 'hotels-up-close'])
+export const hiddenStops = new Set([
+  'balmoral-regent', 'winters-fire', 'hotels-up-close',
+  // folded into other cards to shorten the story (6 December 2026): their content is on the card named
+  'woodwards-closes', // into Woodsquat
+  'insite', // into A public health emergency
+  'skytrain', // into A world's fair
+  'library', // into The trains and the library go
+  'freeway', // into The freeway and the viaducts
+  'saloon', // into Gastown (the town before the fire)
+  'travellers', // into The hotels go up
+  // set aside, complete and reviewed, as it does not bear on the hotels: it may be used as a demonstration
+  'memorial-march',
+])
 
 export interface MapChapter {
   chapterId: string
@@ -244,6 +279,8 @@ export interface Route {
   colour?: string
   /** With `colour`: drawn as a solid, heavier line in that colour, in place of dashes. */
   highlight?: boolean
+  /** With `colour`: the dashes are drawn in that colour. Without this (or `highlight`) a coloured route is still dashed in black. */
+  tinted?: boolean
   /** With `drawIn`: the card's site marks appear one by one, each as the line reaches the point on it nearest that site. */
   revealSites?: boolean
   /** With `drawIn`: how long the line takes to draw, in ms (3200 by default). */
@@ -252,6 +289,8 @@ export interface Route {
   undrawAfter?: number
   /** Drawn as a railway: two rails with ties across them, laid from the first point to the last when `drawIn`. */
   track?: boolean
+  /** With `track`: an electric railway running in the street. Two tracks side by side at about their real gauge and spacing, the rails set in the roadway with no ties showing. */
+  street?: boolean
   /** True once a source confirms the line ran here. */
   located: boolean
   basis: string
@@ -298,17 +337,6 @@ const millPhotos: Photo[] = [
     ref: 'Mi P41',
     recordUrl: record('hastings-sawmill-4'),
     sourceId: 'cva-mi-p41',
-  },
-  {
-    file: 'chapter-1/simson-cottage-1885_mi-p16.jpg',
-    title: 'The Simson cottage at Hastings Sawmill',
-    date: '1885',
-    alt: 'A cottage at the mill with a man seated outside, a woman in the doorway and two others nearby.',
-    note: 'Calvert Simson in a chair, his sister in the door, and the gardener and his son.',
-    credit: CVA,
-    ref: 'Mi P16',
-    recordUrl: record('simson-cottage-at-hastings-sawmill'),
-    sourceId: 'cva-mi-p16',
   },
   {
     file: 'chapter-1/hastings-sawmill-1886_mi-p19.jpg',
@@ -379,22 +407,11 @@ const canoeFrom: [number, number] = [granvillePlaces.landing[0] + 118 / 72_600, 
  */
 const saloonPhotos: Photo[] = [
   {
-    file: 'chapter-1/gastown-c1880_dist-p11-1.jpg',
-    title: 'Gastown, the maple tree',
-    date: 'about 1880',
-    alt: 'Low wooden buildings with picket fences under a very large maple tree.',
-    note: 'The corner at Carrall and Water about thirteen years on. No photograph of the 1867 saloon is known.',
-    credit: `${CVA}, attributed to Joseph Davis`,
-    ref: 'Dist P11.1',
-    recordUrl: record('gastown-27'),
-    sourceId: 'cva-dist-p11-1',
-  },
-  {
     file: 'chapter-1/view-of-granville-1885_dist-p14.jpg',
     title: 'View of Granville',
     date: '1885',
     alt: 'The settlement seen across the water from a rocky shore, with buildings on piles and tall trees behind.',
-    note: 'Granville from the water, the way the canoe came in, eighteen years on.',
+    note: 'From the water, in the year of the insurance map. No photograph of the 1867 saloon is known.',
     credit: CVA,
     ref: 'Dist P14',
     recordUrl: record('view-of-granville'),
@@ -418,27 +435,16 @@ const granvillePhotos: Photo[] = [
     recordUrl: record('carrall-street-and-powell-street-1886-maple-tree-square'),
     sourceId: 'cva-256-06',
   },
-  {
-    file: 'chapter-1/sunnyside-hotel-float-1885_wat-p39.jpg',
-    title: 'The Sunnyside Hotel float at the foot of Carrall Street',
-    date: '1885',
-    alt: 'A long plank walkway running out over still water to a float, with a small steamer and rowing boats beyond and a wooded point in the distance.',
-    note: 'The float in front of the Sunnyside Hotel, the year of the map.',
-    credit: CVA,
-    ref: 'Wat P39',
-    recordUrl: record('sunnyside-hotel-float-at-foot-of-carrall-street'),
-    sourceId: 'cva-wat-p39',
-  },
 ]
 
 /** The city after the fire of 13 June 1886. Both public domain. */
 const firePhotos: Photo[] = [
   {
     file: 'chapter-1/city-hall-tent-1886_lgn-1045.jpg',
-    title: 'Mayor, council and city officials in front of the City Hall tent',
+    title: 'Mayor and council at the City Hall tent',
     date: 'probably September 1886',
     alt: 'Fifteen men in suits around two tables in front of a canvas tent with a sign reading City Hall; a board building on the right.',
-    note: 'Mayor M. A. Maclean and council in front of the tent. Long dated 16 June 1886; the archive now puts it in early September 1886, from a newspaper article and a dated poster in the background.',
+    note: 'Long dated 16 June.',
     credit: CVA,
     ref: 'LGN 1045',
     recordUrl: record('mayor-council-and-city-officials-assembled-in-front-of-tent'),
@@ -449,7 +455,7 @@ const firePhotos: Photo[] = [
     title: 'Cordova Street looking west from Carrall Street',
     date: 'July 1886',
     alt: 'A dirt street lined with new board buildings, timber stacked at the left, people in the road; business names are written in ink across the sky.',
-    note: 'Five weeks after the fire. The names written across it, among them the Burrard Hotel, were added later by hand. The print is a 1928 copy.',
+    note: 'Five weeks after the fire. The names were written on later.',
     credit: CVA,
     ref: 'Str P7',
     recordUrl: record('cordova-street-looking-west-from-carrall-street-july-1886-five-weeks-after-fire'),
@@ -492,6 +498,34 @@ const approachFromEast: [number, number][] = [
         [-123.1105, 49.2859], [-123.1135, 49.2862],
 ]
 
+/**
+ * The Canadian Pacific line of 1887, east to west, the way the first train came in. Across the mill site the
+ * line is the one surveyed on the 1889 plan; either side of it, a smoothed line through today's tracks.
+ */
+/** Where the 1887 line leaves filled ground for its trestle, and where it ends on the shore. */
+const TRESTLE_FROM: [number, number] = [-123.109285, 49.286119]
+const END_OF_LINE: [number, number] = [-123.1135, 49.2862]
+const cprRoute1887: [number, number][] = [
+  // east of the 1912 atlas's sheets, a stand-in on today's tracks; then the line Goad's 1912
+  // atlas draws, east to west, with the 1889 plan's track across the mill site
+  ...approachFromEast.filter((p) => p[0] > cprLine1912[cprLine1912.length - 1][0]),
+  ...[...cprLine1912].reverse().filter((p) => p[0] > millTrack[millTrack.length - 1][0]),
+  ...[...millTrack].reverse(),
+  // west of the mill, the atlas's line as far as the west edge of the old townsite
+  ...[...cprLine1912].reverse().filter((p) => p[0] < millTrack[0][0] && p[0] >= TRESTLE_FROM[0] - 1e-6),
+  // and then a trestle across the bay to the end of the line on the shore (see the 'terminus' site)
+  END_OF_LINE,
+]
+/** Whether a point lies within `m` metres of the 1887 line. */
+const onLine1887 = (lon: number, lat: number, m: number) =>
+  cprRoute1887.some((a, i) => {
+    const b = cprRoute1887[i + 1] ?? a
+    const ax = (a[0] - lon) * 72_600, ay = (a[1] - lat) * 111_200, bx = (b[0] - lon) * 72_600, by = (b[1] - lat) * 111_200
+    const dx = bx - ax, dy = by - ay
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)))
+    return Math.hypot(ax + dx * t, ay + dy * t) < m
+  })
+
 export const chapterOne: MapChapter = {
   chapterId: 'mill-and-terminus',
   title: 'Mill and terminus',
@@ -528,11 +562,11 @@ export const chapterOne: MapChapter = {
     {
       id: 'terminus',
       label: 'End of the line',
-      lon: -123.1135,
-      lat: 49.2862,
+      lon: END_OF_LINE[0],
+      lat: END_OF_LINE[1],
       located: false,
       basis:
-        'Marked where today\'s waterfront tracks end, near Waterfront Station. Where the first train actually stopped in 1887 needs a source.',
+        'Marked on the 1880s shore near today\'s Waterfront Station, at about the foot of Seymour Street. The archive\'s photograph of the crowd (LGN 460) shows the engine standing on ground at the foot of a rock bluff, with a pile trestle running back over the water toward the town; its photograph of Engine 374 (Can P5) places it at the freight sheds at the foot of Richards and Seymour streets. The spot is read from those two photographs, not surveyed.',
     },
   ],
   routes: [
@@ -540,16 +574,7 @@ export const chapterOne: MapChapter = {
       id: 'cpr-1887',
       // East to west: the direction the first train came in. Across the mill site the line is the one
       // surveyed on the 1889 plan; either side of it, a smoothed line through today's tracks.
-      points: [
-        // east of the 1912 atlas's sheets, a stand-in on today's tracks; then the line Goad's 1912
-        // atlas draws, east to west, with the 1889 plan's track across the mill site
-        ...approachFromEast.filter((p) => p[0] > cprLine1912[cprLine1912.length - 1][0]),
-        ...[...cprLine1912].reverse().filter((p) => p[0] > millTrack[millTrack.length - 1][0]),
-        ...[...millTrack].reverse(),
-        ...[...cprLine1912].reverse().filter((p) => p[0] < millTrack[0][0]),
-        // and on to the end of the line, the terminus marked on the map
-        [-123.1135, 49.2862],
-      ],
+      points: cprRoute1887,
       drawIn: true,
       track: true,
       located: false,
@@ -598,10 +623,14 @@ export const chapterOne: MapChapter = {
         centre: millYardCentre,
         radii: [100, 200],
         shoreName: true,
-        features: millAnnotations.filter((f) => ['SAW MILL', 'ENGINE HOUSE', 'WHARF', 'STORE', 'BOARDING HOUSE', 'DWELLINGS'].includes(f.label)),
+        // the wharf's name points at the loading head of the wharf as it is drawn for these years (models.ts)
+        features: millAnnotations.filter((f) => ['SAW MILL', 'ENGINE HOUSE', 'WHARF', 'STORE', 'BOARDING HOUSE', 'DWELLINGS'].includes(f.label)).map((f) => (f.label === 'WHARF' ? { ...f, note: 'on piles, lumber stacked for loading', at: [-123.095671, 49.28755] as [number, number] } : f)),
       },
       photos: millPhotos,
       models: [['mill', 'hastings-mill-early']],
+      // A lumber ship comes in to lie along the west face of the wharf, near its outer end, as the 1872
+      // photograph shows one lying. The course is assumed: straight in from the inlet, along the line of the wharf.
+      arrivals: [{ model: 'lumber-ship-1872', from: [-123.094217, 49.290306], to: [-123.095842, 49.287626] }],
       eventId: 'hastings-mill',
     },
     {
@@ -609,30 +638,21 @@ export const chapterOne: MapChapter = {
       kicker: 'September 1867',
       title: 'The saloon',
       text: [
-        'The mill hands walk about five hours to New Westminster for a drink. That September John "Gassy Jack" Deighton lands by canoe with a barrel of whisky, and within a day they have built him the Globe Saloon.',
-        'The settlement around it takes his nickname, Gastown. In March 1870 the colonial government surveys it as Granville: nine buildings along the shore.',
+        'John "Gassy Jack" Deighton lands by canoe with a barrel of whisky. Within a day the mill hands have built him the Globe Saloon.',
+        'The settlement takes his nickname, Gastown. In March 1870 the colony surveys it as a townsite and names it Granville: nine buildings along the shore.',
       ],
-      // Close on the saloon; the dashed line leads off east toward the mill.
-      view: { lon: -123.10435, lat: 49.2836, dist: 190, theta: SOUTH - 0.5, phi: 1.1 },
+      // On the row of nine, all in view; the dashed line leads off east toward the mill.
+      view: { lon: -123.10485, lat: 49.2836, dist: 310, theta: SOUTH - 0.35, phi: 1.05 },
       sites: [],
       paths: [['mill', 'saloon']],
-      // The saloon stands first; then the other eight buildings of the 1870 survey come up along the
-      // shore to the west of it, nearest first. The order they were really built in is not recorded.
-      models: [['mill', 'hastings-mill-early'], ['saloon', 'granville-1870-saloon']],
-      rises: [['saloon', 'granville-1870-rest']],
+      // The shore is empty when the card opens. The canoe lands; then the saloon goes up, and after it the
+      // other eight buildings of the 1870 survey, one at a time along the shore to the west of it, nearest
+      // first. The order they were really built in is not recorded.
+      models: [['mill', 'hastings-mill-early']],
+      rises: [['saloon', 'granville-1870-saloon'], ['saloon', 'granville-1870-rest']],
       risesFrom: granvillePlaces.footOfCarrall,
-      annotation: {
-        title: 'Gastown',
-        // the middle of the row of nine, so all of them stand inside the rings
-        centre: [-123.10539, 49.28361],
-        radii: [50, 100],
-        features: [
-          { label: 'SALOON', at: granvillePlaces.footOfCarrall },
-          { label: 'LANDING', at: granvillePlaces.landing },
-          { label: 'JAIL', at: granvillePlaces.jail },
-          { label: 'CUSTOM HOUSE', at: granvillePlaces.customHouse },
-        ],
-      },
+      risesAfter: 9200,
+      risesGap: 650,
       // The canoe comes along the shore from the mill, where the account has the family land,
       // following the dashed line. Drawn two and a half times life size so that it can be seen.
       arrivals: [{ model: 'deighton-canoe', from: canoeFrom, to: granvillePlaces.landing, scale: 2.5 }],
@@ -642,50 +662,45 @@ export const chapterOne: MapChapter = {
     },
     {
       id: 'granville-1885',
-      kicker: 'August 1885',
-      title: 'The town before the fire',
+      // the beach in front of the townsite drawn as ground, as on the card of the first train
+      land: '1885',
+      kicker: '1867 to 1885',
+      title: 'Gastown',
       text: [
-        'Eighteen years after the saloon, a fire insurance surveyor maps Granville building by building: hotels, saloons, stores, a wash house, a public hall, a telegraph office and the jail.',
-        'Every building on the map is wood.',
+        'In September 1867 John "Gassy Jack" Deighton lands by canoe with a barrel of whisky, and within a day the mill hands have built him the Globe Saloon. The settlement takes his nickname, Gastown. In March 1870 the colony surveys it as a townsite and names it Granville: nine buildings along the shore.',
+        'By August 1885 a fire insurance surveyor maps a town there: hotels, saloons, stores, a wash house, a public hall, a telegraph office and the jail. Every building on the map is wood.',
       ],
       view: { lon: granvillePlaces1885.centre[0], lat: granvillePlaces1885.centre[1], dist: 420, theta: SOUTH, phi: 0.8 },
       sites: [],
-      // The town comes up out of the ground, starting at Maple Tree Square, where it began.
+      // The nine buildings of the 1870 survey stand when the card opens, as the card before left them. The town
+      // of 1885 then comes up around and over them, starting at Maple Tree Square, where it began; once it is
+      // up the nine are taken away, since the 1885 map draws what stood on their lots by then.
+      models: [['saloon', 'granville-1870-saloon'], ['saloon', 'granville-1870-rest']],
+      risesThen: [],
       rises: [['saloon', 'granville-1885']],
       risesFrom: [-123.10426, 49.2835],
-      // the hotels are named once the town is built
-      labelsAfterRise: true,
-      annotation: {
-        title: 'Granville',
-        centre: granvillePlaces1885.centre,
-        // the outer ring takes in every building traced
-        radii: [55, 110],
-        features: [
-          { label: 'DEIGHTON HOTEL', at: granvillePlaces1885.deightonHotel },
-          { label: 'GRANVILLE HOTEL', at: granvillePlaces1885.granvilleHotel },
-          { label: 'SUNNYSIDE HOTEL', at: granvillePlaces1885.sunnysideHotel },
-        ],
-      },
       // The townsite's streets draw themselves in from Maple Tree Square, then the buildings rise.
       context: {
         lines: [],
         names: [],
         streets: granvilleStreetEdges,
         streetsFrom: [-123.10426, 49.2835],
-        note: `Buildings are traced from the Sanborn fire insurance map of August 1885. Only the main buildings are drawn, positions are good to a few metres, and roof forms and heights are assumed. The streets are the Granville townsite's, surveyed in 1870, drawn on today's street lines.`,
+        note: `The nine buildings standing as the card opens are traced from the government's plan of the townsite, March 1870, two and a half years after the saloon opened. The plan does not name the L-shaped building at the foot of Carrall Street; it is taken to be Deighton's because that is where the accounts put him. The town that rises over them is traced from the Sanborn fire insurance map of August 1885. Only the main buildings are drawn, positions are good to a few metres, and roof forms and heights are assumed. The streets are the Granville townsite's, surveyed in 1870, drawn on today's street lines.`,
         sourceId: 'sanborn-1885',
       },
-      photos: granvillePhotos,
+      photos: [...saloonPhotos, ...granvillePhotos],
       sourceId: 'sanborn-1885',
+      eventId: 'gastown',
     },
     {
       id: 'fire',
+      // the beach in front of the townsite drawn as ground, as on the card of the first train
+      land: '1885',
       kicker: '1886',
       title: 'Fire, then the rebuild',
       text: [
         'On 6 April 1886 the settlement becomes the City of Vancouver. On 13 June a fire lit to clear land runs through it, destroying 600 to 1,000 buildings and killing at least 21 people.',
         'It is rebuilt at once: 500 buildings within six months. At Maple Tree Square the Byrnes Block goes up in brick, with shops below and rooms above for loggers and fishermen.',
-        'Rooms above shops, for workers who come for the season: this is the building the neighbourhood will be made of.',
       ],
       view: { lon: -123.1035, lat: 49.2838, dist: 4500, theta: SOUTH + 0.2, phi: 0.8 },
       sites: [],
@@ -696,10 +711,7 @@ export const chapterOne: MapChapter = {
         // between where the fire began and the rebuilt blocks, which run south to Hastings
         centre: [-123.1062, 49.2831],
         radii: [125, 250],
-        features: [
-          { label: 'CLEARING FIRE', at: [-123.10912, 49.28352] },
-          { label: 'BYRNES BLOCK, 1887', at: byrnesBlock1889At },
-        ],
+        features: [],
       },
       context: {
         lines: [],
@@ -715,7 +727,8 @@ export const chapterOne: MapChapter = {
       // The town of 1885 stands as the stop opens and goes down as the fire reaches it.
       burns: [['saloon', 'granville-1885']],
       // After the burn, the Byrnes Block rises first, then the town of 1889.
-      rises: [['saloon', 'byrnes-block-1889'], ['saloon', 'granville-1889']],
+      // dark grey, as a landmark: red is kept for today's SRO hotels, and the Byrnes Block is not one
+      rises: [['saloon', 'byrnes-block-1889', '#3b3b3b'], ['saloon', 'granville-1889']],
       photos: firePhotos,
       eventId: 'incorporation-fire',
     },
@@ -725,23 +738,27 @@ export const chapterOne: MapChapter = {
       title: 'The first train',
       text: [
         'The Canadian Pacific Railway extends its line west from Port Moody, along the inlet. On 23 May 1887 the first train arrives in Vancouver.',
-        'The mill town is now the end of a railway across the continent.',
+        'The new city is now the end of a railway across the continent.',
       ],
-      // From the east, looking west down the shore, so the line runs away from the viewer toward its end.
-      view: { lon: -123.103, lat: 49.2848, dist: 4700, theta: 0.45, phi: 1.1 },
+      // From above the end of the line, looking east back along it to the town, as the archive's photograph
+      // of the crowd does (LGN 460): the train comes toward the viewer.
+      view: { lon: -123.1075, lat: 49.2848, dist: 1500, theta: Math.PI + 0.3, phi: 1.12 },
       sites: ['terminus'],
       // the town as the 1889 plan draws it, two years on, and the mill, as the nearest record of what stood here
-      models: [['mill', 'hastings-mill-1889'], ['saloon', 'byrnes-block-1889'], ['saloon', 'granville-1889']],
-      // the rest of the city, faintly: the district as the chapter 2 count has it in 1887, a stand-in
-      faint: districtTo(1887),
+      models: [['mill', 'hastings-mill-1889'], ['saloon', 'byrnes-block-1889', '#3b3b3b'], ['saloon', 'granville-1889'], ['terminus', 'cpr-trestle-1887']],
+      // the rest of the city, faintly: the district as the chapter 2 count has it in 1887, a stand-in;
+      // any of its blocks the line runs through are left out, so nothing sits on the track but the train
+      faint: districtTo(1887, (b) => onLine1887(b.lon, b.lat, 45) || b.ring.some(([lon, lat]) => onLine1887(lon, lat, 8))),
       routes: ['cpr-1887'],
+      // the first train comes in once the line is laid, and stops at the end of it
+      arrivals: [{ model: 'first-train-1887', route: 'cpr-1887', ms: 11000, scale: 3 }],
       // the 1880s shore with the railway's roadbed built out along it
       land: '1887',
       context: {
         lines: [],
         names: [],
         streets: streets1887.edges,
-        note: `The faint double lines are the streets of the city as surveyed by 1887, from the Ross and Ceperley map of the Canadian Pacific townsite, drawn on today's street lines where they lay on 1880s land. Many were lines on paper through stumps: a street on the map was not necessarily built. The shore is the 1880s one with the railway's roadbed added along it: the Canadian Pacific laid the line on fill and trestle over the beach below the bluff. The roadbed is drawn as a strip about 25 m wide along the line, a drawing choice; its real edges in 1887 have not been traced, and the beach behind it, which the line crossed on trestle, is drawn as ground. The buildings are the town between Cambie and Carrall and the mill as the 1889 fire insurance plan draws them, two years after the train: the nearest record of what stood here. The faint buildings around them are a stand-in for the rest of the city of 1887, which no digitized map records: they are buildings of Goad's 1912 atlas, the few the City's property records date to 1887 or before and a share of the undated ones, chosen at random, as the next chapter's count has them in 1887. Where they stand is not where the city of 1887 was.`,
+        note: `The faint double lines are the streets of the city as surveyed by 1887, from the Ross and Ceperley map of the Canadian Pacific townsite, drawn on today's street lines where they lay on 1880s land. Many were lines on paper through stumps: a street on the map was not necessarily built. The shore is the 1880s one with the railway's roadbed added along it: the Canadian Pacific laid the line on fill and trestle over the beach below the bluff. The roadbed is drawn as a strip about 25 m wide along the line, a drawing choice; its real edges in 1887 have not been traced, and the beach behind it, which the line crossed on trestle, is drawn as ground. That holds as far west as Cambie Street, the edge of the old townsite. From there to the end of the line the track is drawn on a trestle over open water, as the archive's photograph of the crowd at the first train shows (LGN 460): a long pile trestle across the bay, and the engine standing on ground under the bluff. The trestle's exact line and length are assumed, and the photograph does not settle whether it carried the main line or a siding. The train is drawn from the same photograph and the archive's of Engine 374 (Can P5); the number of cars is assumed. The buildings are the town between Cambie and Carrall and the mill as the 1889 fire insurance plan draws them, two years after the train: the nearest record of what stood here. The faint buildings around them are a stand-in for the rest of the city of 1887, which no digitized map records: they are buildings of Goad's 1912 atlas, the few the City's property records date to 1887 or before and a share of the undated ones, chosen at random, as the next chapter's count has them in 1887. Where they stand is not where the city of 1887 was.`,
         sourceId: 'cpr-townsite-1887',
       },
       photos: trainPhotos,

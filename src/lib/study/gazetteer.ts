@@ -87,7 +87,10 @@ const places: GazetteerEntry[] = samples
   .filter((s) => s.reading.place.place)
   .map((s) => ({ id: `place-${s.reading.place.place}`, label: s.reading.place.label, lon: s.reading.place.lon, lat: s.reading.place.lat, place: s.reading.place.place, note: WHAT[s.reading.place.place!] ?? s.reading.place.label }))
 
-export const gazetteer: GazetteerEntry[] = [...corners, ...built, ...lost, ...hotels, ...places]
+// The places outside the Downtown Eastside (`places`) are no longer offered: what is added is added to the
+// Downtown Eastside's own story.
+void places
+export const gazetteer: GazetteerEntry[] = [...corners, ...built, ...lost, ...hotels]
 
 /** The list as the model is given it: one line a place. */
 export const gazetteerText = (list: GazetteerEntry[] = gazetteer) => list.map((g) => `${g.id} | ${g.note}`).join('\n')

@@ -111,21 +111,6 @@ export const hotelStories: Record<string, SideStory[]> = {
     }),
   ],
   // ---- chapter 5
-  expo: [
-    story(pickOf('DEL MAR HOTEL'), {
-      label: 'Follow one hotel: the Del Mar',
-      built: 1912,
-      steps: [
-        S(1912, '1912', 'The Cadillac Hotel', 'W. P. White designs and builds a hotel of 26 rooms on Hamilton Street for A. E. Hansen, at a cost of $33,000.', 'ptm-delmar', { name: 'Cadillac Hotel' }),
-        S(1944, '1944', 'The Coast, then the Del Mar', 'It is renamed the Coast in 1944, and later the Del Mar.', 'tyee-delmar-2024', { name: 'Coast Hotel' }),
-        S(1972, '1972', 'George Riste buys it', 'George Riste buys the hotel and keeps its rooms cheap.', 'ptm-delmar', { name: 'Del Mar Hotel' }),
-        S(1981, '1980s', 'Not for sale', 'BC Hydro wants most of the block for two office towers. The hotels beside the Del Mar are sold and pulled down. Riste is asked, by his own count, more than a hundred times, and refuses.', 'tyee-delmar-2024', { places: [{ label: "BC Hydro's block: the neighbours sold and pulled down", ...HYDRO_BLOCK, stem: 10 }] }),
-        S(1990, '1990', 'Unlimited growth increases the divide', 'Council turns down the extra floor space Hydro asks for, and only one tower is built. The artist Kathryn Walter, working with Riste, sets a line of copper letters across the front of the hotel.', 'ptm-delmar', { places: [{ label: "BC Hydro's one tower", ...HYDRO_BLOCK, stem: 22 }] }),
-        S(2010, '2010 to today', 'Still in the family', 'Riste dies in 2010 at 89; his will says the building is not to be sold. His family still owns it and runs it as rooms, at a loss.', 'tyee-delmar-2024'),
-      ],
-      note: "The Tyee gives 1973 for Riste's purchase, the Heritage Foundation 1972. The refusals are dated only to the 1980s; the story puts them at 1981 for want of a year. The Del Mar is outside the fair's grounds and its story is not about the fair: it sits on this card as the same decade's pressure on the same kind of building.",
-    }),
-  ],
   evictions: [
     story(pickOf('PATRICIA HOTEL'), {
       label: 'Follow one hotel: the Patricia',
@@ -152,6 +137,19 @@ export const hotelStories: Record<string, SideStory[]> = {
         S(2017, '2017', 'The front restored', 'The front is restored by the developers of the tower built next door.', 'vnt-murray'),
       ],
       note: 'The barracks, the stables and the 2017 restoration are from one local-history site, Vancouver Now and Then. Who owns and runs the hotel now is not on the pages read; the 2024 survey lists 95 rooms, privately owned, run by a non-profit and rented on the market. The building is drawn from 1915, the year both pages agree it was finished.',
+    }),
+    story(pickOf('DEL MAR HOTEL'), {
+      label: 'Follow one hotel: the Del Mar',
+      built: 1912,
+      steps: [
+        S(1912, '1912', 'The Cadillac Hotel', 'W. P. White designs and builds a hotel of 26 rooms on Hamilton Street for A. E. Hansen, at a cost of $33,000.', 'ptm-delmar', { name: 'Cadillac Hotel' }),
+        S(1944, '1944', 'The Coast, then the Del Mar', 'It is renamed the Coast in 1944, and later the Del Mar.', 'tyee-delmar-2024', { name: 'Coast Hotel' }),
+        S(1972, '1972', 'George Riste buys it', 'George Riste buys the hotel and keeps its rooms cheap.', 'ptm-delmar', { name: 'Del Mar Hotel' }),
+        S(1981, '1980s', 'Not for sale', 'BC Hydro wants most of the block for two office towers. The hotels beside the Del Mar are sold and pulled down. Riste is asked, by his own count, more than a hundred times, and refuses.', 'tyee-delmar-2024', { places: [{ label: "BC Hydro's block: the neighbours sold and pulled down", ...HYDRO_BLOCK, stem: 10 }] }),
+        S(1990, '1990', 'Unlimited growth increases the divide', 'Council turns down the extra floor space Hydro asks for, and only one tower is built. The artist Kathryn Walter, working with Riste, sets a line of copper letters across the front of the hotel.', 'ptm-delmar', { places: [{ label: "BC Hydro's one tower", ...HYDRO_BLOCK, stem: 22 }] }),
+        S(2010, '2010 to today', 'Still in the family', 'Riste dies in 2010 at 89; his will says the building is not to be sold. His family still owns it and runs it as rooms, at a loss.', 'tyee-delmar-2024'),
+      ],
+      note: "The Tyee gives 1973 for Riste's purchase, the Heritage Foundation 1972. The refusals are dated only to the 1980s; the story puts them at 1981 for want of a year. The Del Mar stands downtown, off the district: it sits on this card as the pressure on the same kind of building that the by-law answers, from an owner who would not sell.",
     }),
   ],
   // ---- chapter 7

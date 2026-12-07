@@ -47,6 +47,12 @@ export interface BuildingModel {
   piles?: boolean
 }
 
+/** A block of the interurban depot: a rectangle in metres east and north of the terminal's place, from z0 up by h. */
+const depotBlock = (x0: number, x1: number, y0: number, y1: number, z0: number, h: number): Part => {
+  const kx = 111_320 * Math.cos((landmarks.bcer.lat * Math.PI) / 180)
+  const at = (x: number, y: number): [number, number] => [landmarks.bcer.lon + x / kx, landmarks.bcer.lat + y / 111_200]
+  return { kind: 'prism', x: 0, y: 0, ring: [at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)], h, z0 }
+}
 const prisms = (key: keyof typeof landmarks): Part[] =>
   landmarks[key].parts.map((p) => ({ kind: 'prism' as const, x: 0, y: 0, ring: p.ring as [number, number][], h: p.h }))
 
@@ -131,6 +137,80 @@ function domeOver(ring: [number, number][], anchor: [number, number], z0: number
   }
   return { kind: 'solid', x: 0, y: 0, verts, tris, lines }
 }
+/**
+ * A solid lofted through rings of equal length (each [x, y] points in metres, at height z), joined band to band.
+ * `inkRings` are the rings drawn as loops, `inkCols` the corners whose lines run up through every band. `top`
+ * closes the last ring with a fan to its middle at that height (a flat lid, or a point above it); null leaves it open.
+ */
+function loft(rings: { pts: number[][]; z: number }[], inkRings: number[], inkCols: number[], top: number | null): Solid {
+  const n = rings[0].pts.length
+  const verts = rings.flatMap(({ pts, z }) => pts.map(([x, y]) => [x, y, z] as [number, number, number]))
+  const tris: [number, number, number][] = []
+  const lines: [number, number][] = []
+  for (let b = 0; b < rings.length - 1; b++)
+    for (let i = 0; i < n; i++) {
+      const a = b * n + i, c = b * n + ((i + 1) % n)
+      tris.push([a, c, c + n], [a, c + n, a + n])
+    }
+  inkRings.forEach((b) => { for (let i = 0; i < n; i++) lines.push([b * n + i, b * n + ((i + 1) % n)]) })
+  inkCols.forEach((i) => { for (let b = 0; b < rings.length - 1; b++) lines.push([b * n + i, (b + 1) * n + i]) })
+  if (top != null) {
+    const last = rings[rings.length - 1], L = (rings.length - 1) * n
+    verts.push([last.pts.reduce((a, q) => a + q[0], 0) / n, last.pts.reduce((a, q) => a + q[1], 0) / n, top])
+    const t = verts.length - 1
+    for (let i = 0; i < n; i++) tris.push([L + i, L + ((i + 1) % n), t])
+    if (top > last.z + 0.01) inkCols.forEach((i) => lines.push([L + i, t]))
+  }
+  return { kind: 'solid', x: 0, y: 0, verts, tris, lines }
+}
+const circle = (x: number, y: number, r: number, n = 20) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * Math.PI * 2) * r, y + Math.sin((i / n) * Math.PI * 2) * r])
+/** A round drum or column from z0 to z1, its rims inked and a line up it every `every` corners (0 for none). */
+const drum = (x: number, y: number, r: number, z0: number, z1: number, n = 20, every = 0): Solid =>
+  loft([{ pts: circle(x, y, r, n), z: z0 }, { pts: circle(x, y, r, n), z: z1 }], [0, 1], every ? Array.from({ length: n / every }, (_, i) => i * every) : [], z1)
+/** A dome of radius r rising h from z0, on a quarter-ellipse, with a rib every `every` corners. */
+const cupola = (x: number, y: number, r: number, z0: number, h: number, n = 20, every = 4, bands = 5): Solid =>
+  loft(Array.from({ length: bands }, (_, b) => ({ pts: circle(x, y, r * Math.cos(((b / bands) * Math.PI) / 2), n), z: z0 + h * Math.sin(((b / bands) * Math.PI) / 2) })), [0], Array.from({ length: n / every }, (_, i) => i * every), z0 + h)
+
+/**
+ * The Carnegie Library, read from two City of Vancouver Archives photographs (CVA 677-655, the 1910s, from
+ * Main and Hastings; CVA 1376-27, under construction in 1902) over the City's footprint. In metres east
+ * and north of the landmark's place. The footprint's north-east corner, at Main and Hastings, is rounded
+ * into the bay the drum stands on.
+ */
+const carnegieParts = (): Part[] => {
+  const anchor: [number, number] = [landmarks.carnegie.lon, landmarks.carnegie.lat]
+  const kx = 111_320 * Math.cos((anchor[1] * Math.PI) / 180), ky = 111_200
+  const local = (landmarks.carnegie.parts[0].ring as [number, number][]).map(([lon, lat]) => [(lon - anchor[0]) * kx, (lat - anchor[1]) * ky])
+  // the building stands on the south-west corner of Main and Hastings, so the corner is its north-east one,
+  // which the footprint cuts across (its 12th and 13th points). The drum's centre is set in from it along
+  // the diagonal; the bay runs round it from the Hastings wall to the Main Street wall in their place.
+  const C = [9.3, 10.4], R = 4.3
+  const start = (110 * Math.PI) / 180, end = (-20 * Math.PI) / 180
+  const bay = Array.from({ length: 9 }, (_, i) => { const a = start + ((end - start) * i) / 8; return [C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R] })
+  const ring = [...local.slice(0, 11), ...bay, ...local.slice(13)]
+  const toLonLat = (q: number[]): [number, number] => [anchor[0] + q[0] / kx, anchor[1] + q[1] / ky]
+  const CORNICE = 12, ROOF = 17.5
+  // the mansard: the walls' line at the cornice, drawn in 2.5 m by the roof's top, with a line up each long corner
+  const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length, cy = ring.reduce((a, q) => a + q[1], 0) / ring.length
+  const inset = ring.map(([x, y]) => { const d = Math.hypot(x - cx, y - cy); const k = Math.max(0, d - 2.5) / d; return [cx + (x - cx) * k, cy + (y - cy) * k] })
+  const long = (i: number) => { const a = ring[(i + ring.length - 1) % ring.length], b = ring[i], c = ring[(i + 1) % ring.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]) >= 4 && Math.hypot(c[0] - b[0], c[1] - b[1]) >= 4 }
+  const corners = ring.map((_, i) => i).filter((i) => (i < 11 || i >= 11 + bay.length) && long(i))
+  // the two columns stand in front of the bay, either side of its middle, to the cornice
+  const mid = (start + end) / 2
+  const columns = [-0.5, 0.5].map((da) => drum(C[0] + Math.cos(mid + da) * (R + 1.1), C[1] + Math.sin(mid + da) * (R + 1.1), 0.65, 0.6, CORNICE - 0.8, 10, 5))
+  return [
+    { kind: 'prism', x: 0, y: 0, ring: ring.map(toLonLat), h: CORNICE },
+    loft([{ pts: ring, z: CORNICE }, { pts: inset, z: ROOF }], [0, 1], corners, ROOF),
+    ...columns,
+    drum(C[0], C[1], R + 1.6, CORNICE - 0.8, CORNICE + 0.4, 24),   // the curved cornice over the columns, with the library's name
+    drum(C[0], C[1], R, CORNICE + 0.4, 19.5, 20, 5),                // the drum, with its windows
+    drum(C[0], C[1], R + 0.3, 19.5, 20, 20),                        // its cornice
+    cupola(C[0], C[1], R, 20, 5),                                   // the ribbed dome
+    drum(C[0], C[1], 1, 25, 27, 8, 2),                              // the lantern on its posts
+    cupola(C[0], C[1], 1.2, 27, 1.1, 8, 2, 3),
+  ]
+}
+
 /** A footprint's long axis, as a unit vector in metres east and north, and its length. */
 function longAxis(ring: [number, number][], anchor: [number, number]) {
   const kx = 111_320 * Math.cos((anchor[1] * Math.PI) / 180)
@@ -320,6 +400,19 @@ function woodwardsW(old = false): BuildingModel[] {
   ]
 }
 
+/**
+ * The mill's wharf in its first years, in metres from the mill site's anchor: an approach on piles from the shore
+ * and a loading head at its outer end. Assumed in line and size (see the model's `evidence`).
+ */
+const pileDeck = { h: 0.4, z0: -0.4, legs: 6, drop: 2.4 }
+const millWharfEarly: Part[] = [
+  { kind: 'box', x: -34.2, y: 236.3, w: 84, d: 8, rot: 98.8, ...pileDeck }, // the approach from the shore
+  { kind: 'box', x: -32, y: 298, w: 46, d: 14, rot: 68.3, ...pileDeck }, // the loading head
+  { kind: 'box', x: -30.4, y: 302, w: 14, d: 5, rot: 68.3, h: 2.6 }, // lumber stacked on the head
+  { kind: 'box', x: -35.6, y: 289, w: 12, d: 5, rot: 68.3, h: 2.2 },
+  { kind: 'box', x: -32.5, y: 262, w: 9, d: 3.5, rot: 98.8, h: 1.8 }, // and along the approach
+]
+
 export const models: BuildingModel[] = [
   {
     id: 'goad-1912',
@@ -334,10 +427,11 @@ export const models: BuildingModel[] = [
     id: 'carnegie-1903',
     name: 'Carnegie Library, 1903',
     bearing: 0,
-    basis: 'plan',
     anchor: [landmarks.carnegie.lon, landmarks.carnegie.lat],
-    evidence: `The building as it stands today, raised from the City's footprint and 2009 LiDAR height. It is the 1903 library.`,
-    parts: prisms('carnegie'),
+    basis: 'photo',
+    imageUrl: 'https://searcharchives.vancouver.ca/city-hall-and-carnegie-public-library-buildings-at-main-and-hastings-streets',
+    evidence: `Read from two City of Vancouver Archives photographs, CVA 677-655 (the 1910s, from Main and Hastings) and CVA 1376-27 (under construction, 1902), over the City's footprint. Two storeys of stone to a cornice at about 12 m, under mansard roofs drawn in to a top at 17.5 m, the 2009 LiDAR height. At the Main and Hastings corner, the building's north-east, the footprint is rounded into a bay with two columns the full two storeys before it and a curved cornice over them; on it the round drum, to about 19.5 m, its ribbed dome to 25 m and the lantern to 28 m. The heights are scaled from the photograph against the cornice; the drum's radius (4.2 m) and the columns' place are read from it. The dormers, the arched windows and the stone banding are left off.`,
+    parts: carnegieParts(),
   },
   {
     id: 'woodwards-1903',
@@ -404,12 +498,26 @@ export const models: BuildingModel[] = [
   },
   {
     id: 'bcer-1912',
-    name: 'BC Electric Railway terminal, as drawn in 1912',
+    name: 'BC Electric Railway terminal, about 1913',
     bearing: 0,
-    basis: 'plan',
+    basis: 'photo',
     anchor: [landmarks.bcer.lon, landmarks.bcer.lat],
-    evidence: `The brick building at the junction of Hastings and Carrall in Goad's 1912 atlas, marked as the B.C. Electric Railway Company's offices, with the track curving into it. Raised to six storeys, about 24 m, as the heritage register describes it. Found in goad1912.json by the point of the junction.`,
-    parts: [{ kind: 'prism', x: 0, y: 0, ring: goad1912.brick[footprintAt('brick', landmarks.bcer.lon, landmarks.bcer.lat)] as [number, number][], h: 24 }],
+    evidence: `Read from the postcard of about 1913 (City of Vancouver Archives, AM1052 P-206), which is a retouched view, not a plain photograph. It shows a plain rectangular block on the corner: a long front of about ten bays and a short front of five, a heavy cornice, a low hipped roof set back behind it, a clock in a small pediment over the short front, and at street level an open bay in the short front where the tracks curve in. The long front is taken to be the one on Carrall Street and the short one, with the bay, the one on Hastings, since the atlas draws the track turning in from Hastings. The block is drawn about 22 m by 58 m on the corner of today's lot at 425 Carrall Street, not on the atlas's outline, which the colour reading gives as an irregular shape; its size is read from the lot and the bays, not measured. The roof is drawn as two steps, for a hip. The heritage register gives six storeys; the postcard shows an arcaded ground floor and four rows of windows above it. It is drawn about 22 m to the cornice.`,
+    parts: [
+      // street level: the east side along Carrall, and the back of the west side; the front of the west side is the open bay
+      depotBlock(17, 25, -36, 22, 0, 6),
+      depotBlock(3, 17, -36, 2, 0, 6),
+      // the piers of the bay on Hastings
+      depotBlock(3, 4.4, 20.6, 22, 0, 6),
+      depotBlock(9.6, 11, 20.6, 22, 0, 6),
+      // the floors above, the cornice, and the hipped roof in two steps
+      depotBlock(3, 25, -36, 22, 6, 15.4),
+      depotBlock(2.3, 25.7, -36.7, 22.7, 21.4, 0.9),
+      depotBlock(4.6, 23.4, -34.4, 20.4, 22.3, 2),
+      depotBlock(8.5, 19.5, -30.5, 16.5, 24.3, 1.8),
+      // the clock's pediment over the Hastings front
+      depotBlock(12, 16, 21.4, 22.4, 22.3, 2.6),
+    ],
   },
   {
     id: 'bcer-1911',
@@ -442,9 +550,9 @@ export const models: BuildingModel[] = [
     minBase: 2,
     piles: true,
     evidence:
-      `Footprints, positions and orientations are measured off the 1889 fire insurance plan of the mill site (Dakin Publishing Co., sheet 13; City of Vancouver Archives, MAP 338, LEG1319.489), read by eye from the scan and good to a few metres. The plan was tied to the ground by Dunlevy Avenue and Railway Street. Roof forms and heights are estimates from the plan's storey counts and the 1872 photograph. For the 1860s and 1870s the 1889 layout is thinned to the mill, its engine house and stack, the wharf, the store, the boarding house and five dwellings, which is roughly what the 1872 photograph shows. Which of the 1889 buildings actually stood that early is not established.`,
+      `The wharf is not the plan's: the 1889 plan draws a wharf 80 m by 45 m, built up over two decades of filling and stacking, which is too large for the mill's first years. Here it is drawn as a timber wharf of the kind such a mill had, and as the 1872 photograph (CVA 371-3178) suggests: a narrow planked approach on piles from the shore, about 8 m wide, to a loading head about 46 m by 14 m where a ship lies, with lumber stacked on it. Its line and size are assumed; only its place, on the plan's wharf, is from a record. Footprints, positions and orientations are measured off the 1889 fire insurance plan of the mill site (Dakin Publishing Co., sheet 13; City of Vancouver Archives, MAP 338, LEG1319.489), read by eye from the scan and good to a few metres. The plan was tied to the ground by Dunlevy Avenue and Railway Street. Roof forms and heights are estimates from the plan's storey counts and the 1872 photograph. For the 1860s and 1870s the 1889 layout is thinned to the mill, its engine house and stack, the wharf, the store, the boarding house and five dwellings, which is roughly what the 1872 photograph shows. Which of the 1889 buildings actually stood that early is not established.`,
     imageUrl: 'https://searcharchives.vancouver.ca/plan-of-vancouver-1889-fire-map-hastings-saw-mill-to-dunlevy-avenue',
-    parts: millSiteEarly,
+    parts: [...millSiteEarly.filter((p) => !(p.kind === 'box' && p.legs)), ...millWharfEarly],
   },
   {
     id: 'granville-1870',
@@ -554,37 +662,145 @@ export const models: BuildingModel[] = [
     parts: [{ kind: 'gable', x: -7, y: -6, w: 7.5, d: 4, eave: 2.4, ridge: 3.6 }],
   },
   {
+    id: 'cpr-trestle-1887',
+    name: 'The railway trestle across the bay, 1887',
+    bearing: 0,
+    basis: 'photo',
+    anchor: [-123.111055, 49.286153],
+    evidence:
+      'The City of Vancouver Archives photograph of the crowd at the first train (LGN 460) shows a long timber trestle on piles running over open water from the station toward the town, with cars standing on it. The map draws one deck on piles, about 270 m long, in a straight line from the west edge of the old townsite to the shore at the end of the line. That there was a trestle is from the photograph; its exact line, length and where it met the filled roadbed are assumed, and the photograph does not settle whether it carried the main line or a siding. Like the train, it is drawn wider than life (a 12 m deck, with a row of piles every 13.5 m standing out to either side) so that it can be seen.',
+    imageUrl: 'https://searcharchives.vancouver.ca/crowds-at-c-p-r-station-viewing-arrival-of-first-train-in-vancouver',
+    // the deck, and a bent of piles under it every 13.5 m, each standing out past the deck on both sides
+    parts: [
+      { kind: 'box', x: 0, y: 0, w: 270, d: 12, rot: -1.7, ...pileDeck },
+      ...Array.from({ length: 21 }, (_, k): Part => {
+        const t = -135 + k * 13.5, a = (-1.7 * Math.PI) / 180
+        return { kind: 'box', x: t * Math.cos(a), y: t * Math.sin(a), w: 1.6, d: 22, rot: -1.7, ...pileDeck, legs: 5 }
+      }),
+    ],
+  },
+  {
+    id: 'first-train-1887',
+    name: 'The first train: Engine 374, its tender and cars',
+    bearing: 0, // set from the way it is travelling
+    basis: 'photo',
+    evidence:
+      'Read from two City of Vancouver Archives photographs of 23 May 1887. Can P5 shows Engine 374 from the front: a wide funnel stack, a headlamp, a bell and two domes on the boiler, a cab, a pilot at the front and a tender behind. LGN 460 shows passenger cars with raised clerestory roofs standing behind it. The engine is drawn at about the length of a locomotive of its kind (some 10 m, plus tender). How many cars the train had is assumed: a baggage car and two coaches are drawn. The garlands and the Jubilee portrait are left off. Drawn about three times life size so that it can be seen.',
+    imageUrl: 'https://searcharchives.vancouver.ca/engine-374-of-first-c-p-r-passenger-train-to-arrive-in-vancouver',
+    parts: [
+      // the engine, its front at y = 0 so that it stops at the end of the line
+      { kind: 'box', x: 0, y: -0.6, w: 2.4, d: 1.2, h: 0.8 },             // pilot
+      { kind: 'box', x: 0, y: -5.3, w: 2.6, d: 8.2, h: 1.3 },             // frame and wheels
+      { kind: 'box', x: 0, y: -4.2, w: 1.6, d: 6.0, h: 1.6, z0: 1.3 },    // boiler
+      { kind: 'box', x: 0, y: -1.35, w: 0.6, d: 0.5, h: 0.7, z0: 2.9 },   // headlamp
+      { kind: 'box', x: 0, y: -2.2, w: 0.5, d: 0.5, h: 1.1, z0: 2.9 },    // stack
+      { kind: 'box', x: 0, y: -2.2, w: 1.5, d: 1.5, h: 0.7, z0: 4.0 },    // its wide funnel top
+      { kind: 'box', x: 0, y: -3.9, w: 0.8, d: 0.8, h: 0.7, z0: 2.9 },    // sand dome
+      { kind: 'box', x: 0, y: -5.6, w: 0.8, d: 0.8, h: 0.8, z0: 2.9 },    // steam dome
+      { kind: 'gable', x: 0, y: -8.3, w: 2.9, d: 2.2, eave: 3.7, ridge: 4.0, rot: 90 }, // cab
+      { kind: 'box', x: 0, y: -12.6, w: 2.8, d: 5.6, h: 2.6 },            // tender
+      // a baggage car and two coaches, each with a clerestory along its roof
+      { kind: 'box', x: 0, y: -23.7, w: 3, d: 15, h: 3.8 },
+      { kind: 'box', x: 0, y: -23.7, w: 1.4, d: 13.4, h: 0.5, z0: 3.8 },
+      { kind: 'box', x: 0, y: -41.2, w: 3, d: 18, h: 3.8 },
+      { kind: 'box', x: 0, y: -41.2, w: 1.4, d: 16.4, h: 0.5, z0: 3.8 },
+      { kind: 'box', x: 0, y: -60.2, w: 3, d: 18, h: 3.8 },
+      { kind: 'box', x: 0, y: -60.2, w: 1.4, d: 16.4, h: 0.5, z0: 3.8 },
+    ],
+  },
+  {
     id: 'passenger-train-1910',
     name: 'A Canadian Pacific passenger train',
     bearing: 0, // set from the way it is travelling
     basis: 'type',
-    evidence: 'A locomotive, tender and four coaches at the lengths of the time, as a type: no particular train. Drawn a little larger than life so that it can be seen.',
+    evidence:
+      'A steam passenger train of about 1910, as a type: no particular train. The engine has a straight stack, two domes, a cab and a pilot, with a tender behind; then a baggage car and four coaches, each with a raised clerestory along its roof, as cars of the time had. Lengths are about those of the time (an engine of some 12 m, coaches of 22 m). It is drawn from its front, so each car turns on its own as the line bends, and larger than life so that it can be seen.',
     parts: [
-      { kind: 'box', x: 0, y: 42, w: 3, d: 12, h: 4 },   // locomotive
-      { kind: 'box', x: 0, y: 33, w: 3, d: 5, h: 3 },   // tender
-      { kind: 'box', x: 0, y: 20, w: 3, d: 18, h: 4 },
-      { kind: 'box', x: 0, y: 0, w: 3, d: 18, h: 4 },
-      { kind: 'box', x: 0, y: -20, w: 3, d: 18, h: 4 },
-      { kind: 'box', x: 0, y: -40, w: 3, d: 18, h: 4 },
+      // the engine, its front at y = 0 so that it stops at the end of its run
+      { kind: 'box', x: 0, y: -0.6, w: 2.4, d: 1.2, h: 0.8 },             // pilot
+      { kind: 'box', x: 0, y: -6.1, w: 2.7, d: 9.8, h: 1.4 },             // frame and wheels
+      { kind: 'box', x: 0, y: -5.0, w: 1.9, d: 7.6, h: 1.9, z0: 1.4 },    // boiler
+      { kind: 'box', x: 0, y: -1.45, w: 0.6, d: 0.5, h: 0.7, z0: 3.3 },   // headlamp
+      { kind: 'box', x: 0, y: -2.4, w: 0.7, d: 0.7, h: 1.0, z0: 3.3 },    // straight stack
+      { kind: 'box', x: 0, y: -4.6, w: 0.9, d: 0.9, h: 0.6, z0: 3.3 },    // sand dome
+      { kind: 'box', x: 0, y: -6.6, w: 0.9, d: 0.9, h: 0.7, z0: 3.3 },    // steam dome
+      { kind: 'gable', x: 0, y: -9.9, w: 3.0, d: 2.4, eave: 3.9, ridge: 4.2, rot: 90 }, // cab
+      { kind: 'box', x: 0, y: -14.1, w: 2.9, d: 5.4, h: 2.9 },            // tender
+      // a baggage car and four coaches
+      { kind: 'box', x: 0, y: -26.2, w: 3, d: 18, h: 3.9 },
+      { kind: 'box', x: 0, y: -26.2, w: 1.4, d: 16.4, h: 0.5, z0: 3.9 },
+      { kind: 'box', x: 0, y: -46.8, w: 3, d: 22, h: 3.9 },
+      { kind: 'box', x: 0, y: -46.8, w: 1.4, d: 20.4, h: 0.5, z0: 3.9 },
+      { kind: 'box', x: 0, y: -69.4, w: 3, d: 22, h: 3.9 },
+      { kind: 'box', x: 0, y: -69.4, w: 1.4, d: 20.4, h: 0.5, z0: 3.9 },
+      { kind: 'box', x: 0, y: -92.0, w: 3, d: 22, h: 3.9 },
+      { kind: 'box', x: 0, y: -92.0, w: 1.4, d: 20.4, h: 0.5, z0: 3.9 },
+      { kind: 'box', x: 0, y: -114.6, w: 3, d: 22, h: 3.9 },
+      { kind: 'box', x: 0, y: -114.6, w: 1.4, d: 20.4, h: 0.5, z0: 3.9 },
     ],
   },
   {
     id: 'freight-train-1935',
-    name: 'A freight train',
+    name: 'A freight train, with men riding on the cars',
     bearing: 0, // set from the way it is travelling
     basis: 'type',
-    evidence: 'A locomotive, tender and eight boxcars at the lengths of the time, as a type: the trekkers rode on top of cars like these. Drawn a little larger than life so that it can be seen.',
+    evidence:
+      'A steam freight train of the 1930s, as a type: no particular train. A large engine with a short stack, two domes and a cab, a long tender, eight boxcars each with a walkway along its roof, and a caboose with a lookout on top. The small blocks on the car roofs stand for the men: the trekkers rode on top of cars like these. How many cars the train had and how many men rode each one are not given; three figures are drawn on each car. Lengths are about those of the time (boxcars of 12 m). It is drawn from its front, so each car turns on its own as the line bends, and larger than life so that it can be seen.',
     parts: [
-      { kind: 'box', x: 0, y: 56, w: 3, d: 12, h: 4 },   // locomotive
-      { kind: 'box', x: 0, y: 47, w: 3, d: 5, h: 3 },   // tender
-      { kind: 'box', x: 0, y: 38, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: 25, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: 12, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: -1, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: -14, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: -27, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: -40, w: 3, d: 11, h: 3.6 },
-      { kind: 'box', x: 0, y: -53, w: 3, d: 11, h: 3.6 },
+      // the engine, its front at y = 0
+      { kind: 'box', x: 0, y: -0.5, w: 2.6, d: 1.0, h: 0.9 },              // pilot
+      { kind: 'box', x: 0, y: -7.3, w: 2.9, d: 12.6, h: 1.6 },             // frame and wheels
+      { kind: 'box', x: 0, y: -5.8, w: 2.2, d: 9.6, h: 2.2, z0: 1.6 },     // boiler
+      { kind: 'box', x: 0, y: -1.3, w: 0.6, d: 0.5, h: 0.6, z0: 3.8 },     // headlamp
+      { kind: 'box', x: 0, y: -2.3, w: 0.8, d: 0.8, h: 0.6, z0: 3.8 },     // short stack
+      { kind: 'box', x: 0, y: -5.0, w: 1.0, d: 1.0, h: 0.5, z0: 3.8 },     // sand dome
+      { kind: 'box', x: 0, y: -7.6, w: 1.0, d: 1.0, h: 0.5, z0: 3.8 },     // steam dome
+      { kind: 'box', x: 0, y: -12.2, w: 3.1, d: 2.8, h: 4.4 },             // cab
+      { kind: 'box', x: 0, y: -18.5, w: 3.0, d: 9.0, h: 3.4 },             // tender
+      // eight boxcars, each with its roof walk and men on top
+      { kind: 'box', x: 0, y: -29.5, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -29.5, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -25.9, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -29.1, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -32.7, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -42.3, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -42.3, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -38.7, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -41.9, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -45.5, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -55.1, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -55.1, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -51.5, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -54.7, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -58.3, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -67.9, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -67.9, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -64.3, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -67.5, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -71.1, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -80.7, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -80.7, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -77.1, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -80.3, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -83.9, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -93.5, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -93.5, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -89.9, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -93.1, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -96.7, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -106.3, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -106.3, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -102.7, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -105.9, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -109.5, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0, y: -119.1, w: 3, d: 12.2, h: 3.9 },
+      { kind: 'box', x: 0, y: -119.1, w: 0.6, d: 12.2, h: 0.2, z0: 3.9 },
+      { kind: 'box', x: -0.7, y: -115.5, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      { kind: 'box', x: 0.6, y: -118.7, w: 0.5, d: 0.5, h: 1.6, z0: 3.9 },
+      { kind: 'box', x: -0.5, y: -122.3, w: 0.5, d: 0.5, h: 1.0, z0: 3.9 },
+      // the caboose and its lookout
+      { kind: 'box', x: 0, y: -130.3, w: 2.9, d: 9, h: 3.4 },
+      { kind: 'box', x: 0, y: -130.3, w: 1.6, d: 2.2, h: 0.9, z0: 3.4 },
     ],
   },
   {
@@ -592,13 +808,27 @@ export const models: BuildingModel[] = [
     name: 'A Pacific steamship',
     bearing: 0, // set from the way it is travelling
     basis: 'type',
-    evidence: "A hull, superstructure and funnels at about the size of the Canadian Pacific's Empress liners of the 1890s to 1910s, as a type: no particular ship. Drawn a little larger than life so that it can be seen.",
+    evidence:
+      "A Pacific liner of the 1890s to 1910s, as a type: no particular ship. It is drawn at about the size of the Canadian Pacific's first Empress liners (some 140 m long and 16 m wide), with a long narrow hull drawn in to a point at the bow and rounded at the stern, deck houses, a bridge, two funnels and three masts, as photographs of those ships show them. The hull's taper is stepped. Drawn larger than life so that it can be seen.",
     parts: [
-      { kind: 'box', x: 0, y: 0, w: 13, d: 130, h: 7, afloat: true },        // hull
-      { kind: 'box', x: 0, y: 60, w: 6, d: 10, h: 3, afloat: true },        // bow, narrowing
-      { kind: 'box', x: 0, y: -2, w: 9, d: 60, h: 4, z0: 7, afloat: true },  // superstructure
-      { kind: 'box', x: 0, y: 12, w: 3, d: 3, h: 7, z0: 11, afloat: true },  // funnels
-      { kind: 'box', x: 0, y: -14, w: 3, d: 3, h: 7, z0: 11, afloat: true },
+      // the hull, drawn in toward the bow in steps and rounded at the stern
+      { kind: 'box', x: 0, y: -4, w: 15, d: 92, h: 7, afloat: true },
+      { kind: 'box', x: 0, y: 47, w: 12, d: 10, h: 7, afloat: true },
+      { kind: 'box', x: 0, y: 56, w: 8.5, d: 8, h: 7.3, afloat: true },
+      { kind: 'box', x: 0, y: 63, w: 5, d: 6, h: 7.6, afloat: true },
+      { kind: 'box', x: 0, y: 68.5, w: 2, d: 5, h: 7.9, afloat: true },
+      { kind: 'box', x: 0, y: -54, w: 12, d: 8, h: 7, afloat: true },
+      { kind: 'box', x: 0, y: -60.5, w: 8, d: 5, h: 7, afloat: true },
+      // the deck houses, the boat deck above them and the bridge
+      { kind: 'box', x: 0, y: -2, w: 11, d: 66, h: 2.6, z0: 7, afloat: true },
+      { kind: 'box', x: 0, y: -2, w: 8, d: 46, h: 2.4, z0: 9.6, afloat: true },
+      { kind: 'box', x: 0, y: 23, w: 12, d: 4, h: 2.4, z0: 12, afloat: true },
+      // two funnels and three masts
+      { kind: 'box', x: 0, y: 8, w: 3.4, d: 4.2, h: 10, z0: 12, afloat: true },
+      { kind: 'box', x: 0, y: -12, w: 3.4, d: 4.2, h: 10, z0: 12, afloat: true },
+      { kind: 'box', x: 0, y: 44, w: 0.7, d: 0.7, h: 22, z0: 7, afloat: true },
+      { kind: 'box', x: 0, y: -28, w: 0.7, d: 0.7, h: 20, z0: 12, afloat: true },
+      { kind: 'box', x: 0, y: -46, w: 0.7, d: 0.7, h: 22, z0: 7, afloat: true },
     ],
   },
   {
@@ -636,6 +866,33 @@ export const models: BuildingModel[] = [
     basis: 'type',
     evidence: "A four-car train of the first line's Mark I cars, each about 12.7 m long and 2.5 m wide, as a type: no particular train. It rides on the deck of the modelled guideway, 8.8 m up.",
     parts: [-19.2, -6.4, 6.4, 19.2].map((y) => ({ kind: 'box' as const, x: 0, y, w: 2.5, d: 12.2, h: 3.2, z0: 8.8 })),
+  },
+  {
+    id: 'lumber-ship-1872',
+    name: 'A lumber ship at the mill wharf',
+    bearing: 0, // set from the way it is travelling
+    basis: 'photo',
+    evidence:
+      'The City of Vancouver Archives photograph of the Hastings Sawmill in 1872 (CVA 371-3178) shows a three-masted square-rigged ship lying at the outer end of the wharf with her sails furled. The ship drawn is of that kind: three masts with their yards and no sail set, about 50 m long. Her name, her size and the day she came in are not recorded here, and the course she is shown coming in on is assumed.',
+    imageUrl: 'https://searcharchives.vancouver.ca/hastings-sawmill-1872',
+    parts: [
+      // the hull, narrowing to the bow (+y) and a little to the stern
+      { kind: 'box', x: 0, y: -1, w: 9.4, d: 36, h: 4.2, afloat: true },
+      { kind: 'box', x: 0, y: 19.5, w: 7.0, d: 5, h: 4.3, afloat: true },
+      { kind: 'box', x: 0, y: 23.5, w: 4.2, d: 3.5, h: 4.5, afloat: true },
+      { kind: 'box', x: 0, y: 26.2, w: 1.8, d: 2.2, h: 4.7, afloat: true },
+      { kind: 'box', x: 0, y: -21, w: 7.6, d: 4, h: 4.9, afloat: true },
+      // deck houses
+      { kind: 'box', x: 0, y: 5, w: 4.2, d: 6, h: 2.2, z0: 4.2, afloat: true },
+      { kind: 'box', x: 0, y: -16, w: 5, d: 5, h: 2.0, z0: 4.2, afloat: true },
+      // the bowsprit
+      { kind: 'box', x: 0, y: 32, w: 0.5, d: 11, h: 0.5, z0: 5.2, afloat: true },
+      // fore, main and mizzen masts, each with its yards, bare
+      ...([[13, 33, [17, 14, 11, 8]], [-1, 36, [18, 15, 12, 9]], [-14, 29, [13, 10, 7]]] as [number, number, number[]][]).flatMap(([y, h, yards]): Part[] => [
+        { kind: 'box', x: 0, y, w: 0.7, d: 0.7, h, z0: 4.2, afloat: true },
+        ...yards.map((w, k): Part => ({ kind: 'box', x: 0, y, w, d: 0.35, h: 0.35, z0: 4.2 + (h - 4) * (0.34 + 0.2 * k), afloat: true })),
+      ]),
+    ],
   },
   {
     id: 'deighton-canoe',
