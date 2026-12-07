@@ -59,10 +59,12 @@ const load = (): Contribution[] => {
 }
 
 /**
- * Shipped with the project, so that the layer is not empty for a first visitor. Each is a real photograph with
- * its own credit, added by the project and marked as an example; none is a resident's account.
+ * Shipped with the project as examples of an addition. Each is a real photograph with its own credit, added by the
+ * project and marked as an example; none is a resident's account. Set aside from the story for now (kept for a
+ * demo): `everything()` leaves them out while SHOW_EXAMPLES is false, and setting it to true brings them back.
  */
-const examples: Contribution[] = [
+const SHOW_EXAMPLES = false
+export const examples: Contribution[] = [
   {
     id: 'example-woodwards-2006',
     image: 'chapter-6/woodwards-demolition-2006_commons-alpha.jpg',
@@ -83,8 +85,8 @@ const examples: Contribution[] = [
 ]
 
 export const shared = $state<{ mine: Contribution[] }>({ mine: load() })
-/** Every contribution: the project's examples and the visitor's own. */
-export const everything = () => [...examples, ...shared.mine]
+/** Every contribution shown in the story: the visitor's own, and the project's examples when they are shown. */
+export const everything = () => [...(SHOW_EXAMPLES ? examples : []), ...shared.mine]
 
 /** Add a contribution, or change one already added. False if the browser has no room left to keep it. */
 export function contribute(c: Contribution) {
