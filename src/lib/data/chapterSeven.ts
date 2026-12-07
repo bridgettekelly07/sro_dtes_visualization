@@ -112,8 +112,8 @@ export const chapterSeven: MapChapter = {
       kicker: '2003 to 2010',
       title: "Woodward's rebuilt",
       text: [
-        'The City buys the site from the Province in 2003. In 2006 the store is demolished, all but its oldest corner. In 2010 the block reopens: two towers of market condominiums, Simon Fraser University\'s arts school and social housing.',
-        'The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are; 125 of them are single rooms at the welfare shelter rate, in a building of their own.',
+        "The City buys the site from the Province in 2003. In 2006 the store is demolished, all but its oldest corner. In 2010 the block reopens with two towers of market condominiums, Simon Fraser University's arts school and social housing.",
+        "The squatters had demanded that all of it be social housing. Of its 736 homes, 200 are; 125 of them are single rooms at the welfare shelter rate, in a building of their own.",
       ],
       view: { lon: -123.1079, lat: 49.2829, dist: 640, theta: SOUTH - 0.45, phi: 1.08 },
       sites: ['woodwards-rebuilt'],
@@ -157,8 +157,8 @@ export const chapterSeven: MapChapter = {
       kicker: 'April 2016',
       title: 'A second emergency',
       text: [
-        'A toxic drug supply is killing people across the province. In April 2016 the provincial health officer and the health minister declare a public health emergency over opioid overdoses.',
-        'In the Vancouver region, a third of the deaths in 2016 and 2017 happen in SRO, social or supportive housing; elsewhere in the province, 9 per cent at most.',
+        "A toxic drug supply is killing people across the province. In April 2016 the provincial health officer and the health minister declare a public health emergency over opioid overdoses.",
+        "In the Vancouver region, a third of the overdose deaths in 2016 and 2017 happen in SRO, social or supportive housing. Elsewhere in the province, 9 per cent at most.",
       ],
       view: { lon: -123.1000, lat: 49.2814, dist: 1500, theta: SOUTH, phi: 0.78 },
       sites: ['overdose'],
@@ -226,8 +226,8 @@ export const chapterSeven: MapChapter = {
       kicker: '5 April 2023',
       title: 'The tents on Hastings',
       text: [
-        'People are living in tents along East Hastings: more than a hundred line the street. The City points to more than 400 fires on the street in eight months.',
-        `On 5 April 2023 City crews, with police, begin removing the tents and structures still there, about 80 by the City's count, block by block. By evening six people have taken the shelter offered; advocates say there is nowhere else to go.`,
+        "Tents line East Hastings Street, where people have been living outdoors. The City points to more than 400 fires on the street in eight months.",
+        "On 5 April 2023 City crews, with police, begin removing the tents and structures still standing, about 80 by the City's count, block by block. By evening six people have taken the shelter offered; advocates say there is nowhere else to go.",
       ],
       view: { lon: -123.1006, lat: 49.2814, dist: 620, theta: SOUTH, phi: 0.62 },
       sites: ['encampment'],
@@ -237,7 +237,7 @@ export const chapterSeven: MapChapter = {
       scatter: { from: along(columbiaHastings, corner.mainHastings, 24), count: 80, away: [-123.0999, 49.2813], reach: [300, 900], ms: 10000, delay: 4500, standing: true },
       stat: { value: '≈ 80', label: 'tents and structures left to remove on 5 April 2023', after: 9000 },
       context: context(
-        `Checked 20 November and again on 6 December 2026, against Global News (Amy Judd, 5 April 2023, with files from The Canadian Press); everything on the card is from that page. City staff, with police officers, moved in on the morning of Wednesday 5 April to remove the remaining tents and structures, about 80 by the City's count; a caption on the page gives more than 100 tents lining the street, and the page does not reconcile the two. That the crews worked between Columbia and Main, block by block, is from a reporter's post on the page; the street was closed between Main and Columbia for most of the day. The City cited a steady deterioration in public safety and more than 400 outdoor fires on East Hastings in the previous eight months, after the fire chief's order of July 2022 to remove structures beside buildings; the police cited rising assaults in the encampment. By 5 p.m. six people from the encampment had asked for shelter and been given it, by the City's account; advocates from Stop the Sweeps and VANDU said there was nowhere for people to go and called for a moratorium until there is housing. The page does not mention the SRO hotels. Earlier versions gave 180 structures at the peak, 94 removed, about a hundred police, a stretch from Main to Abbott and shelters overwhelmed; none of those is on the page read, and they are taken out. The grey dots are the City's 80 tents and structures, standing along East Hastings between Columbia and Main before they leave; their places and where the people went are illustrative. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
+        `Checked 20 November and again on 6 December 2026, against Global News (Amy Judd, 5 April 2023, with files from The Canadian Press); everything on the card is from that page. City staff, with police officers, moved in on the morning of Wednesday 5 April to remove the remaining tents and structures, about 80 by the City's count; a caption on the page gives more than 100 tents lining the street, and the page does not reconcile the two, so the card gives only the City's count. That the crews worked between Columbia and Main, block by block, is from a reporter's post on the page; the street was closed between Main and Columbia for most of the day. The City cited a steady deterioration in public safety and more than 400 outdoor fires on East Hastings in the previous eight months, after the fire chief's order of July 2022 to remove structures beside buildings; the police cited rising assaults in the encampment. By 5 p.m. six people from the encampment had asked for shelter and been given it, by the City's account; advocates from Stop the Sweeps and VANDU said there was nowhere for people to go and called for a moratorium until there is housing. The page does not mention the SRO hotels. Earlier versions gave 180 structures at the peak, 94 removed, about a hundred police, a stretch from Main to Abbott and shelters overwhelmed; none of those is on the page read, and they are taken out. The grey dots are the City's 80 tents and structures, standing along East Hastings between Columbia and Main before they leave; their places and where the people went are illustrative. The Winters Hotel's site is empty; the Balmoral and the Regent, closed, are grey.`,
         'global-decampment-2023',
       ),
       eventId: 'hastings-decampment',

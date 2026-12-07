@@ -27,7 +27,8 @@
   import AskBox from '../ask/AskBox.svelte'
   import { hotelAt, hotelsInView, hotelsNear, metresBetween, pickFor, standingBy } from '../ask/hotels'
   import PhotoStudy from '../study/PhotoStudy.svelte'
-  import { everything, pictureOf, withdraw, type Contribution } from '../study/contributions.svelte'
+  import { everything, hideExample, pictureOf, withdraw, type Contribution } from '../study/contributions.svelte'
+  import { demoCards } from '../data/demoCards'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
 
   let { story: told }: { story: MapChapter[] } = $props()
@@ -58,7 +59,13 @@
     list.forEach((s, i) => { const y = s.growth?.to && s.growth.to > 1800 ? s.growth.to : (yearsIn(s)[0] ?? -Infinity); if (y <= c.year && y > atYear) { at = i; atYear = y } })
     return at
   }
-  const asCard = (home: Stop, c: Contribution): Card => ({
+  const asCard = (home: Stop, c: Contribution): Card => {
+    // an example made from a card set aside from the story is drawn as that card is drawn
+    const demo = c.becomes ? demoCards[c.becomes] : undefined
+    if (demo) return { ...demo, id: `added-${c.id}`, kicker: c.when, title: c.title, text: [], photos: undefined, sideStory: undefined, sideStories: undefined, pickable: undefined, added: c }
+    return asPin(home, c)
+  }
+  const asPin = (home: Stop, c: Contribution): Card => ({
     ...home,
     id: `added-${c.id}`,
     kicker: c.when,
@@ -665,7 +672,8 @@
   // where each addition of the card being told falls on the screen, followed as the map moves
   let addPins = $state<{ id: string; title: string; x: number; y: number; on: boolean }[]>([])
   $effect(() => {
-    const list = focus || photo || side ? [] : (adds[active] ?? [])
+    // an example drawn as a card of its own has no marker: its card draws its places
+    const list = focus || photo || side ? [] : (adds[active] ?? []).filter((c) => !c.becomes)
     if (!list.length) { addPins = []; return }
     let frame = 0
     let last = ''
@@ -817,13 +825,21 @@
     // A stop with an annotation is framed by it; its rings, leaders and names go on the ground.
     const layout = stop.annotation ? layoutAnnotation(stop.annotation, { width, height: window.innerHeight, panelRight }) : null
     // A period map's lines go under the annotation, fainter than it.
-    const context: { lines: [number, number][][]; dash?: [number, number]; width: number; colour: string; opacity: number; lift?: number }[] = stop.context ? [{ lines: stop.context.lines, dash: [mPerPxOf(layout, stop) * 3, mPerPxOf(layout, stop) * 6] as [number, number], width: 0.8, colour: '#555555', opacity: 0.8 }, { lines: stop.context.minor ?? [], dash: [mPerPxOf(layout, stop) * 1, mPerPxOf(layout, stop) * 4] as [number, number], width: 0.7, colour: '#666666', opacity: 0.6 }] : []
+    const context: { lines: [number, number][][]; dash?: [number, number]; width: number; colour: string; opacity: number; lift?: number; under?: boolean }[] = stop.context ? [{ lines: stop.context.lines, dash: [mPerPxOf(layout, stop) * 3, mPerPxOf(layout, stop) * 6] as [number, number], width: 0.8, colour: '#555555', opacity: 0.8 }, { lines: stop.context.minor ?? [], dash: [mPerPxOf(layout, stop) * 1, mPerPxOf(layout, stop) * 4] as [number, number], width: 0.7, colour: '#666666', opacity: 0.6 }] : []
     // boundaries, as solid ink
-    const outlineGroup = stop.context?.outlines?.length ? { lines: stop.context.outlines as [number, number][][], width: 1.4, colour: '#1f1f1f', opacity: 0.95, lift: 4 } : null
+    const outlineWidth = stop.context?.outlineWidth ?? 1.4
+    const outlineGroup = stop.context?.outlines?.length ? { lines: stop.context.outlines as [number, number][][], width: outlineWidth, colour: '#1f1f1f', opacity: 0.95, lift: 4 } : null
+    // where asked for, a white band under the outline, so it reads over the blocks it crosses
+    const outlineHalo = outlineGroup && stop.context?.outlineHalo ? { lines: outlineGroup.lines, width: outlineWidth + 5, colour: '#ffffff', opacity: 0.95, lift: 4, under: true } : null
+    if (outlineHalo) context.push(outlineHalo)
     if (outlineGroup) context.push(outlineGroup)
+    const setOutline = (o: number) => {
+      if (outlineGroup) outlineGroup.opacity = o
+      if (outlineHalo) outlineHalo.opacity = o
+    }
     // a card whose marks bring the outline in holds it back until then
     const outlineStep = outlineGroup ? stop.marksSequence?.find((st) => st.outline) : undefined
-    if (outlineGroup && outlineStep) outlineGroup.opacity = 0
+    if (outlineGroup && outlineStep) setOutline(0)
     // major roads and bridges, as heavier grey lines
     if (stop.context?.roads?.length) context.push({ lines: stop.context.roads as [number, number][][], width: 1.8, colour: '#5a5a5a', opacity: 0.9 })
     // Burned ground: a charcoal smudge. Where the stop says where the fire began, it starts with
@@ -1011,8 +1027,8 @@
             const fade = (now2: number) => {
               if (run !== drawing) return
               const e = Math.min(1, (now2 - f0) / 1200)
-              outlineGroup.opacity = 0.95 * (1 - e)
-              mapNow.fine([...baseFine.filter((g) => g !== outlineGroup || e < 1), ...trackFine(1)])
+              setOutline(0.95 * (1 - e))
+              mapNow.fine([...baseFine.filter((g) => (g !== outlineGroup && g !== outlineHalo) || e < 1), ...trackFine(1)])
               if (e < 1) return requestAnimationFrame(fade)
               // and the tags that name the place go with it
               const going = new Set(stop.outlineSites ?? [])
@@ -1666,7 +1682,7 @@
           const e = Math.max(0, Math.min(1, (t - (outlineStep.after - SWAP / 2)) / 1400))
           if (e !== outlineShare) {
             outlineShare = e
-            outlineGroup.opacity = 0.95 * e
+            setOutline(0.95 * e)
             if (veilHole) mapNow.veilOpacity(VEIL * e)
             mapNow.fine([...baseFine, ...trackFine(1)])
           }
@@ -1993,6 +2009,7 @@
               {c.read === 'model' ? 'Its year, place and card were read by an AI model and agreed by the person adding it.' : 'Its year and place were given by the person adding it.'}
               Not checked by the project.
             </p>
+            {#if c.becomes}<button type="button" onclick={() => { const back = stops[i - 1]?.id; if (back) goCard(back); hideExample(c.id) }} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take the example out of the story</button>{/if}
             {#if !c.example}<button type="button" onclick={() => withdraw(c.id)} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take it out of the story</button>{/if}
           {:else}
           {#if firstOf.includes(i)}

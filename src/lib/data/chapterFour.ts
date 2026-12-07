@@ -160,7 +160,7 @@ export const chapterFour: MapChapter = {
       kicker: '1940s',
       title: 'The rooms become homes',
       text: [
-        'The hotels were built for men passing through: loggers, fishermen, sailors and longshoremen between jobs. Through the 1940s that slowly stops being true. The war brings shipyard and munitions workers to the city.',
+        "The hotels were built for men passing through: loggers, fishermen, sailors and longshoremen between jobs. Through the 1940s that slowly stops being true. Men too old to go back to work move in for good, and the rooms become homes.",
       ],
       // the hotels along Hastings and around it, from the south
       view: { lon: -123.1025, lat: 49.2818, dist: 1950, theta: SOUTH, phi: 0.8 },
@@ -179,7 +179,7 @@ export const chapterFour: MapChapter = {
         names: [],
         streets,
         streetStyle,
-        note: `A draft card, added 4 December 2026, and not yet verified in full. Read in sources: that by the 1940s the Hastings hotels housed longshoremen, sailors, seasonal loggers and fishermen, and that men too old to go back to work moved in for good (Pollon); that war veterans, pensioners and others left behind in the postwar economy aged in place in the district, which stopped being a haven for resource workers (Masuda); that a great influx of munitions and shipyard workers came to Vancouver in the war (Roy). Left out because no source gives them: that those wartime workers filled this district's hotels and rooming houses (Roy has Powell Street largely empty through the war), and that falling seasonal work in logging, fishing and mining is what kept the men in the rooms. The red buildings are today's SRO hotels standing by 1945; which of them held long-term tenants then is not recorded here. The hotels turn red outward from Main and Hastings as a way of drawing the change, not a record of where it began: no source gives an order. The waterfront rail lines are drawn faint, as context. ${SURVIVORS} ${CLEARED} ${SHORE} The lines are the streets as surveyed by 1887, with today's on the flats.`,
+        note: `A draft card, added 4 December 2026, and not yet verified in full. Read in sources: that by the 1940s the Hastings hotels housed longshoremen, sailors, seasonal loggers and fishermen, and that men too old to go back to work moved in for good (Pollon); that war veterans, pensioners and others left behind in the postwar economy aged in place in the district, which stopped being a haven for resource workers (Masuda); that a great influx of munitions and shipyard workers came to Vancouver in the war (Roy). The card gives only the men who moved in for good; the wartime workers are left off it, since no source read puts them in these hotels. Left out because no source gives them: that those wartime workers filled this district's hotels and rooming houses (Roy has Powell Street largely empty through the war), and that falling seasonal work in logging, fishing and mining is what kept the men in the rooms. The red buildings are today's SRO hotels standing by 1945; which of them held long-term tenants then is not recorded here. The hotels turn red outward from Main and Hastings as a way of drawing the change, not a record of where it began: no source gives an order. The waterfront rail lines are drawn faint, as context. ${SURVIVORS} ${CLEARED} ${SHORE} The lines are the streets as surveyed by 1887, with today's on the flats.`,
         sourceId: 'masuda-abandoning-sro',
       },
       eventId: 'rooms-become-homes',
@@ -190,15 +190,15 @@ export const chapterFour: MapChapter = {
       kicker: '1950s',
       title: 'Skid Road',
       text: [
-        'After the war the city\'s centre drifts west, to Granville and Georgia. Hastings and Main, the crossroads of 1911, is left behind.',
-        'The district gets a name from outside, Skid Road, and a reputation to go with it. Its hotels stop being improved.',
+        "After the war the city's centre drifts west to Granville and Georgia. Hastings and Main, the crossroads of 1911, is left behind.",
+        "The district becomes known as Skid Road, and its hotels stop being improved.",
       ],
       view: { lon: -123.1080, lat: 49.2818, dist: 4200, theta: SOUTH, phi: 0.75 },
       sites: ['old-centre', 'new-centre'],
-      // the old centre ringed first, then the new centre's ring opens beside it
+      // the old centre ringed first; then, as the new centre's ring opens, the old one closes and its name goes
       marksSequence: [
         { sites: ['old-centre'], after: 0 },
-        { sites: ['old-centre', 'new-centre'], after: 4000 },
+        { sites: ['new-centre'], after: 4000 },
       ],
       routes: [],
       faint: backdrop(1955),
@@ -221,8 +221,8 @@ export const chapterFour: MapChapter = {
       kicker: '1955 to 1958',
       title: 'The trains and the library go',
       text: [
-        'In April 1955 the last streetcar in regular service runs, on the Hastings line, and trolley buses take over. In 1958 the interurbans stop too, and the terminal at Carrall and Hastings loses its trains.',
-        'On 1 November 1957 a new central library opens at Burrard and Robson, and the Carnegie stops being the city\'s main library. Business and public services are moving west. Around Main and Hastings, the hotels remain.',
+        "In April 1955 the last streetcar in regular service runs on the Hastings line, and trolley buses take over. In 1958 the interurban service ends, and the terminal at Carrall and Hastings loses its trains.",
+        "On 1 November 1957 a new central library opens at Burrard and Robson, and the Carnegie stops being the city's main library. Business and public services are moving west. The hotels remain around Main and Hastings.",
       ],
       view: { lon: -123.1035, lat: 49.2812, dist: 1500, theta: SOUTH, phi: 0.78 },
       sites: ['bcer-closed'],
@@ -281,8 +281,8 @@ export const chapterFour: MapChapter = {
       kicker: '1958 to 1967',
       title: 'Strathcona cleared',
       text: [
-        'From 1958 the three levels of government target the East End for urban renewal. Blocks of Strathcona houses are bought, bulldozed and replaced: the MacLean Park housing, Raymur Place, a new MacLean Park.',
-        'By 1967 fifteen blocks are gone. In the first phase alone some 860 people are moved out, over half of them of Chinese heritage.',
+        "From 1958 the three levels of government target the East End for urban renewal. Blocks of Strathcona houses are bought, bulldozed and replaced: the MacLean Park housing, Raymur Place, a new MacLean Park.",
+        "By 1967 fifteen blocks are gone. In the first phase alone some 860 people are moved out, more than half of them of Chinese heritage.",
       ],
       // framed to take in all three blocks, Raymur Place at the east
       view: { lon: -123.0898, lat: 49.2782, dist: 2150, theta: SOUTH, phi: 0.78 },
@@ -342,8 +342,8 @@ export const chapterFour: MapChapter = {
       kicker: '1967 to 1972',
       title: 'The freeway and the viaducts',
       text: [
-        'On 18 October 1967 council approves an elevated eight-lane freeway down Carrall Street through Chinatown. Chinatown\'s merchants and property owners are furious, and planners and civic groups join them. On 10 January 1968 council rescinds the route.',
-        'Its first stage goes ahead anyway. Houses on Union, Prior and Main are torn down for the Georgia and Dunsmuir viaducts, much of Hogan\'s Alley with them; the viaducts open in 1971 and 1972. They are the only part of the plan ever built. The Black neighbourhood under them is gone.',
+        "On 18 October 1967 council approves an elevated eight-lane freeway down Carrall Street through Chinatown. Chinatown's merchants and property owners are furious, and planners and some twenty civic groups join them in opposing it. On 10 January 1968 council rescinds the route.",
+        "Its first stage goes ahead anyway. Houses on Union, Prior and Main are torn down for the Georgia and Dunsmuir viaducts, much of Hogan's Alley with them; the viaducts open in 1971 and 1972. They are the only part of the plan ever built. The Black neighbourhood under them is gone.",
       ],
       view: { lon: -123.0985, lat: 49.2775, dist: 2400, theta: SOUTH, phi: 0.78 },
       sites: ['viaducts', 'hogans-alley'],

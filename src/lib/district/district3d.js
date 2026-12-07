@@ -461,8 +461,11 @@ export class District3D {
       if (!pos.length) return;
       const mat = new LineMaterial({ color: g.colour || "#1f1f1f", linewidth: g.width || 0.9, transparent: true, opacity: g.opacity == null ? 0.85 : g.opacity });
       mat.resolution.set(w, h);
+      // a group drawn `under` the others (a white band behind an outline) neither hides them nor is fought over:
+      // it is drawn first and leaves the depth alone
+      if (g.under) mat.depthWrite = false;
       const l = this.fatLines(new Float32Array(pos), mat);
-      if (l) this.gFine.add(l);
+      if (l) { if (g.under) l.renderOrder = -1; this.gFine.add(l); }
     });
   }
   // base map: lines drawn on the ground as rows of dots. lines: [[[lon, lat], ...], ...]. Built once and

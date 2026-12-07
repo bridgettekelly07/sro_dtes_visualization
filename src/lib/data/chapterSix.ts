@@ -258,8 +258,8 @@ export const chapterSix: MapChapter = {
       kicker: '1997 to 2003',
       title: 'A public health emergency',
       text: [
-        'HIV spreads fast in the neighbourhood: in 1996 and 1997 the rate of new infection reaches 19 per cent. Residents press the health board for months, and on 25 September 1997 it declares a public health emergency.',
-        'In September 2003 Insite opens on East Hastings Street: the first legal supervised drug injection site in North America.',
+        "HIV spreads fast in the neighbourhood: in 1996 and 1997 the rate of new infection reaches 19%. Residents press the health board for months, and on 25 September 1997 it declares a public health emergency.",
+        "In September 2003 Insite opens on East Hastings Street, the first legal supervised drug injection site in North America.",
       ],
       view: { lon: -123.1000, lat: 49.2814, dist: 1500, theta: SOUTH, phi: 0.78 },
       sites: ['emergency', 'insite'],
@@ -279,9 +279,9 @@ export const chapterSix: MapChapter = {
       kicker: '14 September to 12 December 2002',
       title: 'Woodsquat',
       text: [
-        'Woodward\'s, the department store at Hastings and Abbott since 1903, closed in 1993 and has stood empty since. Plans for it have come and gone: condominiums in 1995, 200 co-op homes promised in 1996 and dropped.',
-        'On 14 September 2002 the Anti-Poverty Committee and neighbourhood residents occupy it, and demand that all of it become social housing.',
-        'Six days in, police arrest 54 squatters. A tent city grows on the sidewalk outside and lasts until 12 December, when its residents accept rooms in hotels.',
+        "Woodward's, the department store at Hastings and Abbott, has stood empty since 1993. Plans for it have come and gone.",
+        "On 14 September 2002 the Anti-Poverty Committee and neighbourhood residents occupy it, and demand that all of it become social housing.",
+        "Six days in, police arrest 54 squatters. A tent city grows on the sidewalk outside and lasts until 12 December, when its residents accept rooms in hotels.",
       ],
       view: { lon: -123.1082, lat: 49.2823, dist: 600, theta: SOUTH, phi: 0.38 },
       sites: ['woodsquat'],

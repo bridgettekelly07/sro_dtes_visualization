@@ -186,8 +186,7 @@ export const chapterFive: MapChapter = {
       kicker: '1973',
       title: 'Naming the Downtown Eastside',
       text: [
-        'For years the district has been known as Skid Road. In 1973 Bruce Eriksen, a retired seaman who has lived there for years, and a handful of others form the Downtown Eastside Residents Association. Its members must live in the neighbourhood. Their first act is to give it a name: the Downtown Eastside.',
-        'The hotels are its housing.',
+        "For years the district has been colloquially known as Skid Road. In 1973 Bruce Eriksen, a retired seaman who has lived there for years, and a handful of others form the Downtown Eastside Residents Association. Its members must live in the neighbourhood. Their first act is to give it a name: the Downtown Eastside.",
       ],
       view: { lon: -123.0932, lat: 49.2790, dist: 5000, theta: SOUTH, phi: 0.5 },
       sites: ['skid-road', 'dtes'],
@@ -200,19 +199,21 @@ export const chapterFive: MapChapter = {
       bridges: true,
       edges: { width: 0.45, colour: '#9a9a9a' },
       models: [['viaducts', 'viaducts-1972']],
-      // outside the neighbourhood, the buildings stand faint and the ground is veiled pale
+      // outside the neighbourhood, the buildings stand faint; the ground is left as it is, and the outline
+      // is drawn heavy over a white band so it carries the neighbourhood's edge
       faint: [...backdrop(1973), ...city(1973).filter((b) => !inDtes(b)).map((b) => ({ ...b, fill: undefined }))],
       growth: { from: 1973, to: 1973, buildings: city(1973).filter(inDtes) },
       context: {
         lines: [],
         minor: [...rail, cprLine1912 as [number, number][]],
         outlines: [dtesOutline],
-        veilOutside: true,
+        outlineWidth: 3,
+        outlineHalo: true,
         names: [],
         streets,
         streetFill,
         streetStyle,
-        note: `The Skid Road ring is a label over the district, not a boundary; it gives way to the outline as the new name arrives. The outline is the Downtown Eastside as the City of Vancouver drew it for its local area plan in 2013 (open-house boards, July 2013), traced from the City's map and placed on today's streets to within a few metres. It is not the association's area of 1973: the sources found do not give the association's boundaries, and the name has been used for areas of different sizes since. The founding, Eriksen, the residents-only membership and the naming are from Jim Green's account in The Greater Vancouver Book (1997), as quoted by Chuck Davis; Green adds that the City's Social Planning Department, through planner Peter Davies, supported the association's start. Today's SRO hotels standing by 1973 are red. Outside the outline the buildings are drawn faint and the ground pale, to set the neighbourhood apart; the few SRO hotels outside it are faint too. The rail lines are drawn faint, as context. ${CITY} ${SHORE}`,
+        note: `The Skid Road ring is a label over the district, not a boundary; it gives way to the outline as the new name arrives. The outline is the Downtown Eastside as the City of Vancouver drew it for its local area plan in 2013 (open-house boards, July 2013), traced from the City's map and placed on today's streets to within a few metres. It is not the association's area of 1973: the sources found do not give the association's boundaries, and the name has been used for areas of different sizes since. The founding, Eriksen, the residents-only membership and the naming are from Jim Green's account in The Greater Vancouver Book (1997), as quoted by Chuck Davis; Green adds that the City's Social Planning Department, through planner Peter Davies, supported the association's start. Today's SRO hotels standing by 1973 are red. The outline is drawn heavy, over a white band, and outside it the buildings are drawn faint, to set the neighbourhood apart; the few SRO hotels outside it are faint too. The rail lines are drawn faint, as context. ${CITY} ${SHORE}`,
         sourceId: 'davis-1973',
       },
       eventId: 'dera-founded',
@@ -222,8 +223,8 @@ export const chapterFive: MapChapter = {
       kicker: '1974 to 1976',
       title: 'The Fire By-law',
       text: [
-        'After hotel fires in 1971 and 1972 kill many tenants, the City orders the downtown hotels made safe: sprinklers, exits, fire separations. In 1973 forty people die in fires in Vancouver, the most in the city\'s history. From mid-1974 it enforces its Fire By-law, starting with hotels of more than twenty rooms.',
-        'The residents\' association presses the City to enforce its by-laws and to fine landlords who do not comply. Most owners do the work. Others close, convert or demolish their hotels, and the rooms go with them.',
+        "After hotel fires in 1971 and 1972 kill many tenants, the City orders the downtown hotels to install sprinklers, exits and fire separations. In 1973 forty people die in fires in Vancouver, more than in any other year in the city's history. From mid-1974 the City enforces its Fire By-law, starting with hotels of more than twenty rooms.",
+        "The residents' association presses the City to enforce its by-laws and to fine landlords who do not comply. Most owners do the work, while others close, convert or demolish their hotels.",
       ],
       view: { lon: -123.0990, lat: 49.2822, dist: 1250, theta: SOUTH, phi: 0.8 },
       sites: [],
@@ -260,8 +261,8 @@ export const chapterFive: MapChapter = {
       kicker: '20 January 1980',
       title: 'The Carnegie reopens',
       text: [
-        'The Carnegie has stood empty since 1968. It is saved from demolition in 1972 by heritage status, finds no buyer in 1974, and the mayor tries to give it away. The residents\' association proposes it become a community centre with a library, and council agrees in 1978.',
-        'On 20 January 1980 it opens again, as the Carnegie Community Centre: "the living room of the Downtown Eastside".',
+        "The Carnegie has stood empty since 1968. It is saved from demolition in 1972 by heritage status. The residents' association proposes it become a community centre with a library, and council agrees in 1978.",
+        "On 20 January 1980 it opens again as the Carnegie Community Centre.",
       ],
       view: { lon: -123.1001, lat: 49.2810, dist: 700, theta: SOUTH, phi: 0.8 },
       sites: ['carnegie-centre'],
@@ -318,8 +319,8 @@ export const chapterFive: MapChapter = {
       kicker: '2 May to 13 October 1986',
       title: 'A world\'s fair',
       text: [
-        'Expo 86 opens on 2 May on 67 hectares along False Creek, with the Canada Pavilion on the inlet. The SkyTrain, opened on 11 December 1985 from Waterfront to New Westminster, carries visitors to it.',
-        'Its east end, at Main Street, is about a kilometre from the hotels. By the time it closes on 13 October it has drawn more than 20 million visits, and run a deficit of $311 million.',
+        "Expo 86 opens on 2 May on 67 hectares along False Creek, with the Canada Pavilion on the inlet. The SkyTrain, opened on 11 December 1985 from Waterfront to New Westminster, carries visitors to it.",
+        "The fairgrounds end at Main Street, about a kilometre from the hotels. By the time the fair closes on 13 October it has counted more than 20 million visits, and run a deficit of $311 million.",
       ],
       view: { lon: -123.1120, lat: 49.2782, dist: 4000, theta: SOUTH, phi: 0.74 },
       sites: ['expo-grounds', 'canada-pavilion', 'main-station'],
@@ -349,8 +350,8 @@ export const chapterFive: MapChapter = {
       kicker: 'February and March 1986',
       title: 'Evicted for the fair',
       text: [
-        'Long-term tenants are evicted so their rooms can be let to visitors: an estimated 700 to 1,000 residents, mostly in February and March, before the fair opens.',
-        'Almost all the hotels go back to housing within a year. The City later judges the harm to the people put out may have been severe.',
+        "An estimated 700 to 1,000 long-term tenants are evicted so their rooms can be rented to visitors to the fair.",
+        "Almost all the hotels go back to housing within a year. The City later judges the harm to the people put out may have been severe.",
       ],
       view: { lon: -123.1010, lat: 49.2795, dist: 2300, theta: SOUTH, phi: 0.77 },
       // no one hotel is picked out for now: the Patricia's mark and the three darker hotels are left off

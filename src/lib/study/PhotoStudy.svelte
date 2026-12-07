@@ -17,6 +17,7 @@
    * Where no model can be reached (no endpoint, or no key on the server) the thing stays in the browser and the
    * visitor is asked its year and place. The samples carry readings written ahead of time (demo.ts).
    */
+  import { tick } from 'svelte'
   import { drawnHotels, nearestHotel } from '../ask/hotels'
   import type { PhotoContext, PlacedPhoto } from '../ask/types'
   import { dtesSamples as samples, prerun, type Reading } from './demo'
@@ -25,7 +26,7 @@
   import PlaceMap from './PlaceMap.svelte'
   import { placeStories, type PlaceStory } from './places'
   import { draftScene, placeScenes } from './scenes'
-  import { contribute, shared, withdraw } from './contributions.svelte'
+  import { contribute, demos, shared, showExample, withdraw } from './contributions.svelte'
 
   let {
     cards,
@@ -274,6 +275,13 @@
     if (view === 'add') takeText()
     else if (given) seeGiven()
     else give()
+  }
+  /** Put one of the project's examples in the story, close the study, and go to its card. */
+  async function openExample(id: string) {
+    showExample(id)
+    open = false
+    await tick()
+    onShowAdded?.(id)
   }
   /** Close the study and go to the photograph where it now stands in the story. */
   function seeGiven() {
@@ -597,6 +605,19 @@
         <label for="study-words" class="font-display mt-4 block text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Or tell it in words</label>
         <textarea id="study-words" bind:value={writing} rows="4" maxlength="8000" placeholder="A story of your own, a memory someone told you, or a passage copied from a newspaper, a report or a letter. Say where and when if you can." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-sm leading-snug outline-none placeholder:text-xs placeholder:text-[var(--ink-3)] focus:border-[#2f5d62]"></textarea>
         <button type="button" onclick={takeText} disabled={writing.trim().length < 20} class="font-display mt-1.5 cursor-pointer bg-[#2f5d62] px-3 py-1.5 text-xs tracking-wide text-white uppercase hover:bg-[#1f1f1f] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#2f5d62]">{endpoint ? 'Read it' : 'Place it'}</button>
+
+        <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Examples</p>
+        <ul class="mt-2 space-y-1.5">
+          {#each demos as d (d.id)}
+            <li>
+              <button type="button" onclick={() => openExample(d.id)} class="group flex w-full cursor-pointer items-start gap-2 text-left">
+                <span aria-hidden="true" class="mt-1 inline-block h-3 w-3 shrink-0 rounded-full border-[1.5px] border-dotted border-[#2f5d62] {shared.shown.includes(d.id) ? 'bg-[#2f5d62]' : ''}"></span>
+                <span class="min-w-0 text-xs leading-snug"><span class="font-display font-semibold tabular-nums text-[var(--ink)] group-hover:text-[#2f5d62]">{d.when}</span><span class="block text-[var(--ink-2)] group-hover:text-[var(--ink)]">{d.title} · {d.place}</span></span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <p class="mt-1.5 text-[10px] leading-snug text-[var(--ink-3)]">Two cards the project wrote and set aside from the story, put in as an addition would be: on the map at their year and place, beside the card they follow on from. Each stays for this visit only.</p>
 
         {#if collection.length}
           <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">What you have read here <span class="tabular-nums">· {collection.length}</span></p>

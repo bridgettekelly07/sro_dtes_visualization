@@ -48,6 +48,8 @@ export interface BuildingModel {
 }
 
 /** A block of the interurban depot: a rectangle in metres east and north of the terminal's place, from z0 up by h. */
+/** A traced town without the planking it stands on: the decks on piles (the parts with legs) are left out. */
+const buildingsOnly = (parts: Part[]) => parts.filter((p) => !('legs' in p && p.legs))
 const depotBlock = (x0: number, x1: number, y0: number, y1: number, z0: number, h: number): Part => {
   const kx = 111_320 * Math.cos((landmarks.bcer.lat * Math.PI) / 180)
   const at = (x: number, y: number): [number, number] => [landmarks.bcer.lon + x / kx, landmarks.bcer.lat + y / 111_200]
@@ -601,9 +603,9 @@ export const models: BuildingModel[] = [
     minBase: 1.5,
     piles: true,
     evidence:
-      `Footprints, positions and uses are read by eye off the Sanborn fire insurance map of August 1885 (City of Vancouver Archives, MAP 553). The map was fitted to the 1870 government plan by the four corners of the block between Abbott and Carrall; it draws that block about 5 m deeper than the survey does, so positions are good to a few metres. Only the main buildings are traced. Storeys are the map's; roof forms and heights in metres are assumed.`,
+      `Footprints, positions and uses are read by eye off the Sanborn fire insurance map of August 1885 (City of Vancouver Archives, MAP 553). The map was fitted to the 1870 government plan by the four corners of the block between Abbott and Carrall; it draws that block about 5 m deeper than the survey does, so positions are good to a few metres. Only the main buildings are traced. Storeys are the map's; roof forms and heights in metres are assumed. The planking the map draws on piles, under the Sunnyside Hotel and along Front Street, is traced but not drawn: only the buildings are shown.`,
     imageUrl: 'https://searcharchives.vancouver.ca/granville-townsite-b-c-aug-1885',
-    parts: granvilleBuildings1885,
+    parts: buildingsOnly(granvilleBuildings1885),
   },
   {
     id: 'granville-1885-burned',
@@ -636,9 +638,9 @@ export const models: BuildingModel[] = [
     minBase: 1.5,
     piles: true,
     evidence:
-      `Footprints, positions and storeys are read by eye off two sheets of the 1889 Dakin fire insurance plan (City of Vancouver Archives, LEG1319.479 and LEG1319.480), each fitted to the 1870 townsite plan by its lot lines. Positions are good to a few metres. Only the main buildings are traced; heights in metres and roof forms are assumed.`,
+      `Footprints, positions and storeys are read by eye off two sheets of the 1889 Dakin fire insurance plan (City of Vancouver Archives, LEG1319.479 and LEG1319.480), each fitted to the 1870 townsite plan by its lot lines. Positions are good to a few metres. Only the main buildings are traced; heights in metres and roof forms are assumed. The planking on piles north of Water Street is traced but not drawn: only the buildings are shown.`,
     imageUrl: 'https://searcharchives.vancouver.ca/plan-of-vancouver-1889-fire-map-water-street-to-abbott-street-to-dupont-street-to-carrall-street',
-    parts: granvilleBuildings1889,
+    parts: buildingsOnly(granvilleBuildings1889),
   },
   {
     id: 'byrnes-block-1889',
@@ -838,6 +840,23 @@ export const models: BuildingModel[] = [
     basis: 'type',
     evidence: 'A single car at the length of the BC Electric cars of the 1950s, as a type: no particular car. Drawn larger than life so that it can be seen.',
     parts: [{ kind: 'box', x: 0, y: 0, w: 2.6, d: 15, h: 3.4 }],
+  },
+  {
+    id: 'interurban-1911',
+    name: 'A BC Electric interurban train of two cars',
+    bearing: 0, // set from the way it is travelling
+    basis: 'type',
+    evidence: 'Two coupled passenger cars, each about 15.5 m long and 2.9 m wide with a raised clerestory along the roof and a trolley pole, as a type: no particular car of the BC Electric fleet is drawn, and how many cars a train ran is assumed. The postcard of the terminal (AM1052 P-206) shows a car entering under the building on Carrall Street. Drawn about twice life size so that it can be seen.',
+    parts: [
+      // the leading car, its front at y = 0 so that it stops at the terminal
+      { kind: 'box', x: 0, y: -7.75, w: 2.9, d: 15.5, h: 3.4 },
+      { kind: 'box', x: 0, y: -7.75, w: 1.4, d: 13, h: 0.45, z0: 3.4 },   // clerestory
+      { kind: 'box', x: 0, y: -11.5, w: 0.15, d: 5, h: 0.15, z0: 4.4 },   // trolley pole
+      // the second car, coupled behind it
+      { kind: 'box', x: 0, y: -24.05, w: 2.9, d: 15.5, h: 3.4 },
+      { kind: 'box', x: 0, y: -24.05, w: 1.4, d: 13, h: 0.45, z0: 3.4 },
+      { kind: 'box', x: 0, y: -27.8, w: 0.15, d: 5, h: 0.15, z0: 4.4 },
+    ],
   },
   {
     id: 'viaducts-1972',

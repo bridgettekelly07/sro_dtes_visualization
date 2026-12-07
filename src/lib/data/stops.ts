@@ -209,7 +209,7 @@ export interface Stop {
    * Faint lines and names from a period map, laid on the ground to give the place its surroundings.
    * `note` says which map, of what date, and how it was put on the ground; it is shown in the card.
    */
-  context?: { lines: [number, number][][]; minor?: [number, number][][]; burnArea?: [number, number][]; burnFrom?: [number, number]; /** Where the streets draw themselves in from, nearest first; left out, they are simply there. */ streetsFrom?: [number, number]; /** Parcel outlines, drawn as the lightest lines. */ parcels?: number[][][]; /** Boundaries drawn as solid ink lines on the ground, such as a neighbourhood's. */ outlines?: number[][][]; /** Veil the ground outside the first outline pale, so the area it bounds reads and the rest steps back. */ veilOutside?: boolean; /** Major roads and bridges, drawn as heavier solid lines. */ roads?: number[][][]; /** Street edges, already cut at the crossings into block outlines. */ streets?: number[][][]; /** Street centrelines to fill in white on the ground, each about 20 m wide (a chain). */ streetFill?: number[][][]; /** How the streets are drawn, where the faint default is too light. */ streetStyle?: { width?: number; colour?: string; opacity?: number }; names: { text: string; along: [number, number][] }[]; note: string; sourceId: string }
+  context?: { lines: [number, number][][]; minor?: [number, number][][]; burnArea?: [number, number][]; burnFrom?: [number, number]; /** Where the streets draw themselves in from, nearest first; left out, they are simply there. */ streetsFrom?: [number, number]; /** Parcel outlines, drawn as the lightest lines. */ parcels?: number[][][]; /** Boundaries drawn as solid ink lines on the ground, such as a neighbourhood's. */ outlines?: number[][][]; /** Their width in pixels, where the default 1.4 is too light. */ outlineWidth?: number; /** A white band under them, so they read over the blocks they cross. */ outlineHalo?: boolean; /** Veil the ground outside the first outline pale, so the area it bounds reads and the rest steps back. */ veilOutside?: boolean; /** Major roads and bridges, drawn as heavier solid lines. */ roads?: number[][][]; /** Street edges, already cut at the crossings into block outlines. */ streets?: number[][][]; /** Street centrelines to fill in white on the ground, each about 20 m wide (a chain). */ streetFill?: number[][][]; /** How the streets are drawn, where the faint default is too light. */ streetStyle?: { width?: number; colour?: string; opacity?: number }; names: { text: string; along: [number, number][] }[]; note: string; sourceId: string }
   /** Longer dashed lines along a route, by id. One marked `drawIn` is drawn from its first point to its last as the stop arrives. */
   routes?: string[]
   /** The event in chapters.ts this stop tells, for its sources. */
@@ -300,6 +300,7 @@ export interface Route {
 
 import { millAnnotations, millCentre, millTrack, millYardCentre } from './millSite'
 import { cprLine1912 } from './cpr1912'
+import fireRings1886 from './fireRings1886.json'
 import { districtTo } from './district1912'
 import type { Annotation } from '../district/annotate'
 import { granvillePlaces } from './granville1870'
@@ -390,9 +391,8 @@ const granvilleStreetEdges = streets1887.edges.filter((line) =>
 )
 
 /**
- * The burned ground smudged in charcoal at the fire: the townsite blocks from Cambie to Carrall and the
- * shore to Hastings, which the August 1885 map shows built on. The fire went further; no
- * source gives its edge, so only this part is hatched.
+ * The townsite blocks from Cambie to Carrall and the shore to Hastings, which the August 1885 map shows built
+ * on. Once the burned ground at the fire; the charcoal now fills the card's rings (fireRings1886.json) instead.
  */
 export const townBlocks: [number, number][] = [
   [-123.10958, 49.28447], [-123.10426, 49.2835], [-123.10435, 49.28147], [-123.10955, 49.28251],
@@ -612,8 +612,8 @@ export const chapterOne: MapChapter = {
       kicker: '1865 to 1867',
       title: 'The mill',
       text: [
-        'In 1865 Captain Edward Stamp forms a company to cut lumber on the inlet. By June 1867 his mill is cutting for export.',
-        'Stamp\'s Mill, later Hastings Mill, is the first commercial operation here. The settlement that becomes Vancouver grows around it.',
+        "In 1865 Captain Edward Stamp forms a company to cut lumber on the inlet. By June 1867 his mill is cutting for export.",
+        "Stamp's Mill, later known as Hastings Mill, is the first commercial operation here. The settlement that becomes Vancouver grows around it.",
       ],
       view: { lon: millYardCentre[0], lat: millYardCentre[1], dist: 760, theta: SOUTH + 0.5, phi: 1.08 },
       sites: [],
@@ -667,8 +667,8 @@ export const chapterOne: MapChapter = {
       kicker: '1867 to 1885',
       title: 'Gastown',
       text: [
-        'In September 1867 John "Gassy Jack" Deighton lands by canoe with a barrel of whisky, and within a day the mill hands have built him the Globe Saloon. The settlement takes his nickname, Gastown. In March 1870 the colony surveys it as a townsite and names it Granville: nine buildings along the shore.',
-        'By August 1885 a fire insurance surveyor maps a town there: hotels, saloons, stores, a wash house, a public hall, a telegraph office and the jail. Every building on the map is wood.',
+        "In September 1867 John \"Gassy Jack\" Deighton lands by canoe with a barrel of whisky, and within a day the mill hands have built him the Globe Saloon. The settlement takes its name from his nickname, Gastown. In March 1870 the colony surveys it as a townsite and names it Granville.",
+        "By August 1885 a fire insurance surveyor maps a town there: hotels, saloons, stores, a wash house, a public hall, a telegraph office and a jail. Every building is made of wood.",
       ],
       view: { lon: granvillePlaces1885.centre[0], lat: granvillePlaces1885.centre[1], dist: 420, theta: SOUTH, phi: 0.8 },
       sites: [],
@@ -699,8 +699,8 @@ export const chapterOne: MapChapter = {
       kicker: '1886',
       title: 'Fire, then the rebuild',
       text: [
-        'On 6 April 1886 the settlement becomes the City of Vancouver. On 13 June a fire lit to clear land runs through it, destroying 600 to 1,000 buildings and killing at least 21 people.',
-        'It is rebuilt at once: 500 buildings within six months. At Maple Tree Square the Byrnes Block goes up in brick, with shops below and rooms above for loggers and fishermen.',
+        "On 6 April 1886 the settlement becomes the City of Vancouver. On 13 June a fire lit to clear land runs through it, destroying approximately 600 to 1,000 buildings and killing at least 21 people.",
+        "It is rebuilt, with 500 buildings up within six months. At Maple Tree Square the Byrnes Block goes up in brick, with shops below and rooms above for loggers and fishermen.",
       ],
       view: { lon: -123.1035, lat: 49.2838, dist: 4500, theta: SOUTH + 0.2, phi: 0.8 },
       sites: [],
@@ -716,11 +716,12 @@ export const chapterOne: MapChapter = {
       context: {
         lines: [],
         names: [],
-        burnArea: townBlocks,
+        // the rings themselves, cut at the shore (scripts/build-fire-rings.py)
+        burnArea: fireRings1886.ring as [number, number][],
         streets: streets1887.edges,
-        // the charcoal spreads from where the fire began
-        burnFrom: [-123.10912, 49.28352],
-        note: `The charcoal covers the townsite blocks from Cambie to Carrall and the shore to Hastings, which the August 1885 fire insurance map shows built on. No source records the fire's own edge, and the city had grown since that map was made, so the burned area was larger than shown. The buildings are left as footprints. The town that rises is traced from two sheets of the 1889 fire insurance plan, three years after the fire, between Cambie and Carrall, the old townsite; the rest of the rebuilt city is not drawn. The Byrnes Block is drawn as that plan shows it, before its later additions; the plan does not name it, and that it stands on part of Deighton House's lot is the account of the Gastown business association's history page and of a magazine feature; Canada's Historic Places, in its statement for the block, does not mention Deighton, so the claim is not confirmed by a heritage record. The faint double lines are the streets of the surveyed city on the 1887 Canadian Pacific townsite map, drawn on today's street lines; many were still only surveyed, not built. Later dates for nearby hotels: Dominion 1900-01, Rainier 1907, Europe 1908-09, Hildon (Manitoba) and Traveller's 1909, Metropole 1910, from Canada's Historic Places and the Vancouver Heritage Site Finder.`,
+        // the charcoal spreads out from the centre of the rings, through the inner ring and on to the outer
+        burnFrom: fireRings1886.centre as [number, number],
+        note: `The charcoal fills the rings, 125 and 250 m from their centre, cut at the shore of the 1880s. It spreads outward from the centre, through the inner ring and on to the outer. It stands for the burned town, not the fire's measured edge or path, which no source read here records: the town the August 1885 fire insurance map shows built on, from Cambie to Carrall and the shore to Hastings, lies within it, and the city had grown since that map was made. The buildings are left as footprints. The town that rises is traced from two sheets of the 1889 fire insurance plan, three years after the fire, between Cambie and Carrall, the old townsite; the rest of the rebuilt city is not drawn. The Byrnes Block is drawn as that plan shows it, before its later additions; the plan does not name it, and that it stands on part of Deighton House's lot is the account of the Gastown business association's history page and of a magazine feature; Canada's Historic Places, in its statement for the block, does not mention Deighton, so the claim is not confirmed by a heritage record. The faint double lines are the streets of the surveyed city on the 1887 Canadian Pacific townsite map, drawn on today's street lines; many were still only surveyed, not built. Later dates for nearby hotels: Dominion 1900-01, Rainier 1907, Europe 1908-09, Hildon (Manitoba) and Traveller's 1909, Metropole 1910, from Canada's Historic Places and the Vancouver Heritage Site Finder.`,
         sourceId: 'dakin-1889-gastown',
       },
       models: [['mill', 'hastings-mill-1889']],
@@ -745,7 +746,11 @@ export const chapterOne: MapChapter = {
       view: { lon: -123.1075, lat: 49.2848, dist: 1500, theta: Math.PI + 0.3, phi: 1.12 },
       sites: ['terminus'],
       // the town as the 1889 plan draws it, two years on, and the mill, as the nearest record of what stood here
-      models: [['mill', 'hastings-mill-1889'], ['saloon', 'byrnes-block-1889', '#3b3b3b'], ['saloon', 'granville-1889'], ['terminus', 'cpr-trestle-1887']],
+      models: [['mill', 'hastings-mill-1889'], ['saloon', 'byrnes-block-1889', '#3b3b3b'], ['saloon', 'granville-1889']],
+      // the trestle is built with the line: it rises as the rails, laid over 5.2 s from the east, reach it,
+      // about 310 m short of the end of a line 5 km long
+      rises: [['terminus', 'cpr-trestle-1887']],
+      risesAfter: 4500,
       // the rest of the city, faintly: the district as the chapter 2 count has it in 1887, a stand-in;
       // any of its blocks the line runs through are left out, so nothing sits on the track but the train
       faint: districtTo(1887, (b) => onLine1887(b.lon, b.lat, 45) || b.ring.some(([lon, lat]) => onLine1887(lon, lat, 8))),

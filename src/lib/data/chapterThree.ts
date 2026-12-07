@@ -145,8 +145,8 @@ export const chapterThree: MapChapter = {
       kicker: '1900 to 1941',
       title: 'Three neighbourhoods',
       text: [
-        'The hotels stand among three neighbourhoods: Chinatown along Pender and Carrall, Paueru Gai, the Japanese Canadian neighbourhood on Powell Street, and Hogan\'s Alley, the city\'s Black community, between Union and Prior.',
-        'All three grow in the same decades as the hotels.',
+        "The hotels stand among three neighbourhoods: Chinatown along Pender and Carrall; Paueru Gai, the Japanese Canadian neighbourhood on Powell Street; and Hogan's Alley, the city's Black community, between Union and Prior.",
+        "All three grow in the same decades as the hotels.",
       ],
       view: { lon: -123.0985, lat: 49.2800, dist: 1700, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown', 'paueru-gai', 'hogans-alley'],
@@ -173,8 +173,8 @@ export const chapterThree: MapChapter = {
       kicker: '7 September 1907',
       title: 'The riot',
       text: [
-        'On 7 September 1907 a rally of the Asiatic Exclusion League draws some 5,000 men. The crowd moves on Chinatown, breaking windows along Pender and Carrall, then on Powell Street, where Japanese Canadian residents hold it off.',
-        'It comes back to Chinatown a second time, and fires guns.',
+        "On 7 September 1907 a rally of the Asiatic Exclusion League draws around 5,000 men. The crowd moves on Chinatown, breaking windows along Pender and Carrall, then on Powell Street, where Japanese Canadian residents hold it off.",
+        "The crowd attacks Chinatown a second time, with guns.",
       ],
       // wide enough for both ends of the crowd's way: Chinatown in the west and all of Paueru Gai in the east
       view: { lon: -123.0992, lat: 49.2816, dist: 1900, theta: SOUTH, phi: 0.8 },
@@ -202,8 +202,8 @@ export const chapterThree: MapChapter = {
       kicker: '1 July 1923',
       title: 'Exclusion',
       text: [
-        'Law follows violence. The Chinese Immigration Act of 1 July 1923 bans virtually all Chinese immigration until 1947. Chinatown calls the day Humiliation Day.',
-        'It separates families and leaves men living alone, many in rooms along Pender and in the hotels around it.',
+        "Law follows violence. The Chinese Immigration Act of 1 July 1923 bans virtually all Chinese immigration until 1947. Chinatown calls the day Humiliation Day.",
+        "It separates families and leaves men living alone, many in rooms along Pender and in the surrounding hotels.",
       ],
       view: { lon: -123.1000, lat: 49.2796, dist: 900, theta: SOUTH, phi: 0.8 },
       sites: ['chinatown'],
@@ -230,8 +230,8 @@ export const chapterThree: MapChapter = {
       kicker: '1931 to 1935',
       title: 'The Depression',
       text: [
-        'The Depression fills the district with unemployed men: in the hotels, and in a camp of shacks on the old mill site.',
-        'In April 1935 about 1,500 strike from the federal relief camps and gather in Vancouver. On 3 June more than 1,000 leave on top of freight cars, bound for Ottawa.',
+        "The Depression fills the district with unemployed men: in the hotels, and in a camp of shacks on the old mill site.",
+        "In April 1935 about 1,500 men strike from the federal relief camps and gather in Vancouver. On 3 June more than 1,000 leave on top of freight cars, bound for Ottawa.",
       ],
       view: { lon: -123.0960, lat: 49.2785, dist: 2600, theta: SOUTH, phi: 0.75 },
       sites: ['cn-station', 'powell-grounds'],
@@ -264,8 +264,8 @@ export const chapterThree: MapChapter = {
       kicker: '24 February 1942',
       title: 'Paueru Gai emptied',
       text: [
-        'Beginning 24 February 1942, some 21,000 Japanese Canadians are removed from the West Coast without being charged with any crime. The federal government sells their property out from under them.',
-        'Powell Street empties. Its stores, its hotels and the Powell Street Grounds pass to other hands, and the neighbourhood never re-forms as it was.',
+        "Beginning 24 February 1942, around 21,000 Japanese Canadians are removed from the West Coast without being charged with any crime. The federal government sells their property out from under them.",
+        "Powell Street empties. Its stores, its hotels and the Powell Street Grounds pass to other hands, and the neighbourhood never re-forms as it was.",
       ],
       // the whole of Paueru Gai's outline in frame, clear of the text panel
       view: { lon: -123.0938, lat: 49.2832, dist: 1500, theta: SOUTH, phi: 0.8 },

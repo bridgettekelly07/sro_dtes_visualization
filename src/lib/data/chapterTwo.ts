@@ -183,6 +183,16 @@ export const chapterTwo: MapChapter = {
       basis: "Goad's 1912 atlas draws the track along Hastings Street at Carrall and curving into the terminal. The interurban line is drawn here along Hastings to the east edge of the map; where it left Hastings for Westminster Road, on its way to New Westminster, is not traced.",
       caveat: 'The track along Hastings is drawn on the street line; where the interurban turned off Hastings toward New Westminster is not traced.',
     },
+    {
+      // the last stretch of the interurban line, for the trains coming in to the terminal: not drawn itself,
+      // since the card lays the whole track (bcer-track)
+      id: 'bcer-in',
+      // it ends at the start of the curve, so the train stands at the terminal's door rather than inside it
+      points: [[-123.0990, 49.28132], [-123.1004, 49.28135], [-123.1022, 49.28143], [-123.1031, 49.28145], [-123.104, 49.28146], [-123.10455, 49.2814]],
+      drawIn: false,
+      located: false,
+      basis: "The last 420 m of the interurban track as Goad's 1912 atlas draws it, along Hastings to where it curves into the terminal.",
+    },
   ],
   stops: [
     {
@@ -191,8 +201,8 @@ export const chapterTwo: MapChapter = {
       kicker: '1890s to 1903',
       title: 'Hastings becomes the centre',
       text: [
-        'After the railway arrives, the city grows west and south, but its main street is Hastings. In 1903 two of its anchors open: the Carnegie Library at Main, as the city\'s main library, and Woodward\'s department store at Abbott.',
-        'Between them, the first of the hotels are already standing.',
+        "After the railway arrives, the city grows west and south, but its main street is Hastings. In 1903 two of its anchors open: the Carnegie Library at Main and Woodward's department store at Abbott.",
+        "Between them, the first of the hotels are already standing.",
       ],
       view: { lon: -123.1034, lat: 49.2815, dist: 1350, theta: SOUTH, phi: 0.8 },
       // the two anchors named on dotted stems above their roofs, once they are up
@@ -231,9 +241,9 @@ export const chapterTwo: MapChapter = {
       kicker: '1900 to 1914',
       title: 'The hotels go up',
       text: [
-        'Block by block along Hastings, Cordova, Powell, Carrall and Main, the hotels go up: single rooms over shops and bars, with shared washrooms down the hall.',
-        'Of the 128 SRO hotels whose year of building is recorded, 110 go up between 1901 and 1914. They hold almost 5,000 of today\'s rooms.',
-        'They are built for travellers: Vancouver is the end of the line, and passengers come off the Canadian Pacific\'s trains and the steamships from Asia. Soon it is loggers, miners and seamen, back between jobs, who make them home.',
+        "The hotels go up block by block along Hastings, Cordova, Powell, Carrall and Main: single rooms over the shops and bars, with shared washrooms down the hall.",
+        "Of the 128 SRO hotels whose year of building is recorded, 110 go up between 1901 and 1914. They make up almost 5,000 of the rooms today.",
+        "They are built for passengers coming off the Canadian Pacific's trains and the steamships from Asia. Soon it is loggers, miners and seamen, back between jobs, who make them their homes.",
       ],
       view: { lon: -123.0985, lat: 49.2808, dist: 2600, theta: SOUTH, phi: 0.75 },
       sites: [],
@@ -347,8 +357,8 @@ export const chapterTwo: MapChapter = {
       kicker: '1911',
       title: 'The interurban terminal',
       text: [
-        'At Carrall and Hastings the BC Electric Railway Company builds its terminal, six storeys, and runs the country\'s most extensive interurban system from it: trains to New Westminster by way of Central Park and Burnaby Lake.',
-        'Hastings and Carrall is the crossroads of the city.',
+        "At Carrall and Hastings the BC Electric Railway Company builds its terminal, six storeys, and runs the country's most extensive interurban system from it. Trains run to New Westminster by way of Central Park and Burnaby Lake.",
+        "Hastings and Carrall is the crossroads of the city.",
       ],
       // seen from the north-east, across the crossroads, as the postcard sees it: the Carrall front and the Hastings front with its bay
       view: { lon: -123.1044, lat: 49.2814, dist: 380, theta: -0.75, phi: 0.6 },
@@ -374,6 +384,9 @@ export const chapterTwo: MapChapter = {
       models: [['bcer', 'bcer-1912', DARK], ['carnegie', 'carnegie-1903'], ['woodwards', 'woodwards-1903']],
       growth: { from: 1912, to: 1912, buildings: districtTo(1912, (b) => b.kind === 'brick' && b.i === bcerIndex) },
       routes: ['cpr-main', 'bcer-track'],
+      // once the track is laid, an interurban train comes in along Hastings and stops at the terminal
+      // in mid grey, so it reads against the white buildings: red is kept for the hotels, dark for the terminal
+      arrivals: [{ model: 'interurban-1911', route: 'bcer-in', after: 5800, ms: 9000, scale: 2, fill: '#7d7d7d' }],
       eventId: 'interurban-terminal',
     },
     {
@@ -381,8 +394,8 @@ export const chapterTwo: MapChapter = {
       kicker: '1913 to 1945',
       title: 'The boom ends',
       text: [
-        'In 1913 the economy turns down, the real estate bubble bursts and banks fail. Then the war comes. Building stops.',
-        'Only six more of today\'s SRO hotels go up in the next thirty years. The rooms built before 1914 are the stock the rest of this story draws down.',
+        "In 1913 the economy turns down, the real estate bubble bursts and the banks fail. Then the war comes, and building stops.",
+        "Only six more of today's SRO hotels go up in the next thirty years. Most of the rooms this story follows were built before 1914; from here on, it is about how they are lost.",
       ],
       view: { lon: -123.0985, lat: 49.2808, dist: 2600, theta: SOUTH, phi: 0.75 },
       // where the card's photograph was taken: the tag is Chapter 3's, which shows the camp on its own card

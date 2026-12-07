@@ -145,9 +145,9 @@ export const chapterEight: MapChapter = {
       kicker: '2024 to 2026',
       title: 'The rooms today',
       text: [
-        `This is what remains. The 2024 SRO Tenant Survey lists 143 buildings and ${fmt(sum(survey))} rooms: single rooms, most with a shared bathroom down the hall.`,
-        `About half, ${fmt(sum(rented('market')))} rooms, are rented on the private market. In 2003, 1,700 private rooms rented at the welfare shelter rate; by 2023, 52 did. ${fmt(sum(rented('nonmarket')))} more are non-market housing, most in buildings governments own and non-profit societies run.`,
-        `On ${issuesDate}, ${withIssues.length} of the buildings had unresolved by-law issues on file with the City, ${fmt(issuesTotal)} between them.`,
+        `This is what remains. The 2024 SRO Tenant Survey lists 143 buildings and ${fmt(sum(survey))} rooms.`,
+        `About half, ${fmt(sum(rented('market')))} rooms, are rented on the private market. In 2003, around 1,700 private rooms rented at the welfare shelter rate; by 2023, 52 did. ${fmt(sum(rented('nonmarket')))} more are non-market housing, most in buildings governments own and non-profit societies run.`,
+        `On ${issuesDate}, ${withIssues.length} of the buildings had unresolved by-law issues on file with the City, ${fmt(issuesTotal)} issues between them.`,
       ],
       view: wide,
       ...base,
@@ -167,8 +167,7 @@ export const chapterEight: MapChapter = {
       title: 'What remains',
       text: [
         `In January 1970 there were ${fmt(CORE_1970_READ)} privately owned SRO rooms in the downtown core. In 2023 there were ${fmt(core(2023))}.`,
-        'Some were bought to be kept as housing. The rest were closed, converted, demolished or burned.',
-        'What is left is on this map: in red the rooms still privately owned, in dark those now in public hands.',
+        "Some were bought to be kept as housing. The rest were closed, converted, demolished or burned.",
       ],
       view: { lon: -123.1005, lat: 49.2816, dist: 1700, theta: SOUTH, phi: 0.75 },
       ...base,
