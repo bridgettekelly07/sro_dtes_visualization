@@ -170,7 +170,13 @@ function askDev(): Plugin {
           const { gazetteer } = await server.ssrLoadModule('/src/lib/study/gazetteer.ts')
           // the cards of the story, so the model can say which one a thing belongs beside
           const { story } = await server.ssrLoadModule('/src/lib/ask/corpus.ts')
-          const cards = (story as { stops: { id: string; kicker?: string; title: string }[] }[]).flatMap((c, n) => c.stops.map((s) => ({ id: s.id, note: `Chapter ${n + 1}, ${s.kicker ?? ''}: ${s.title}` })))
+          const { hiddenStops } = await server.ssrLoadModule('/src/lib/data/stops.ts')
+          const { setAside } = await server.ssrLoadModule('/src/lib/data/demoCards.ts')
+          const cards = [
+            ...(story as { stops: { id: string; kicker?: string; title: string }[] }[]).flatMap((c, n) => c.stops.filter((s) => !(hiddenStops as Set<string>).has(s.id)).map((s) => ({ id: s.id, note: `Chapter ${n + 1}, ${s.kicker ?? ''}: ${s.title}` }))),
+            // cards set aside from the story, which an addition can bring back (demoCards.ts)
+            ...Object.entries(setAside as Record<string, { note: string }>).map(([id, c]) => ({ id, note: c.note })),
+          ]
           const result = await study(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), gazetteer, readerFor(keys), cards)
           send(result.ok ? 200 : result.status, result.ok ? result.reply : { error: result.error })
         } catch (error) {

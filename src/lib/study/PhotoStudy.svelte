@@ -26,7 +26,8 @@
   import PlaceMap from './PlaceMap.svelte'
   import { placeStories, type PlaceStory } from './places'
   import { draftScene, placeScenes } from './scenes'
-  import { contribute, demos, shared, showExample, withdraw } from './contributions.svelte'
+  import { contribute, shared, withdraw } from './contributions.svelte'
+  import { setAside } from '../data/demoCards'
 
   let {
     cards,
@@ -237,21 +238,24 @@
   // the id it is added under: the photograph's own, so adding it again changes it
   const giveId = $derived(keptId ? `mine-${keptId}` : image ? `mine-${image.split('/').pop()}` : '')
   // the card the model chose for it holds while the year is the model's own; a year since changed goes by its date
-  const homeId = $derived(ai?.card && cards.has(ai.card) && year === reading?.year ? ai.card : year != null && cardOfYear ? cardOfYear(year) : '')
+  // a card set aside from the story that the model says this belongs to (demoCards.ts): the addition brings it back
+  const back = $derived(ai?.card && year === reading?.year ? setAside[ai.card] : undefined)
+  const homeId = $derived(back && cards.has(back.after) ? back.after : ai?.card && cards.has(ai.card) && year === reading?.year ? ai.card : year != null && cardOfYear ? cardOfYear(year) : '')
   const given = $derived(shared.mine.find((c) => c.id === giveId) ?? null)
   // the card it is added to: the one whose dates take its year in
   const home = $derived(cards.get(homeId) ?? null)
   function give() {
-    if (!context || year == null || !at || !giveId) return
+    if (!context || year == null || !at || !giveId) return false
     // a visitor's own file is kept as its small copy; a photograph of the project's is kept by its path
     const picture = words ? '' : small || (image.includes('/images/') ? image.slice(image.indexOf('/images/') + 8) : '')
-    if (!picture && !words) { giveFail = 'The image is still being made ready. Try again in a moment.'; return }
+    if (!picture && !words) { giveFail = 'The image is still being made ready. Try again in a moment.'; return false }
     const title = giving.title.trim() || ai?.title || caption?.title || at.label
     const ok = contribute({
       id: giveId,
       kind,
       text: words || undefined,
       card: homeId || undefined,
+      becomes: back?.becomes,
       adds: ai?.adds || undefined,
       image: picture,
       title: title.charAt(0).toUpperCase() + title.slice(1),
@@ -268,20 +272,19 @@
       read: ai ? 'model' : 'hand',
     })
     giveFail = ok ? '' : 'This browser has no room left to keep it. Take another photograph off the map, or out of your collection, and try again.'
+    return ok
+  }
+  /** The one step that adds it: put it in the story, close the panel and go to its card. */
+  async function addAndSee() {
+    if (!given && !give()) return
+    await tick()
+    seeGiven()
   }
   // The circle at the head of the panel is the same button: it adds what is in hand, at whatever step that is.
   const headCan = $derived(view === 'add' ? writing.trim().length >= 20 : view === 'map' && !!context)
   function headAdd() {
     if (view === 'add') takeText()
-    else if (given) seeGiven()
-    else give()
-  }
-  /** Put one of the project's examples in the story, close the study, and go to its card. */
-  async function openExample(id: string) {
-    showExample(id)
-    open = false
-    await tick()
-    onShowAdded?.(id)
+    else void addAndSee()
   }
   /** Close the study and go to the photograph where it now stands in the story. */
   function seeGiven() {
@@ -606,19 +609,6 @@
         <textarea id="study-words" bind:value={writing} rows="4" maxlength="8000" placeholder="A story of your own, a memory someone told you, or a passage copied from a newspaper, a report or a letter. Say where and when if you can." class="mt-1 w-full resize-y border border-black/20 bg-white px-2 py-1.5 text-sm leading-snug outline-none placeholder:text-xs placeholder:text-[var(--ink-3)] focus:border-[#2f5d62]"></textarea>
         <button type="button" onclick={takeText} disabled={writing.trim().length < 20} class="font-display mt-1.5 cursor-pointer bg-[#2f5d62] px-3 py-1.5 text-xs tracking-wide text-white uppercase hover:bg-[#1f1f1f] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-[#2f5d62]">{endpoint ? 'Read it' : 'Place it'}</button>
 
-        <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">Examples</p>
-        <ul class="mt-2 space-y-1.5">
-          {#each demos as d (d.id)}
-            <li>
-              <button type="button" onclick={() => openExample(d.id)} class="group flex w-full cursor-pointer items-start gap-2 text-left">
-                <span aria-hidden="true" class="mt-1 inline-block h-3 w-3 shrink-0 rounded-full border-[1.5px] border-dotted border-[#2f5d62] {shared.shown.includes(d.id) ? 'bg-[#2f5d62]' : ''}"></span>
-                <span class="min-w-0 text-xs leading-snug"><span class="font-display font-semibold tabular-nums text-[var(--ink)] group-hover:text-[#2f5d62]">{d.when}</span><span class="block text-[var(--ink-2)] group-hover:text-[var(--ink)]">{d.title} · {d.place}</span></span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-        <p class="mt-1.5 text-[10px] leading-snug text-[var(--ink-3)]">Two cards the project wrote and set aside from the story, put in as an addition would be: on the map at their year and place, beside the card they follow on from. Each stays for this visit only.</p>
-
         {#if collection.length}
           <p class="font-display mt-5 text-[10px] tracking-widest text-[var(--ink-3)] uppercase">What you have read here <span class="tabular-nums">· {collection.length}</span></p>
           <ul class="mt-2 max-h-52 space-y-1.5 overflow-y-auto">
@@ -881,8 +871,7 @@
                   <input type="text" bind:value={giving.credit} maxlength="120" placeholder={caption?.credit || (ai?.archive ? `${ai.archive.holder}${ai.archive.ref ? `, ${ai.archive.ref}` : ''}` : words ? 'e.g. my own, or the paper and date' : 'e.g. family album')} class="mt-0.5 block w-full border border-[var(--rule-soft)] bg-white px-2 py-1 text-sm text-[var(--ink)]" />
                 </label>
               </div>
-              <button type="button" onclick={give} class="font-display mt-2.5 cursor-pointer bg-[#2f5d62] px-3 py-1.5 text-xs tracking-wide text-white uppercase hover:bg-[#1f1f1f]">Add to the story</button>
-              {#if giveFail}<p class="mt-1.5 text-xs text-[#8e4233]">{giveFail}</p>{/if}
+              {#if back}<p class="mt-2 text-xs leading-snug text-[var(--ink-2)]">It brings back “{back.title}”, a card set aside from the story{#if home}, after “{home.title}”{/if}.</p>{/if}
             {/if}
           </div>
         {/if}
@@ -897,5 +886,13 @@
         <button type="button" onclick={reset} class="font-display mt-4 cursor-pointer text-[10px] tracking-widest text-[var(--ink-3)] uppercase underline hover:text-[var(--ink)]">Add something else</button>
       {/if}
     </div>
+    <!-- the one action, always in reach at the foot of the panel once the thing is read and placed -->
+    {#if view === 'map' && context && !elsewhere}
+      <div class="border-t border-black/10 px-5 py-3">
+        <button type="button" onclick={addAndSee} class="font-display flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#2f5d62] px-4 py-3 text-sm font-semibold tracking-wide text-white uppercase hover:bg-[#1f1f1f]"><span aria-hidden="true" class="inline-block h-3.5 w-3.5 rounded-full border-[1.5px] border-dotted border-white {given ? 'bg-white' : ''}"></span>{given ? 'See it in the story' : 'Add to the story'} <span aria-hidden="true">→</span></button>
+        {#if giveFail}<p class="mt-1.5 text-xs text-[#8e4233]">{giveFail}</p>{/if}
+        {#if !given}<p class="mt-1.5 text-center text-[10px] leading-snug text-[var(--ink-3)]">The title, note and name above are optional.</p>{/if}
+      </div>
+    {/if}
   </aside>
 {/if}

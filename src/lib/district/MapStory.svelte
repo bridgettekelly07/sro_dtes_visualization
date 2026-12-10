@@ -62,7 +62,8 @@
   const asCard = (home: Stop, c: Contribution): Card => {
     // an example made from a card set aside from the story is drawn as that card is drawn
     const demo = c.becomes ? demoCards[c.becomes] : undefined
-    if (demo) return { ...demo, id: `added-${c.id}`, kicker: c.when, title: c.title, text: [], photos: undefined, sideStory: undefined, sideStories: undefined, pickable: undefined, added: c }
+    // one brought back by what a visitor added keeps its own dates and title on the line of cards; an example carries its own
+    if (demo) return { ...demo, id: `added-${c.id}`, kicker: c.example ? c.when : demo.kicker, title: c.example ? c.title : demo.title, text: c.example ? [] : demo.text, photos: undefined, sideStory: undefined, sideStories: undefined, pickable: undefined, added: c }
     return asPin(home, c)
   }
   const asPin = (home: Stop, c: Contribution): Card => ({
@@ -2009,7 +2010,16 @@
               {c.read === 'model' ? 'Its year, place and card were read by an AI model and agreed by the person adding it.' : 'Its year and place were given by the person adding it.'}
               Not checked by the project.
             </p>
-            {#if c.becomes}<button type="button" onclick={() => { const back = stops[i - 1]?.id; if (back) goCard(back); hideExample(c.id) }} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take the example out of the story</button>{/if}
+            {#if c.becomes && !c.example}
+              <!-- the card set aside from the story that this addition brings back: its own dates, title and words -->
+              <div class="mt-4 border-t border-dotted border-[#2f5d62] pt-3">
+                <p class="font-display text-[10px] tracking-widest text-[#2f5d62] uppercase">Brought back by it · a card set aside from the story</p>
+                <p class="font-display mt-2 text-xs tracking-wide text-[var(--ink-3)] uppercase tabular-nums">{stop.kicker}</p>
+                <h3 class="font-display mt-0.5 text-lg font-semibold tracking-tight">{stop.title}</h3>
+                {#each stop.text as para (para)}<p class="mt-2 text-sm leading-relaxed text-[var(--ink-2)]">{para}</p>{/each}
+              </div>
+            {/if}
+            {#if c.becomes && c.example}<button type="button" onclick={() => { const back = stops[i - 1]?.id; if (back) goCard(back); hideExample(c.id) }} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take the example out of the story</button>{/if}
             {#if !c.example}<button type="button" onclick={() => withdraw(c.id)} class="mt-2 cursor-pointer text-xs text-[var(--ink-3)] underline decoration-dotted hover:text-[#8e4233]">Take it out of the story</button>{/if}
           {:else}
           {#if firstOf.includes(i)}
