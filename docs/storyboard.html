@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRO Presentation Storyboard</title>
+<meta name="claude:search" content="A visual storyboard for a 15-minute presentation about a map of single-room hotels. It shows 12 slide wireframes in five parts with timings and speaking notes, sketches of nine diagrams to draw, a list of screenshots to capture, and open questions. A board of thumbnails to review before the deck is built.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: a time bar, then a board of 16:9 wireframes by part, then drawing sketches, then lists */
+  --paper:#f4f1ea; --surface:#fbf9f5; --ink:#2b2b2b; --soft:#6b6a66; --rule:#cfd0c8;
+  --hotel:#8e4233; --draw:#2f5d62; --shot:#dcd9d0; --slide:#ffffff; --line:#c4c2ba; --quiet:#8b8a85;
+  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1b1c1b; --surface:#232524; --ink:#ecebe6; --soft:#a9a8a2; --rule:#3b3d3b;
+    --hotel:#d98068; --draw:#7fb3b8; --shot:#3a3c3a; --slide:#2b2d2c; --line:#55575a; --quiet:#85847f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1b1c1b; --surface:#232524; --ink:#ecebe6; --soft:#a9a8a2; --rule:#3b3d3b;
+  --hotel:#d98068; --draw:#7fb3b8; --shot:#3a3c3a; --slide:#2b2d2c; --line:#55575a; --quiet:#85847f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.45}
+main{max-width:1280px;margin:0 auto;padding:32px 24px 80px;display:flex;flex-direction:column;gap:44px}
+h1{font-size:30px;font-weight:700;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;font-weight:700;margin:0;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:0;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.soft{color:var(--soft)}
+header{display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--soft)}
+.sw{width:22px;height:14px;display:inline-block;border-radius:2px}
+.sw.shot{background:var(--shot);border:1px solid var(--line)}
+.sw.draw{border:1.5px dashed var(--draw)}
+.sw.txt{background:var(--ink)}
+/* time bar */
+.time{display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;gap:2px;height:34px}
+.bar a{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-family:var(--mono);font-size:11px;border-radius:2px;min-width:0}
+.bar a:focus-visible,.card:focus-visible{outline:2px solid var(--draw);outline-offset:2px}
+.p0{background:#77766f}.p1{background:#8e4233}.p2{background:#2f5d62}.p3{background:#3a3a3a}.p4{background:#6b5b3e}
+.parts{display:flex;gap:2px}
+.parts div{font-size:12px;color:var(--soft);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* board */
+section{display:flex;flex-direction:column;gap:16px}
+.parthead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:10px}
+.parthead .mono{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:4px;display:flex;flex-direction:column;min-width:0}
+.card svg{display:block;width:100%;height:auto;background:var(--slide);border-bottom:1px solid var(--rule);border-radius:4px 4px 0 0}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.num{font-family:var(--mono);font-size:12px;color:var(--soft)}
+.lab{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);margin-bottom:2px}
+.body p{font-size:13.5px}
+.point{border-left:3px solid var(--hotel);padding-left:9px;font-size:13px}
+/* svg classes */
+.s-shot{fill:var(--shot);stroke:var(--line)}
+.s-x{stroke:var(--line);stroke-width:1}
+.s-draw{fill:none;stroke:var(--draw);stroke-width:1.5;stroke-dasharray:5 4}
+.s-code{font-family:var(--mono);font-size:11px;fill:var(--ink);text-anchor:middle}
+.s-codeD{font-family:var(--mono);font-size:11px;fill:var(--draw);text-anchor:middle}
+.s-head{fill:var(--ink)} .s-line{fill:var(--line)}
+.s-big{font-family:var(--display);font-weight:700;fill:var(--ink)}
+.s-sm{font-family:var(--display);font-size:9px;fill:var(--soft)}
+.s-plate{fill:var(--slide);opacity:.92}
+/* drawings */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}
+.d-ink{stroke:var(--ink);fill:none;stroke-width:1.5}
+.d-fill{fill:var(--ink)}
+.d-soft{stroke:var(--line);fill:none;stroke-width:1}
+.d-box{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.d-ai{fill:none;stroke:var(--draw);stroke-width:1.5}
+.d-t{font-family:var(--display);font-size:12px;fill:var(--ink)}
+.d-tb{font-family:var(--display);font-size:13px;font-weight:600;fill:var(--ink)}
+.d-ts{font-family:var(--mono);font-size:10px;fill:var(--soft)}
+.d-red{fill:var(--hotel)} .d-redl{stroke:var(--hotel);fill:none;stroke-width:2.5}
+.d-teal{fill:var(--draw)}
+.tag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:2px;border:1px solid var(--rule);color:var(--soft);white-space:nowrap}
+.tag.d{border:1.5px dashed var(--draw);color:var(--draw)}
+/* lists */
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.shots div{display:flex;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:8px 10px;font-size:13px}
+.shots .c{font-family:var(--mono);font-size:12px;min-width:52px}
+.shots .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--soft);white-space:nowrap}
+.shots .opt{border-style:dashed}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.q{border:1px solid var(--rule);border-left:4px solid var(--hotel);background:var(--surface);padding:14px 16px;border-radius:3px;display:flex;flex-direction:column;gap:6px}
+.q p{font-size:13.5px;color:var(--soft)}
+@media (max-width:460px){.dgrid{grid-template-columns:1fr}.bar a{font-size:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Storyboard for the final presentation</h1>
+  <div class="meta"><span>Thursday 10 December 2026</span><span>12 slides, about 14 minutes</span><span>Draft 2</span><span>The site appears as screenshots only</span></div>
+  <div class="key">
+    <span><i class="sw shot"></i>Screenshot of the site (S)</span>
+    <span><i class="sw draw"></i>Drawing to make (D)</span>
+    <span><i class="sw txt"></i>Text on the slide</span>
+  </div>
+</header>
+
+<div class="time" aria-label="Running time by slide">
+  <div class="bar" id="bar"></div>
+  <div class="parts" id="parts"></div>
+</div>
+
+<div id="board" style="display:flex;flex-direction:column;gap:44px"></div>
+
+<section>
+  <div class="parthead"><h2>Drawings to make</h2><span class="mono">5 for the talk, 4 for backup; sketches, not final drawings</span></div>
+  <div class="dgrid">
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the rooms chart">
+    <path class="d-soft" d="M60 40V225H440"/>
+    <path class="d-redl" d="M70 55H110V80H160" /><path class="d-redl" stroke-dasharray="4 5" d="M160 80V105H215V135H270V160H330V185H385V205"/><path class="d-redl" d="M385 205H430"/>
+    <circle class="d-red" cx="70" cy="55" r="4.5"/><circle class="d-red" cx="430" cy="205" r="4.5"/>
+    <text class="d-tb" x="82" y="48">13,412</text><text class="d-tb" x="388" y="196">3,305</text>
+    <text class="d-ts" x="62" y="242">1970</text><text class="d-ts" x="416" y="242">2023</text>
+    <text class="d-ts" x="200" y="92">survey years between, from Table F1</text>
+    <text class="d-ts" x="14" y="36">rooms</text>
+  </svg><div class="body"><div class="top"><h3>D1 The rooms chart</h3><span class="tag d">slide 2</span></div><p class="soft">Private SRO rooms in the downtown core, 1970 to 2023. A step chart. The data is already in the project.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the chapter timeline">
+    <path class="d-ink" d="M40 235H450"/>
+    <text class="d-ts" x="34" y="252">1865</text><text class="d-ts" x="424" y="252">2026</text>
+    <g id="d2"></g>
+  </svg><div class="body"><div class="top"><h3>D2 Timeline of chapters and cards</h3><span class="tag d">slide 5</span></div><p class="soft">Seven chapter bars with the 34 cards as dots. Positions here are schematic; the real one uses each card's year.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the anatomy of a card">
+    <rect class="s-shot" x="150" y="20" width="310" height="230"/><path class="s-x" d="M150 20L460 250M460 20L150 250"/>
+    <rect class="d-box" x="165" y="35" width="130" height="200"/>
+    <rect class="d-fill" x="177" y="48" width="80" height="8"/><rect class="s-line" x="177" y="64" width="106" height="4"/><rect class="s-line" x="177" y="73" width="100" height="4"/><rect class="s-line" x="177" y="82" width="90" height="4"/>
+    <rect class="d-soft" x="177" y="98" width="106" height="52"/><path class="d-redl" d="M183 142L205 128L228 134L250 112L277 106"/>
+    <rect class="s-line" x="177" y="164" width="106" height="3"/><rect class="s-line" x="177" y="172" width="96" height="3"/>
+    <rect class="s-line" x="177" y="190" width="106" height="3"/><rect class="s-line" x="177" y="198" width="80" height="3"/><rect class="s-line" x="177" y="206" width="92" height="3"/>
+    <g class="d-ink"><path d="M120 62H172"/><path d="M120 124H172"/><path d="M120 168H172"/><path d="M120 198H172"/><path d="M380 150H330"/></g>
+    <text class="d-t" x="18" y="66">1 Text, short</text><text class="d-t" x="18" y="128">2 Figure</text><text class="d-t" x="18" y="172">3 Sources</text><text class="d-t" x="18" y="202">4 Notes: read,</text><text class="d-t" x="30" y="216">assumed, left out</text>
+    <text class="d-t" x="386" y="154">5 Map view</text>
+  </svg><div class="body"><div class="top"><h3>D3 Anatomy of a card</h3><span class="tag">backup</span></div><p class="soft">One real card with its parts labelled. Suggested: "The Fire By-law" or "Evicted for the fair".</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the archive to map pipeline">
+    <g id="d4"></g>
+    <path class="d-soft" d="M20 170H460"/>
+    <text class="d-ts" x="20" y="190">worked example: the 1885 fire insurance map becomes the town of Gastown</text>
+    <rect class="s-shot" x="20" y="200" width="92" height="52"/><rect class="s-shot" x="136" y="200" width="92" height="52"/><rect class="s-shot" x="252" y="200" width="92" height="52"/><rect class="s-shot" x="368" y="200" width="92" height="52"/>
+    <text class="d-ts" x="48" y="230">scan</text><text class="d-ts" x="158" y="230">tracing</text><text class="d-ts" x="282" y="230">data</text><text class="d-ts" x="388" y="230">3D town</text>
+  </svg><div class="body"><div class="top"><h3>D4 From archive to map</h3><span class="tag">backup</span></div><p class="soft">Four steps left to right, with one worked example along the bottom. 209 sources.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the drawing conventions">
+    <g transform="translate(28,50)">
+      <rect x="0" y="0" width="64" height="64" fill="#8e4233"/><text class="d-tb" x="0" y="86">Red</text><text class="d-ts" x="0" y="102">hotels only</text>
+      <rect x="88" y="0" width="64" height="64" fill="#1f1f1f" stroke="var(--line)"/><text class="d-tb" x="88" y="86">Dark</text><text class="d-ts" x="88" y="102">a landmark</text>
+      <rect x="176" y="0" width="64" height="64" fill="#ffffff" stroke="var(--ink)"/><text class="d-tb" x="176" y="86">White</text><text class="d-ts" x="176" y="102">context</text>
+      <rect x="264" y="0" width="64" height="64" fill="var(--shot)" opacity=".5" stroke="var(--line)"/><text class="d-tb" x="264" y="86">Faint</text><text class="d-ts" x="264" y="102">stand-ins</text>
+      <rect x="352" y="0" width="64" height="64" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="d-tb" x="352" y="86">Dashed</text><text class="d-ts" x="352" y="102">a judgment</text>
+    </g>
+    <text class="d-t" x="28" y="200">Each swatch gets a small crop of the map that shows it in use.</text>
+    <text class="d-ts" x="28" y="222">The map never shows more certainty than the sources give.</text>
+  </svg><div class="body"><div class="top"><h3>D5 Drawing conventions</h3><span class="tag">backup</span></div><p class="soft">A legend sheet of five swatches.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of how an addition is read">
+    <text class="d-ts" x="12" y="72">YOU</text><text class="d-ts" x="12" y="182">THE AI</text>
+    <path class="d-soft" stroke-dasharray="3 4" d="M12 125H468"/>
+    <rect class="d-box" x="50" y="40" width="96" height="56"/><text class="d-tb" x="60" y="62">1 Add</text><text class="d-ts" x="60" y="80">photo, map,</text><text class="d-ts" x="60" y="91">document, story</text>
+    <rect class="d-ai" x="110" y="150" width="104" height="60"/><text class="d-tb" x="120" y="172">2 Reads</text><text class="d-ts" x="120" y="188">what it is, its</text><text class="d-ts" x="120" y="199">lettering, a record</text>
+    <rect class="d-ai" x="234" y="150" width="104" height="60"/><text class="d-tb" x="244" y="172">3 Proposes</text><text class="d-ts" x="244" y="188">a year, a place,</text><text class="d-ts" x="244" y="199">a card + evidence</text>
+    <rect class="d-box" x="266" y="40" width="96" height="56"/><text class="d-tb" x="276" y="62">4 Decide</text><text class="d-ts" x="276" y="80">agree, or</text><text class="d-ts" x="276" y="91">change it</text>
+    <rect class="d-box" x="380" y="40" width="88" height="56"/><text class="d-tb" x="388" y="62">5 On the map</text><text class="d-ts" x="388" y="80">marked added,</text><text class="d-ts" x="388" y="91">unchecked</text>
+    <g class="d-ink"><path d="M98 96V180H106"/><path d="M214 180H230"/><path d="M300 150V100"/><path d="M362 68H376"/></g>
+    <g class="d-fill"><path d="M110 180l-7-4v8z"/><path d="M234 180l-7-4v8z"/><path d="M300 96l-4 7h8z"/><path d="M380 68l-7-4v8z"/></g>
+    <text class="d-ts" x="50" y="248">The AI never gives coordinates and never writes history.</text>
+  </svg><div class="body"><div class="top"><h3>D6 How an addition is read</h3><span class="tag d">slide 9</span></div><p class="soft">Five steps in two lanes, so what the AI does and what the person does stay visibly apart.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the system diagram">
+    <rect class="d-box" x="24" y="40" width="230" height="190"/><text class="d-tb" x="36" y="62">The visitor's browser</text>
+    <rect class="d-soft" x="40" y="78" width="96" height="52"/><text class="d-t" x="50" y="108">3D map</text>
+    <rect class="d-soft" x="146" y="78" width="96" height="52"/><text class="d-t" x="156" y="108">Card data</text>
+    <rect class="d-soft" x="40" y="146" width="202" height="62"/><text class="d-t" x="50" y="172">Add to the story</text><text class="d-ts" x="50" y="190">additions kept in this browser</text>
+    <rect class="d-ai" x="300" y="60" width="150" height="58"/><text class="d-tb" x="312" y="84">The AI server</text><text class="d-ts" x="312" y="102">holds the key</text>
+    <rect class="d-ai" x="300" y="160" width="150" height="58"/><text class="d-tb" x="312" y="184">The model</text><text class="d-ts" x="312" y="202">reads, proposes</text>
+    <g class="d-ink"><path d="M242 168C275 168 270 90 294 90"/><path d="M375 118V154"/></g>
+    <g class="d-fill"><path d="M300 90l-7-4v8z"/><path d="M375 160l-4-7h8z"/></g>
+  </svg><div class="body"><div class="top"><h3>D7 System diagram</h3><span class="tag">backup</span></div><p class="soft">Only if a reviewer asks how it is built. </p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of one hotel framed four ways">
+    <rect x="200" y="70" width="80" height="150" fill="#8e4233"/><path class="d-ink" d="M150 220H330"/>
+    <g class="d-ink"><path d="M196 95H150"/><path d="M196 180H150"/><path d="M284 95H330"/><path d="M284 180H330"/></g>
+    <text class="d-tb" x="20" y="92">A slum to clear</text><text class="d-ts" x="20" y="108">1950s and 1960s</text>
+    <text class="d-tb" x="20" y="177">A fire hazard to close</text><text class="d-ts" x="20" y="193">1974 to 1976</text>
+    <text class="d-tb" x="336" y="92">A site to redevelop</text><text class="d-ts" x="336" y="108">1986, 2003 to 2010</text>
+    <text class="d-tb" x="336" y="177">Housing to protect</text><text class="d-ts" x="336" y="193">2003, 2007</text>
+    <text class="d-ts" x="20" y="252">one hotel, four framings: to agree with you first</text>
+  </svg><div class="body"><div class="top"><h3>D8 The SRO as a contested space</h3><span class="tag d">slide 3</span></div><p class="soft">One hotel and the ways it has been framed, each with a date from the cards. Depends on what "contested" should mean.</p></div></div>
+
+  <div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Sketch of the timeline with additions">
+    <path class="d-ink" d="M40 150H450"/><text class="d-ts" x="34" y="170">1865</text><text class="d-ts" x="424" y="170">2026</text>
+    <g id="d9"></g>
+    <circle class="d-fill" cx="48" cy="216" r="4"/><text class="d-ts" x="60" y="220">a card</text>
+    <circle class="d-teal" cx="130" cy="216" r="4"/><text class="d-ts" x="142" y="220">an addition, marked added and unchecked</text>
+  </svg><div class="body"><div class="top"><h3>D9 Toward a collective memory</h3><span class="tag d">slide 11</span></div><p class="soft">The timeline with additions gathering beside the cards. The additions drawn here are illustrative.</p></div></div>
+
+  </div>
+</section>
+
+<section>
+  <div class="parthead"><h2>Screenshots to capture</h2><span class="mono">9 stills</span></div>
+  <div class="shots" id="shots"></div>
+</section>
+
+<section>
+  <div class="parthead"><h2>Open questions</h2><span class="mono">3 to settle before the script</span></div>
+  <div class="qs">
+    <div class="q"><h3>What should "contested" mean on slide 3?</h3><p>How the City and designers have framed the rooms over time, or a debate in urban design today, such as replacing SROs or keeping them.</p></div>
+    <div class="q"><h3>Do you name your own curation as a bias on slide 4?</h3><p>You chose the 34 cards and the seven chapters. Saying so would strengthen the argument.</p></div>
+    <div class="q"><h3>Is the collage one slide or a sequence?</h3><p>That decides whether the story gets 3 minutes or less.</p></div>
+  </div>
+</section>
+</main>
+
+<script>
+const S=(x,y,w,h,c)=>`<rect class="s-shot" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="s-x" d="M${x} ${y}L${x+w} ${y+h}M${x+w} ${y}L${x} ${y+h}"/><rect class="s-plate" x="${x+w/2-22}" y="${y+h/2-10}" width="44" height="18" rx="2"/><text class="s-code" x="${x+w/2}" y="${y+h/2+3}">${c}</text>`;
+const D=(x,y,w,h,c)=>`<rect class="s-draw" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="s-codeD" x="${x+w/2}" y="${y+h/2+4}">${c}</text>`;
+const I=(x,y,w,h,f,a)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/><svg x="${x}" y="${y}" width="${w}" height="${h}"><image href="deck-images/board/${f}" width="100%" height="100%" preserveAspectRatio="${a||"xMidYMid slice"}"/></svg><rect class="s-shot" style="fill:none" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const C=(x,y,t)=>`<text class="s-sm" x="${x}" y="${y}">${t}</text>`;
+const Hd=(x,y,w)=>`<rect class="s-head" x="${x}" y="${y}" width="${w}" height="7"/>`;
+const L=(x,y,w)=>`<rect class="s-line" x="${x}" y="${y}" width="${w}" height="4"/>`;
+const two=(a,b,t)=>Hd(16,14,t||120)+S(16,32,140,132,a)+S(164,32,140,132,b);
+const parts=[
+ {name:"Opening",cls:"p0"},{name:"Context",cls:"p4"},{name:"The story",cls:"p1"},{name:"The tool",cls:"p2"},{name:"Close",cls:"p3"}];
+const hold=(x,y,w,h,a,b)=>`<rect class="s-shot" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="s-code" x="${x+w/2}" y="${y+h/2-2}">${a}</text><text class="s-code" x="${x+w/2}" y="${y+h/2+12}">${b||""}</text>`;
+const slides=[
+ {p:0,t:20,title:"Title",w:S(0,0,320,180,"S1")+`<rect class="s-plate" x="16" y="104" width="190" height="58"/>`+Hd(26,116,150)+L(26,132,110)+L(26,142,80),
+  on:"The map of the rooms today, full bleed, with the title over it.",say:"The project's name, your name, and one line: a map that tells the history of the Downtown Eastside's single-room hotels, and that people can add to."},
+ {p:0,t:40,title:"The number, and what a room is",w:`<text class="s-big" x="16" y="78" font-size="27">13,412 → 3,305</text>`+L(16,94,170)+L(16,104,120)+L(16,124,150)+L(16,134,130)+D(214,36,90,84,"D1")+`<text class="s-sm" x="16" y="166">City of Vancouver, 2007 survey (Table F1); DERA, 2024</text>`,
+  on:"The two figures large: privately owned SRO rooms in the downtown core, 1970 and 2023. The rooms chart beside them, and one line that says what a room is.",say:"A single room, a shared bathroom down the hall. 143 buildings, 6,517 rooms today. Three in four of the private rooms are gone in fifty years. This is the loss the project is about."},
+ {p:1,t:90,title:"The SRO as a contested space",w:Hd(16,14,180)+D(16,32,180,132,"D8")+L(208,44,96)+L(208,54,80)+L(208,74,96)+L(208,84,70)+L(208,104,90)+L(208,114,84),
+  on:"To agree. One option: a single hotel with the four ways it has been framed, each with its date.",say:"The same rooms have been called a slum to clear, a fire hazard to close, a site to redevelop and housing of last resort to protect. Urban design has never agreed on what they are.",pt:"Open: is this about how the rooms were framed over time, or about a debate today?"},
+ {p:1,t:90,title:"The archive as a narrative, and its biases",w:Hd(16,14,210)+hold(16,32,140,132,"archive","records")+L(168,44,136)+L(168,54,120)+L(168,64,128)+L(168,84,136)+L(168,94,110)+L(168,114,130)+L(168,124,100),
+  on:"To agree. Two or three records beside who made each and why: a fire insurance map, a City survey, an official photograph.",say:"Every record the map is built from was made for someone's purpose. The people who lived in the rooms left the least. Choosing and ordering records is itself a narrative.",pt:"Open: do you name your own curation, the 34 cards and seven chapters, as a bias too?"},
+ {p:2,t:75,title:"The timeline",w:Hd(16,14,90)+D(16,32,288,132,"D2"),
+  on:"The timeline of the 7 chapters and 34 cards.",say:"The story runs from before 1865 to 2026, in seven chapters. Each card is one event, drawn on the map at its place and year."},
+ {p:2,t:105,title:"The collage",w:hold(0,0,320,180,"your","collage"),
+  on:"The collage you are making.",say:"The story in one image: built in one boom, its people pushed out more than once, the rooms lost ever since."},
+ {p:3,t:40,title:"A new way into the archive",w:Hd(16,14,170)+I(16,32,200,113,"07a-card-and-map.jpg")+C(16,158,"The hotels go up, 1900 to 1914")+I(224,32,80,113,"07b-ask-the-map.jpg","xMaxYMid slice")+C(224,158,"Ask the map"),
+  on:"Left, 8 x 4.5 in: the card The hotels go up beside its map (07a-card-and-map.png). Right, 3.8 x 4.5 in: Ask the map answering a question, cropped to its panel (07b-ask-the-map.png). Text: 209 sources, 34 cards, one map.",say:"I used AI to spatialize this history: to turn records into a place and a time. 209 sources became 34 cards you can walk through and question. The AI reads and proposes; the places come from the project's own list, not the model.",pt:"The question asked: which hotels are privately owned and were built by 1914? 65 buildings, 2,752 rooms, counted from the project's list, not by the model."},
+ {p:3,t:50,title:"How an addition is read",w:Hd(16,14,150)+I(16,36,288,120,"addition-flow-d6.svg","xMidYMid meet"),
+  on:"The flow diagram, 12 x 5 in (addition-flow-d6.svg). Five steps in two lanes: you add, the AI reads, it proposes a year, a place and a card, you decide, on the map marked added and unchecked.",say:"The people who lived in these rooms left the least in the record, so the story is open: anyone can add to it. You add something. The AI reads it: what it is, its lettering, its buildings. It proposes a year, a place and a card, and shows its evidence. Then you decide. It never gives coordinates and never writes history."},
+ {p:3,t:75,title:"Adding to the story, on video",w:Hd(16,14,170)+I(16,30,288,140,"10c-read-and-placed.jpg")+`<circle cx="160" cy="100" r="16" fill="rgba(0,0,0,.55)"/><path d="M154 91l15 9-15 9z" fill="#fff"/>`,
+  on:"The clip add-to-the-story.mp4, full bleed, 44 s: the panel opens, an archive photograph of Hastings at Main is dropped in, it is read, its date, place, card and doubt appear with the hotels of 1923 lit, and it is added beside The boom ends. Small note on the slide: reading time shortened.",say:"A real archive photograph. The AI reads the signs, the Molsons Bank and the Hotel Regent, dates it to the early 1920s, places it at Hastings and Main, and sets it beside The boom ends. It also says what it could not confirm: which archive record this print is. I want it to say that. Then I decide, and it goes on the map, marked added and unchecked.",pt:"The reading is a real one, recorded earlier and replayed after six seconds; live it takes one to two minutes."},
+ {p:3,t:65,title:"Toward a collective memory",w:Hd(16,14,170)+I(16,32,288,96,"collective-d9.svg","xMidYMid meet")+L(16,144,200)+L(16,154,160),
+  on:"The timeline with additions gathering, 12 x 4 in (collective-d9.svg). Under it two lines: Not shared yet: additions stay in your own browser. Its keeper: a neighbourhood organisation.",say:"Now imagine many of these. The map stops being one author's reading and becomes a shared record, for people whose histories are tied to this neighbourhood. Two things are missing: a shared store, and a keeper to review what is added. I think that keeper is a neighbourhood organisation. Testing that is beyond this project, but it is who the tool is for.",pt:"The additions drawn are illustrative."},
+ {p:3,t:40,title:"Who would add, a speculation",w:Hd(16,14,170)+I(16,30,288,140,"stakeholders-sheet.svg","xMidYMid meet"),
+  on:"The stakeholder sheet, 12 x 6.4 in (stakeholders-sheet.svg): seven kinds of group, each on the story's line, and Together at the foot. The Host Nations open a chapter before the mill. Small label: a speculation; none of these groups has been asked.",say:"Who would that be? Each group would fill a different part of the line. Residents' associations, the years they named and fought for. A historical society, the founding decades. Chinese, Japanese and Black community groups, the streets they built and lost. Women's organizations, the women the cards never name. And the Host Nations would add a chapter before the first one: the story starts in 1865, on land already lived on. Only together does the line fill.",pt:"Speculative: the groups are kinds, not named organizations; where they add is a guess from each chapter; the heights are drawn at random around it. One diagram per group is in docs/stakeholders/ for a longer version or a backup."},
+ {p:4,t:45,title:"Bias, in the archive and in the AI",w:Hd(16,14,190)+I(16,30,288,140,"bias-d11.svg","xMidYMid meet"),
+  on:"The bias diagram, 12 x 6.4 in (bias-d11.svg): the people of the rooms pass through two filters to the map. The archive: 7 of 209 sources made by residents. The AI: no woman or Indigenous person named in the 34 cards; residents are they 22 times, never we. Under each filter, what it does in short. Below, the tool's path round both: Add to the story.",say:"The AI does not remove the archive's biases. It repeats them. Seven of 209 sources were made by residents. In the 34 cards drafted from them, residents are they 22 times and we never, and no woman is named. What the tool changes is who can speak: a story in your own words goes on the map, not corrected, and the AI is held to saying only what is there, and what it doubts.",pt:"The people and lines are illustrative; the numbers are counted. The table version is bias-d11-table.svg."},
+ {p:4,t:20,title:"Bias, in words",w:Hd(16,14,110)+I(16,30,288,140,"bias-d11-table.svg","xMidYMid meet"),
+  on:"The text version, 12 x 6.4 in (bias-d11-table.svg), paired with the visual: its columns sit where the visual's do, and rows 01 to 04 are the visual's strata. Three more rows: filling silence, one account, what is findable.",say:"Hold it for a breath, or leave it for the questions: the same four biases in words, and three the counts cannot draw.",pt:"Could run as a pair with slide 12, or as a backup slide after the talk."},
+ {p:4,t:60,title:"What remains, and what comes next",w:S(0,0,320,180,"S9")+`<rect class="s-plate" x="16" y="96" width="288" height="72"/>`+Hd(26,106,80)+L(26,122,120)+L(26,132,100)+L(26,142,110)+Hd(170,106,50)+L(170,122,120)+L(170,132,96)+L(170,142,110),
+  on:"What remains, full bleed: red for private, dark for public. Over it, two short columns: limits, and next.",say:"Half the rooms are still privately owned. Additions are unchecked and not yet shared; a shared store and a keeper are the next steps.",pt:"Last line: the map shows where the rooms were. The tool is for the people who lived in them to say what they were."}
+];
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let run=0,html="",bar="";const tot=[0,0,0,0,0];
+slides.forEach(s=>tot[s.p]+=s.t);
+parts.forEach((p,pi)=>{
+  html+=`<section><div class="parthead"><h2>${p.name}</h2><span class="mono">${mmss(tot[pi])} min</span></div><div class="grid">`;
+  slides.forEach((s,i)=>{ if(s.p!==pi) return;
+    bar+=`<a class="${p.cls}" style="flex:${s.t}" href="#slide-${i+1}" title="${i+1}. ${esc(s.title)}, ${mmss(s.t)}">${i+1}</a>`;
+    html+=`<article class="card" id="slide-${i+1}" tabindex="-1"><svg viewBox="0 0 320 180" role="img" aria-label="Wireframe of slide ${i+1}">${s.w}</svg><div class="body">
+      <div class="top"><h3>${i+1}. ${esc(s.title)}</h3><span class="num">${mmss(s.t)} · from ${mmss(run)}</span></div>
+      <div><div class="lab">On screen</div><p>${esc(s.on)}</p></div>
+      <div><div class="lab">Say</div><p>${esc(s.say)}</p></div>
+      ${s.pt?`<p class="point">${esc(s.pt)}</p>`:""}</div></article>`;
+    run+=s.t;});
+  html+=`</div></section>`;});
+document.getElementById("board").innerHTML=html;
+document.getElementById("bar").innerHTML=bar;
+document.getElementById("parts").innerHTML=parts.map((p,i)=>`<div style="flex:${tot[i]}">${p.name.replace(/^Part \d: /,"")} ${mmss(tot[i])}</div>`).join("");
+
+// D2: schematic chapter bars
+const ch=[[40,95,4],[95,160,6],[150,215,5],[215,275,5],[275,330,5],[330,395,5],[395,450,4]];
+document.getElementById("d2").innerHTML=ch.map((c,i)=>{const y=38+i*27;let d="";for(let k=0;k<c[2];k++){d+=`<circle class="d-red" cx="${c[0]+8+k*(c[1]-c[0]-16)/(c[2]-1)}" cy="${y+7}" r="3.2"/>`}
+  return `<rect class="d-soft" x="${c[0]}" y="${y}" width="${c[1]-c[0]}" height="14"/>${d}<text class="d-ts" x="${c[1]+6}" y="${y+11}">${i+1}</text><path class="d-soft" stroke-dasharray="2 4" d="M${c[0]} ${y+14}V235"/>`}).join("");
+// D4: pipeline
+const st=[["Archive","map or record"],["Trace","or compute by script"],["Data","outlines and years"],["3D map","the card's view"]];
+document.getElementById("d4").innerHTML=st.map((s,i)=>{const x=20+i*116;return `<rect class="d-box" x="${x}" y="50" width="92" height="76"/><text class="d-tb" x="${x+10}" y="82">${s[0]}</text><text class="d-ts" x="${x+10}" y="100">${s[1].split(" ").slice(0,2).join(" ")}</text><text class="d-ts" x="${x+10}" y="112">${s[1].split(" ").slice(2).join(" ")}</text>`+(i<3?`<path class="d-ink" d="M${x+94} 88H${x+110}"/><path class="d-fill" d="M${x+114} 88l-7-4v8z"/>`:"")}).join("");
+document.getElementById("d9").innerHTML=[60,95,120,150,178,205,236,262,290,318,345,372,398,425].map(c=>`<circle class="d-fill" cx="${c}" cy="150" r="4"/>`).join("")+[[95,1],[150,3],[178,1],[236,2],[290,4],[318,2],[372,5],[398,3],[425,2]].map(a=>Array.from({length:a[1]},(_,k)=>`<circle class="d-teal" cx="${a[0]}" cy="${132-k*14}" r="4"/>`).join("")).join("");
+// screenshots
+const shots=[["S1","The rooms today, whole district, no card","1"],["S2","One card beside its map","7"],["S3","Ask the map: a question, and the hotels it lights","7"],["S4","The Add to the story button and panel","8"],["S5","The archive photograph dropped in","10"],["S6","Reading it","10"],["S7","The reading, with its evidence, on the map","10"],["S8","The added card on the timeline","10"],["S9","What remains","12"]];
+document.getElementById("shots").innerHTML=shots.map(s=>`<div class="${s[3]?"opt":""}"><span class="c">${s[0]}</span><span>${esc(s[1])}</span><span class="n">slide ${s[2]}</span></div>`).join("");
+</script>
+</body>
+</html>

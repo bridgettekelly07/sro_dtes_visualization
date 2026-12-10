@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRO Story Timeline</title>
+<meta name="claude:search" content="A timeline diagram of a map story about single-room hotels in seven chapters and 34 cards, from before 1865 to 2026. An overview strip shows each chapter's span, and below it every card is drawn as a bar or a dot on one time axis, grouped by chapter. A Gantt-style chart to review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: an overview strip of the seven chapter spans, then one time axis with a lane per chapter and a row per card */
+  --paper:#f4f1ea; --surface:#fbf9f5; --ink:#2b2b2b; --soft:#6b6a66; --rule:#cfd0c8;
+  --chapter:#2f5d62; --lane:#e9e6dd; --grid:#dedbd2;
+  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1b1c1b; --surface:#232524; --ink:#ecebe6; --soft:#a9a8a2; --rule:#3b3d3b;
+    --chapter:#7fb3b8; --lane:#2a2c2b; --grid:#323433; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1b1c1b; --surface:#232524; --ink:#ecebe6; --soft:#a9a8a2; --rule:#3b3d3b;
+  --chapter:#7fb3b8; --lane:#2a2c2b; --grid:#323433; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.45}
+main{max-width:1320px;margin:0 auto;padding:32px 24px 72px;display:flex;flex-direction:column;gap:28px}
+h1{font-size:30px;font-weight:700;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:18px;font-weight:700;margin:0}
+p{margin:0;max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--soft);align-items:center}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.k-bar{width:30px;height:8px;background:var(--ink);border-radius:1px}
+.k-dot{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.k-ch{width:30px;height:8px;background:var(--chapter);border-radius:1px}
+.k-open{width:30px;height:8px;background:linear-gradient(90deg,transparent,var(--ink))}
+.frame{background:var(--surface);border:1px solid var(--rule);border-radius:4px;overflow-x:auto}
+.frame svg{display:block;min-width:980px;width:100%;height:auto}
+section{display:flex;flex-direction:column;gap:12px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.note{border:1px solid var(--rule);border-left:4px solid var(--chapter);background:var(--surface);padding:12px 14px;border-radius:3px;font-size:13.5px;color:var(--soft)}
+.note b{color:var(--ink);display:block;margin-bottom:3px}
+.t-ax{font-family:var(--mono);font-size:11px;fill:var(--soft);text-anchor:middle}
+.t-ch{font-family:var(--display);font-size:14px;font-weight:700;fill:var(--ink)}
+.t-chn{font-family:var(--mono);font-size:11px;fill:var(--chapter)}
+.t-card{font-family:var(--display);font-size:12.5px;fill:var(--ink)}
+.t-when{font-family:var(--mono);font-size:10.5px;fill:var(--soft)}
+.g{stroke:var(--grid);stroke-width:1}
+.g2{stroke:var(--rule);stroke-width:1}
+.lane{fill:var(--lane)}
+.bar{fill:var(--ink)}
+.chb{fill:var(--chapter)}
+</style>
+</head>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <h1>Timeline of the chapters and cards</h1>
+  <div class="meta"><span>7 chapters</span><span>34 cards</span><span>Before 1865 to 2026</span><span>Drawing D2, for slide 4</span></div>
+  <div class="key">
+    <span><i class="k-ch"></i>A chapter's span</span>
+    <span><i class="k-bar"></i>A card that covers a period</span>
+    <span><i class="k-dot"></i>A card for one date or year</span>
+    <span><i class="k-open"></i>Open start (before 1865)</span>
+  </div>
+</header>
+
+<section>
+  <h2>The seven chapters</h2>
+  <div class="frame"><svg id="over" role="img" aria-label="Overview of the seven chapter spans"></svg></div>
+</section>
+
+<section>
+  <h2>Every card</h2>
+  <p style="color:var(--soft)">Cards are listed in the order the site tells them, and placed at the dates in each card's heading.</p>
+  <div class="frame"><svg id="full" role="img" aria-label="Every card on one time axis, grouped by chapter"></svg></div>
+</section>
+
+<section>
+  <h2>What the diagram shows</h2>
+  <div class="notes">
+    <div class="note"><b>Chapters 2, 3 and 4 overlap</b>The boom, the neighbourhoods and the move west run side by side from 1900 to the 1940s, so the story steps back in time twice.</div>
+    <div class="note"><b>No card between 1986 and 1997</b>After Expo 86 the next card is the 1997 health emergency. Eleven years have no event of their own.</div>
+    <div class="note"><b>The last card looks back</b>"What remains" spans 1970 to 2023, the years of the room count, so it reaches behind its own chapter.</div>
+  </div>
+</section>
+</main>
+<script>
+const ch=[
+ ["Mill and terminus",[["The inlet",1857,1865,"Before 1865",1],["The mill",1865,1867,"1865 to 1867"],["Gastown",1867,1885,"1867 to 1885"],["Fire, then the rebuild",1886,null,"1886"],["The first train",1887.4,null,"23 May 1887"]]],
+ ["The hotel boom",[["Hastings becomes the centre",1890,1903,"1890s to 1903"],["The hotels go up",1900,1914,"1900 to 1914"],["The interurban terminal",1911,null,"1911"],["The boom ends",1913,1945,"1913 to 1945"]]],
+ ["Neighbours and exclusion",[["Three neighbourhoods",1900,1941,"1900 to 1941"],["The riot",1907.7,null,"7 September 1907"],["Exclusion",1923.5,null,"1 July 1923"],["The Depression",1931,1935,"1931 to 1935"],["Paueru Gai emptied",1942.15,null,"24 February 1942"]]],
+ ["The centre moves west",[["The rooms become homes",1940,1950,"1940s"],["Skid Road",1950,1960,"1950s"],["The trains and the library go",1955,1958,"1955 to 1958"],["Strathcona cleared",1958,1967,"1958 to 1967"],["The freeway and the viaducts",1967,1972,"1967 to 1972"]]],
+ ["Naming the Downtown Eastside",[["Naming the Downtown Eastside",1973,null,"1973"],["The Fire By-law",1974,1976,"1974 to 1976"],["The Carnegie reopens",1980.05,null,"20 January 1980"],["A world's fair",1986.33,1986.78,"2 May to 13 October 1986"],["Evicted for the fair",1986.08,1986.25,"February and March 1986"]]],
+ ["Compounding crises",[["A public health emergency",1997,2003,"1997 to 2003"],["Woodsquat",2002.7,2002.95,"14 September to 12 December 2002"],["The Single Room Accommodation By-law",2003.8,null,"October 2003"]]],
+ ["Speculation and loss",[["The Province buys hotels",2007.3,null,"April 2007"],["Woodward's rebuilt",2003,2010,"2003 to 2010"],["The Downtown Eastside Plan",2014.2,null,"March 2014"],["A second emergency",2016.3,null,"April 2016"],["The tents on Hastings",2023.26,null,"5 April 2023"],["The rooms today",2024,2026,"2024 to 2026"],["What remains",1970,2023,"1970 to 2023"]]]
+];
+const W=1280,X0=250,X1=1250,Y0=1855,Y1=2030;
+const x=y=>X0+(y-Y0)/(Y1-Y0)*(X1-X0);
+const esc=s=>s.replace(/&/g,"&amp;");
+function axis(top,bot,labY){let o="";for(let y=1860;y<=2030;y+=10){const big=y%20===0;o+=`<path class="${big?"g2":"g"}" d="M${x(y)} ${top}V${bot}"/>`;if(big)o+=`<text class="t-ax" x="${x(y)}" y="${labY}">${y}</text>`}return o}
+const span=c=>{let a=1e9,b=-1e9;c[1].forEach(k=>{a=Math.min(a,k[1]);b=Math.max(b,k[2]??k[1])});return[a,b]};
+// overview
+{let o=axis(30,30+7*30+6,20);
+ ch.forEach((c,i)=>{const[a,b]=span(i===6?[0,c[1].slice(0,6)]:c),y=38+i*30;
+  o+=`<text class="t-chn" x="16" y="${y+12}">${i+1}</text><text class="t-ch" x="34" y="${y+13}" style="font-size:13px">${esc(c[0])}</text>`;
+  o+=(i===0?`<defs><linearGradient id="fo"><stop offset="0" stop-color="var(--chapter)" stop-opacity="0"/><stop offset=".3" stop-color="var(--chapter)"/></linearGradient></defs><rect fill="url(#fo)" x="${x(a)}" y="${y+2}" width="${x(b)-x(a)}" height="14" rx="1"/>`:`<rect class="chb" x="${x(a)}" y="${y+2}" width="${Math.max(x(b)-x(a),4)}" height="14" rx="1"/>`);
+  const lab=i===0?"before 1865 to 1887":Math.floor(a)+" to "+Math.floor(b);
+  o+=(b>1990?`<text class="t-when" text-anchor="end" x="${x(a)-8}" y="${y+13}">${lab} · ${c[1].length} cards</text>`:`<text class="t-when" x="${x(b)+8}" y="${y+13}">${lab} · ${c[1].length} cards</text>`)});
+ const s=document.getElementById("over");s.setAttribute("viewBox",`0 0 ${W} ${30+7*30+18}`);s.innerHTML=o}
+// full
+{const RH=24,HH=30,GAP=14;let y=34,body="",defs=`<defs><linearGradient id="fi"><stop offset="0" stop-color="var(--ink)" stop-opacity="0"/><stop offset=".6" stop-color="var(--ink)"/></linearGradient></defs>`;
+ ch.forEach((c,i)=>{const h=HH+c[1].length*RH+6;
+  body+=`<rect class="lane" x="8" y="${y}" width="${W-16}" height="${h}" rx="3"/>`;
+  body+=`<text class="t-chn" x="20" y="${y+20}">CHAPTER ${i+1}</text><text class="t-ch" x="100" y="${y+20}">${esc(c[0])}</text>`;
+  c[1].forEach((k,j)=>{const cy=y+HH+j*RH+10,a=x(k[1]),b=k[2]?x(k[2]):null;let right;
+   if(b!==null){const w=Math.max(b-a,3);body+=`<rect ${k[4]?'fill="url(#fi)"':'class="bar"'} x="${a}" y="${cy-4}" width="${w}" height="8" rx="1"/>`;right=a+w}
+   else{body+=`<circle class="bar" cx="${a}" cy="${cy}" r="5"/>`;right=a+5}
+   const left=(b!==null?a:a-5);
+   if(k[1]>1958){body+=`<text class="t-card" text-anchor="end" x="${left-8}" y="${cy+4}"><tspan class="t-when">${k[3]}</tspan><tspan dx="7">${esc(k[0])}</tspan></text>`}
+   else{body+=`<text class="t-card" x="${right+8}" y="${cy+4}">${esc(k[0])}<tspan class="t-when" dx="7">${k[3]}</tspan></text>`}
+  });
+  y+=h+GAP});
+ const s=document.getElementById("full");s.setAttribute("viewBox",`0 0 ${W} ${y+6}`);
+ // lanes first, then grid, then marks
+ const lanes=body.match(/<rect class="lane"[^>]*>/g).join(""),rest=body.replace(/<rect class="lane"[^>]*>/g,"");
+ s.innerHTML=defs+lanes+axis(26,y-GAP,18)+rest}
+</script>
+</body>
+</html>

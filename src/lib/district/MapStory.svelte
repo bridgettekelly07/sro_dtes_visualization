@@ -537,9 +537,9 @@
   const askUrl: string = import.meta.env.VITE_ASK_URL || (import.meta.env.DEV ? '/api/ask' : '')
   // where a photograph is sent to be read (server/study.ts): the dev server here; nowhere on the published site until it is hosted
   const studyUrl: string = import.meta.env.VITE_STUDY_URL || (import.meta.env.DEV ? '/api/study' : '')
-  // The question box is switched off for now: the study of a photograph (src/lib/study) is the page's one
-  // AI component. The box, its server and everything that answers it here are kept; true brings it back.
-  const ASK_BOX = false
+  // The question box, beside the study of a photograph (src/lib/study). false switches it off; the box,
+  // its server and everything that answers it here are kept either way.
+  const ASK_BOX = true
   const TODAY = 'rooms-today'   // the card of today's hotels, all drawn, near the end of chapter 7
   const TODAY_CARDS = new Set(['rooms-today', 'what-remains', 'hotels-up-close'])
   const ASK_RED = '#8e4233'

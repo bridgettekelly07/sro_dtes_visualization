@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- Draft collage for slide D8, the contested room: the five framings of docs/contested-d8.svg as wedges of photographs
+     around the room in plan. 12 x 6.389 in at 144 px/in. Photographs: City of Vancouver Archives (see CREDITS.md).
+     Render: Chrome headless at device scale 2, from the dev server, /docs/collage/draft.html -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://use.typekit.net/qjk2yqs.css">
+<style>
+  :root{--ink:#2b2b2b;--red:#8e4233;--paper:#f4f2ed}
+  html,body{margin:0;background:#fff}
+  #c{position:relative;width:1728px;height:920px;overflow:hidden;background:#fff;font-family:'din-2014','DIN 2014',sans-serif;color:var(--ink)}
+  .w{position:absolute;inset:0}
+  .w img{position:absolute;filter:grayscale(1) contrast(1.08);object-fit:cover}
+  .lab{position:absolute;background:#fff;padding:9px 13px 10px;line-height:1.05}
+  .lab .who{font-size:11px;font-weight:200;letter-spacing:2px;text-transform:uppercase}
+  .lab .f{font-size:21px;font-weight:600;margin-top:5px;white-space:nowrap}
+  .lab .f span{font-size:11px;font-weight:200;margin-left:7px;letter-spacing:.5px}
+  .note{position:absolute;font-size:10px;font-weight:200;letter-spacing:.3px}
+</style></head><body>
+<div id="c">
+
+<!-- OWNERS (-90 to -18 deg): the room as the owner photographed it, made up for a guest; the hotel bus waiting -->
+<div class="w" id="owners">
+  <img src="room-balmoral-1940s-a_cva-1184-3344.jpg" style="left:980px;top:-300px;width:780px;height:620px">
+  <img src="hotel-bus-cpr-station-c1909_trans-p149-03.jpg" style="left:868px;top:150px;width:430px;height:240px;mix-blend-mode:multiply">
+</div>
+
+<!-- THE WIDER CITY (-18 to 54 deg): the same facade, seen three times from the street, its windows shut -->
+<div class="w" id="city-wide">
+  <img src="balmoral-1951_cva-586-13823.jpg" style="left:1010px;top:150px;width:260px;height:780px;object-position:50% 30%">
+  <img src="balmoral-1951_cva-586-13823.jpg" style="left:1250px;top:150px;width:260px;height:780px;object-position:50% 30%;opacity:.75">
+  <img src="balmoral-1951_cva-586-13823.jpg" style="left:1490px;top:150px;width:260px;height:780px;object-position:50% 30%;opacity:.5">
+</div>
+
+<!-- THE PROVINCE (54 to 126 deg): the room as a unit, one tile in a grid, one left blank -->
+<div class="w" id="province"><div id="grid" style="position:absolute;left:470px;top:560px;width:800px;height:360px"></div></div>
+
+<!-- THE CITY (126 to 198 deg): a fire hazard on one side, a room to protect on the other -->
+<div class="w" id="city">
+  <img src="balmoral-exterior-1940s_cva-1184-3337.jpg" style="left:-20px;top:150px;width:900px;height:790px;object-position:50% 45%">
+  <!-- the fire, cropped to the firefighters and the street, above the victim -->
+  <div style="position:absolute;left:0;top:250px;width:540px;height:228px;overflow:hidden"><img src="stratford-fire-1969_cva-354-322.jpg" style="left:0;top:-10px;width:540px;height:auto;object-fit:fill"></div>
+</div>
+
+<!-- TENANTS (198 to 270 deg): no photograph of a tenant's own room in an open archive -->
+<div class="w" id="tenants" style="background:var(--paper)"></div>
+
+<svg id="ov" width="1728" height="920" style="position:absolute;inset:0" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<div class="lab" style="left:1220px;top:332px;display:none"></div>
+</div>
+
+<script>
+const CX=864,CY=450,R=2400, RING=176
+const rad=d=>d*Math.PI/180, P=(a,r=R)=>[CX+r*Math.cos(rad(a)),CY+r*Math.sin(rad(a))]
+function wedge(a0,a1){const pts=[[CX,CY]];for(let a=a0;a<=a1+.01;a+=4)pts.push(P(Math.min(a,a1)));return 'polygon('+pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')'}
+const W={owners:[-90,-18],'city-wide':[-18,54],province:[54,126],city:[126,198],tenants:[198,270]}
+for(const [id,[a,b]] of Object.entries(W)) document.getElementById(id).style.clipPath=wedge(a,b)
+
+// the province's grid: the same room, twelve times, one left out
+const g=document.getElementById('grid');const tw=124,th=96,gap=10
+for(let r=0;r<3;r++)for(let c=0;c<6;c++){const blank=(r==1&&c==3);const d=document.createElement(blank?'div':'img')
+ Object.assign(d.style,{position:'absolute',left:c*(tw+gap)+'px',top:r*(th+gap)+'px',width:tw+'px',height:th+'px'})
+ if(blank){d.style.border='1px dashed #2b2b2b';d.style.boxSizing='border-box';d.style.background='#fff'}
+ else{d.src='room-balmoral-1940s-b_cva-1184-3341.jpg';d.style.objectPosition='50% 70%'}
+ g.appendChild(d)}
+
+const ov=document.getElementById('ov'); let s=''
+// white gutters along the wedges, a dotted line in each
+for(const a of [-90,-18,54,126,198]){const [x,y]=P(a,1400),[x0,y0]=P(a,RING)
+ s+=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="14"/>`
+ s+=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#2b2b2b" stroke-width="1.2" stroke-dasharray=".1 5" stroke-linecap="round"/>`}
+// the City's two drawings: a dotted line between the fire and the room to protect
+s+=`<line x1="0" y1="478" x2="540" y2="478" stroke="#fff" stroke-width="10"/><line x1="0" y1="478" x2="540" y2="478" stroke="#2b2b2b" stroke-width="1.2" stroke-dasharray=".1 5" stroke-linecap="round"/>`
+// tenants: a torn sheet, and the room drawn by hand as if from memory
+s+=`<defs><filter id="torn"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+<filter id="hand"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+<clipPath id="tclip"><path d="M${CX} ${CY} ${Array.from({length:19},(_,k)=>P(198+k*4).join(' ')).join(' L')}Z"/></clipPath></defs>`
+s+=`<g clip-path="url(#tclip)"><rect x="170" y="22" width="560" height="200" fill="#fff" filter="url(#torn)"/>
+<g filter="url(#hand)" stroke="#2b2b2b" stroke-width="1.1" fill="none" transform="translate(150 -66)"><path d="M330 108H230V248H262M300 248H400V108H352"/><path d="M262 248V214"/><rect x="246" y="190" width="86" height="44"/><rect x="352" y="214" width="34" height="24"/><circle cx="369" cy="226" r="6"/></g>
+<text x="580" y="140" font-size="11" font-weight="200" fill="#2b2b2b" letter-spacing=".4">No photograph of a tenant's own room</text>
+<text x="580" y="155" font-size="11" font-weight="200" fill="#2b2b2b" letter-spacing=".4">in an open archive.</text></g>`
+// the room at the centre, in plan: red walls, door, window, bed, table with hot plate (the arrangement is this drawing's own)
+const h=58,L=CX-h,T=CY-h,Rt=CX+h,B=CY+h
+s+=`<circle cx="${CX}" cy="${CY}" r="${RING}" fill="#fff"/><circle cx="${CX}" cy="${CY}" r="${RING-14}" fill="none" stroke="#2b2b2b" stroke-width="1.2" stroke-dasharray=".1 5" stroke-linecap="round"/>
+<g stroke="#8e4233" stroke-width="4.5" fill="none" stroke-linecap="square"><path d="M${CX-22} ${T}H${L}V${B}H${L+12}M${L+44} ${B}H${Rt}V${T}H${CX+22}"/></g>
+<path d="M${CX-22} ${T-1.6}H${CX+22}M${CX-22} ${T+1.6}H${CX+22}" stroke="#8e4233" stroke-width="1"/>
+<path d="M${L+12} ${B}V${B-32}" stroke="#2b2b2b" stroke-width="1.2"/><path d="M${L+12} ${B-32}A32 32 0 0 1 ${L+44} ${B}" stroke="#2b2b2b" stroke-width=".7" fill="none" stroke-dasharray="2 2"/>
+<rect x="${L+8}" y="${T+8}" width="40" height="74" fill="none" stroke="#2b2b2b" stroke-width="1"/><rect x="${L+12}" y="${T+12}" width="32" height="14" fill="none" stroke="#2b2b2b" stroke-width=".7"/>
+<rect x="${Rt-46}" y="${B-40}" width="38" height="30" fill="none" stroke="#2b2b2b" stroke-width="1"/><circle cx="${Rt-27}" cy="${B-25}" r="7" fill="none" stroke="#2b2b2b" stroke-width=".8"/>
+<text x="${CX}" y="${B+30}" text-anchor="middle" font-size="10" font-weight="200" letter-spacing="2" fill="#2b2b2b">THE SAME ROOM, ABOUT 10 × 10 FT</text>`
+ov.innerHTML=s
+
+// labels, from docs/contested-d8.svg
+const labs=[[1215,30,'Owners',[['A room for travellers','1900 to 1914'],['A bed for visitors','1986']]],
+ [1386,610,'The wider city',[['Skid Road','1950s']]],
+ [770,846,'The Province',[['Public housing','2007']]],
+ [24,612,'The City',[['A fire hazard','1974 to 1976'],['A room to protect','2003']]],
+ [24,30,'Tenants',[['A home','1940s']]]]
+const c=document.getElementById('c')
+for(const [x,y,who,fs] of labs){const d=document.createElement('div');d.className='lab';d.style.left=x+'px';d.style.top=y+'px'
+ d.innerHTML=`<div class="who">${who}</div>`+fs.map(([n,w])=>`<div class="f">${n}<span>${w}</span></div>`).join('');c.appendChild(d)}
+const n=document.createElement('div');n.className='note';n.style.cssText='right:14px;bottom:10px;background:#fff;padding:3px 6px'
+n.textContent='Photographs: City of Vancouver Archives, CVA 1184-3344, 1184-3341, 1184-3337, 586-13823, 354-322; Trans P149. Draft.';c.appendChild(n)
+</script>
+</body></html>

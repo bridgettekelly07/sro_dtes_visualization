@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 460" width="12in" height="6.389in" font-family="'DIN 2014','din-2014','DIN Alternate',sans-serif">
+<circle cx="432" cy="205" r="140" fill="none" stroke="#2b2b2b" stroke-width="1" stroke-dasharray=".1 4" stroke-linecap="round"/>
+<line x1="469.6" y1="153.2" x2="514.3" y2="91.7" stroke="#8a8a86" stroke-width=".6" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="514.3" cy="91.7" r="6" fill="#2b2b2b"/>
+<text x="530.3" y="75.7" text-anchor="start" font-size="8.5" fill="#8a8a86" letter-spacing="1.4">OWNERS</text>
+<text x="530.3" y="94.7" text-anchor="start" font-size="15" font-weight="700" fill="#2b2b2b">A room for travellers<tspan dx="7" font-size="8.5" font-weight="400" fill="#8a8a86">1900 to 1914</tspan></text>
+<text x="530.3" y="113.7" text-anchor="start" font-size="15" font-weight="700" fill="#2b2b2b">A bed for visitors<tspan dx="7" font-size="8.5" font-weight="400" fill="#8a8a86">1986</tspan></text>
+<line x1="492.9" y1="224.8" x2="565.1" y2="248.3" stroke="#8a8a86" stroke-width=".6" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="565.1" cy="248.3" r="6" fill="#2b2b2b"/>
+<text x="581.1" y="241.8" text-anchor="start" font-size="8.5" fill="#8a8a86" letter-spacing="1.4">THE WIDER CITY</text>
+<text x="581.1" y="260.8" text-anchor="start" font-size="15" font-weight="700" fill="#2b2b2b">Skid Road<tspan dx="7" font-size="8.5" font-weight="400" fill="#8a8a86">1950s</tspan></text>
+<line x1="432.0" y1="269.0" x2="432.0" y2="345.0" stroke="#8a8a86" stroke-width=".6" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="432.0" cy="345.0" r="6" fill="#2b2b2b"/>
+<text x="432.0" y="369.0" text-anchor="middle" font-size="8.5" fill="#8a8a86" letter-spacing="1.4">THE PROVINCE</text>
+<text x="432.0" y="388.0" text-anchor="middle" font-size="15" font-weight="700" fill="#2b2b2b">Public housing<tspan dx="7" font-size="8.5" font-weight="400" fill="#8a8a86">2007</tspan></text>
+<line x1="371.1" y1="224.8" x2="298.9" y2="248.3" stroke="#8a8a86" stroke-width=".6" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="298.9" cy="248.3" r="6" fill="#2b2b2b"/>
+<text x="282.9" y="232.3" text-anchor="end" font-size="8.5" fill="#8a8a86" letter-spacing="1.4">THE CITY</text>
+<text x="282.9" y="251.3" text-anchor="end" font-size="15" font-weight="700" fill="#2b2b2b"><tspan font-size="8.5" font-weight="400" fill="#8a8a86">1974 to 1976</tspan><tspan dx="7">A fire hazard</tspan></text>
+<text x="282.9" y="270.3" text-anchor="end" font-size="15" font-weight="700" fill="#2b2b2b"><tspan font-size="8.5" font-weight="400" fill="#8a8a86">2003</tspan><tspan dx="7">A room to protect</tspan></text>
+<line x1="394.4" y1="153.2" x2="349.7" y2="91.7" stroke="#8a8a86" stroke-width=".6" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="349.7" cy="91.7" r="6" fill="#2b2b2b"/>
+<text x="333.7" y="85.2" text-anchor="end" font-size="8.5" fill="#8a8a86" letter-spacing="1.4">TENANTS</text>
+<text x="333.7" y="104.2" text-anchor="end" font-size="15" font-weight="700" fill="#2b2b2b"><tspan font-size="8.5" font-weight="400" fill="#8a8a86">1940s</tspan><tspan dx="7">A home</tspan></text>
+<rect x="393" y="166" width="78" height="78" fill="#fff"/>
+<path d="M417 166H393V244H401M422 244H471V166H447" stroke="#8e4233" stroke-width="3" stroke-linecap="square" fill="none"/>
+<path d="M417 164.8H447M417 167.2H447" stroke="#8e4233" stroke-width=".7" fill="none"/>
+<path d="M401 244V223" stroke="#2b2b2b" stroke-width=".9" fill="none"/>
+<path d="M401 223A21 21 0 0 1 422 244" stroke="#2b2b2b" stroke-width=".6" stroke-dasharray=".1 2.4" stroke-linecap="round" fill="none"/>
+<rect x="442" y="171" width="25" height="49" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/><rect x="445" y="174" width="19" height="10" rx="2" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/>
+<rect x="398" y="171" width="18" height="13" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/><circle cx="404" cy="177.5" r="3.6" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/><circle cx="404" cy="177.5" r="1.6" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/>
+<rect x="402" y="188" width="9" height="9" stroke="#2b2b2b" stroke-width=".7" fill="#fff"/>
+<text x="432" y="259" text-anchor="middle" font-size="7.5" fill="#8a8a86" letter-spacing="1">THE SAME ROOM, ABOUT 10 × 10 FT</text>
+</svg>

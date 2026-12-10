@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 540" width="10in" height="7.5in" font-family="'DIN 2014','din-2014','DIN Alternate',sans-serif">
+<defs><filter id="bw"><feColorMatrix type="saturate" values="0"/></filter></defs>
+<g transform="translate(18,18)">
+<line x1="128.0" y1="17" x2="128.0" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="128.0" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1860</text>
+<line x1="160.4" y1="17" x2="160.4" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="192.7" y1="17" x2="192.7" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="192.7" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1880</text>
+<line x1="225.1" y1="17" x2="225.1" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="257.4" y1="17" x2="257.4" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="257.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1900</text>
+<line x1="289.8" y1="17" x2="289.8" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="322.1" y1="17" x2="322.1" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="322.1" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1920</text>
+<line x1="354.5" y1="17" x2="354.5" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="386.8" y1="17" x2="386.8" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="386.8" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1940</text>
+<line x1="419.2" y1="17" x2="419.2" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="451.5" y1="17" x2="451.5" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="451.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1960</text>
+<line x1="483.9" y1="17" x2="483.9" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="516.2" y1="17" x2="516.2" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="516.2" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1980</text>
+<line x1="548.6" y1="17" x2="548.6" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="580.9" y1="17" x2="580.9" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="580.9" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">2000</text>
+<line x1="613.3" y1="17" x2="613.3" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="645.6" y1="17" x2="645.6" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="1"/>
+<text x="645.6" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">2020</text>
+<line x1="678.0" y1="17" x2="678.0" y2="504.0" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round" opacity="0.55"/>
+<line x1="6" y1="28.6" x2="6" y2="497.4" stroke="#2b2b2b" stroke-width=".7" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="6" cy="28.6" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="31.0" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 1</text>
+<text x="17" y="42.1" font-size="9" font-weight="600" fill="#2b2b2b">Mill and terminus</text>
+<line x1="118.3" y1="28.6" x2="144.2" y2="28.6" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="144.2" cy="28.6" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/1-01-the-inlet/03_item-in-p16-first-nations-canoe-race-in-burrard-in_in-p16-edition.jpg" x="151.4" y="22.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-01-the-inlet/05_item-cva-352-06-burrard-inlet_cva-352-06-edition.jpg" x="168.7" y="22.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-01-the-inlet/commons_-beaver-steamboat-ca-1880-dpla-4c96089cacbb6bbdfbc7499670b74.jpg" x="186.0" y="22.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="144.2" y1="41.9" x2="150.6" y2="41.9" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="144.2" cy="41.9" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="150.6" cy="41.9" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/1-02-the-mill/03_item-cva-152-28-old-hastings-mill-store-on-the-has_cva-152-28-edition.jpg" x="157.8" y="36.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-02-the-mill/01_item-cva-703-4-9-hastings-mill_cva-703-4-9-edition.jpg" x="175.2" y="36.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-02-the-mill/site_hastings-sawmill-wharf-c1887_mi-p24.jpg" x="192.5" y="36.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="150.6" y1="55.2" x2="208.9" y2="55.2" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="150.6" cy="55.2" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="208.9" cy="55.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/1-03-gastown/01_item-dist-p11-1-gastown_dist-p11-1-edition.jpg" x="216.1" y="49.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-03-gastown/site_cordova-street-july-1886_str-p7.jpg" x="233.4" y="49.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-03-gastown/site_maple-tree-square-june-1886_cva-256-06.jpg" x="250.7" y="49.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="212.1" cy="68.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/1-04-fire-rebuild/01_item-cva-1477-416-day-after-the-great-fire-1886_cva-1477-416-edition.jpg" x="219.3" y="62.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-04-fire-rebuild/05_item-cva-492-49-vancouver-after-the-great-fire_cva-492-49-edition.jpg" x="236.6" y="62.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-04-fire-rebuild/site_city-hall-tent-1886_lgn-1045.jpg" x="253.9" y="62.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="216.6" cy="81.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/1-05-first-train/02_item-can-p94-locomotive-374-first-train-in-vancouv_can-p94-edition.jpg" x="223.8" y="76.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-05-first-train/05_item-can-p6-engine-374-of-first-c-p-r-passenger-tr_can-p6-edition.jpg" x="241.2" y="76.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/1-05-first-train/01_item-cva-1477-421-first-c-p-r-train-arriving-in-va_cva-1477-421-edition.jpg" x="258.5" y="76.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="17" y1="91.0" x2="678" y2="91.0" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="100.1" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="102.5" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 2</text>
+<text x="17" y="113.6" font-size="9" font-weight="600" fill="#2b2b2b">The hotel boom</text>
+<line x1="225.1" y1="100.1" x2="267.1" y2="100.1" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="225.1" cy="100.1" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="267.1" cy="100.1" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/2-01-hastings-centre/01_item-cva-553-10-hastings-street-looking-west_cva-553-10-edition.jpg" x="274.3" y="94.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-01-hastings-centre/05_item-cva-294-085-hastings-street_cva-294-085-edition.jpg" x="291.6" y="94.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-01-hastings-centre/commons_hastings-street-south-side-in-vancouver-bc-in-1910.jpg" x="308.9" y="94.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="257.4" y1="113.4" x2="302.7" y2="113.4" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="257.4" cy="113.4" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="302.7" cy="113.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/2-02-hotels-go-up/05_item-cva-99-187-hotel-patricia-east-hastings_cva-99-187-edition.jpg" x="309.9" y="107.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-02-hotels-go-up/site_europe-hotel-191x_m-11-32.jpg" x="327.2" y="107.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-02-hotels-go-up/site_dominion-hotel-bus-c1909_trans-p149-01.jpg" x="344.5" y="107.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="293.0" cy="126.7" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/2-03-interurban/03_item-cva-371-2862-westminster-vancouver-tram-compa_cva-371-2862-edition.jpg" x="300.2" y="120.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-03-interurban/commons_a-b-c-electric-company-interurban-lulu-island-eburne-stevest.jpg" x="317.5" y="120.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-03-interurban/commons_hastings-street-looking-east-at-carrall-street-vancouver-b-c.jpg" x="334.8" y="120.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="299.5" y1="140.0" x2="403.0" y2="140.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="299.5" cy="140.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="403.0" cy="140.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/2-04-boom-ends/01_item-re-n10-03-the-jungle-of-the-unemployed-summer_re-n10-03-edition.jpg" x="410.2" y="134.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-04-boom-ends/03_item-re-n10-02-the-jungle-of-the-unemployed-summer_re-n10-02-edition.jpg" x="427.5" y="134.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/2-04-boom-ends/site_jungle-of-unemployed-1931_re-n10-01.jpg" x="444.8" y="134.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="17" y1="149.1" x2="678" y2="149.1" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="158.3" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="160.7" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 3</text>
+<text x="17" y="171.8" font-size="9" font-weight="600" fill="#2b2b2b">Neighbours and exclusion</text>
+<line x1="257.4" y1="158.3" x2="390.1" y2="158.3" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="257.4" cy="158.3" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="390.1" cy="158.3" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-01-three-neighbourhoods/01_item-cva-789-46-pender-street-in-chinatown_cva-789-46-edition.jpg" x="397.3" y="152.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/03_item-2021-034-103-shwu-hoang-po-hing-portrait_2021-034-103-edition-area.jpg" x="414.6" y="152.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/05_item-cva-260-453-parade-in-chinatown_cva-260-453-edition.jpg" x="431.9" y="152.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="282.3" cy="171.6" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-02-riot/commons_damage-done-by-the-asiatic-exclusion-league.jpg" x="289.5" y="165.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-02-riot/site_chinatown-riot-damage-1907_vpl-940.jpg" x="306.8" y="165.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="333.4" cy="184.9" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-03-exclusion/01_item-2025-023-09-wong-ng-chee-archie-and-relatives_2025-023-09-edition-area.jpg" x="340.6" y="179.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-03-exclusion/02_item-2021-034-508-young-norman-and-elsie-wedding-1_2021-034-508-edition-area.jpg" x="357.9" y="179.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-03-exclusion/03_item-2021-034-368-soo-wing-chor_2021-034-368-edition-area.jpg" x="375.2" y="179.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="357.7" y1="198.2" x2="370.6" y2="198.2" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="357.7" cy="198.2" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="370.6" cy="198.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-04-depression/02_item-cva-417-9-relief-camp-workers-union-at-the-un_cva-417-9-edition.jpg" x="377.8" y="192.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/site_may-day-powell-grounds-c1932_cva-99-2642.jpg" x="395.2" y="192.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/01_item-re-p7-food-is-hauled-up-in-a-bucket-to-relief_re-p7-edition.jpg" x="412.5" y="192.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="393.8" cy="211.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-05-paueru-gai-emptied/site_train-window-1942_cva-1184-13.jpg" x="401.0" y="205.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-05-paueru-gai-emptied/site_uchida-store-1942_cva-1184-1534.jpg" x="418.3" y="205.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="17" y1="220.6" x2="678" y2="220.6" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="229.8" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="232.2" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 4</text>
+<text x="17" y="243.3" font-size="9" font-weight="600" fill="#2b2b2b">The centre moves west</text>
+<line x1="386.8" y1="229.8" x2="419.2" y2="229.8" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="386.8" cy="229.8" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="419.2" cy="229.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-01-rooms-become-homes/01_item-cva-1184-3344-interior-of-a-room-at-the-hotel_cva-1184-3344-edition.jpg" x="426.4" y="223.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-01-rooms-become-homes/03_item-cva-1184-3341-interior-of-a-room-at-the-hotel_cva-1184-3341-edition.jpg" x="443.7" y="223.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-01-rooms-become-homes/site_hastings-south-side-near-main-c1925_am54-str-n47-1.jpg" x="461.0" y="223.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="419.2" y1="243.1" x2="451.5" y2="243.1" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="419.2" cy="243.1" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="451.5" cy="243.1" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-02-skid-road/01_item-cva-1184-1018-group-seated-in-a-beer-parlour_cva-1184-1018-edition.jpg" x="458.7" y="237.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-02-skid-road/03_item-cva-99-3894-hotel-europe-beer-parlour-at-43-p_cva-99-3894-edition.jpg" x="476.0" y="237.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-02-skid-road/06_item-cva-99-3896-hotel-pennsylvania-beer-parlour-a_cva-99-3896-edition.jpg" x="493.3" y="237.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="435.4" y1="256.4" x2="445.1" y2="256.4" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="435.4" cy="256.4" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="445.1" cy="256.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-03-trains-library-go/01_item-cva-260-2015-carnegie-library_cva-260-2015-edition.jpg" x="452.3" y="250.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-03-trains-library-go/02_item-cva-1376-27-carnegie-library-under-constructi_cva-1376-27-edition.jpg" x="469.6" y="250.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-03-trains-library-go/06_item-cva-677-655-city-hall-and-carnegie-public-lib_cva-677-655-edition.jpg" x="486.9" y="250.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="445.1" y1="269.6" x2="474.2" y2="269.6" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="445.1" cy="269.6" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="474.2" cy="269.6" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-04-strathcona-cleared/05_item-cva-1376-239-snow-scene-in-strathcona_cva-1376-239-edition.jpg" x="481.4" y="263.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-04-strathcona-cleared/commons_strathcona-houses-3729.jpg" x="498.7" y="263.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-04-strathcona-cleared/commons_strathcona-houses-3731.jpg" x="516.0" y="263.8" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="474.2" y1="282.9" x2="490.4" y2="282.9" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="474.2" cy="282.9" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="490.4" cy="282.9" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-05-freeway-viaducts/01_item-br-p84-1-barricade-on-the-georgia-viaduct_br-p84-1-edition.jpg" x="451.1" y="277.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-05-freeway-viaducts/03_item-cva-294-003-georgia-street-viaduct_cva-294-003-edition.jpg" x="433.8" y="277.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-05-freeway-viaducts/commons_2010-08-georgia-viaduct-at-main-street.jpg" x="416.5" y="277.1" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="17" y1="292.1" x2="678" y2="292.1" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="301.2" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="303.6" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 5</text>
+<text x="17" y="314.7" font-size="9" font-weight="600" fill="#2b2b2b">Naming the</text>
+<text x="17" y="325.2" font-size="9" font-weight="600" fill="#2b2b2b">Downtown Eastside</text>
+<circle cx="493.6" cy="301.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-01-naming-dtes/01_item-cva-99-2468-nippon-kyoritsu-go-gakko-school-a_cva-99-2468-edition.jpg" x="470.5" y="295.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-01-naming-dtes/commons_downtown-eastside-vancouver-during-coronavirus-pandemic-4979.jpg" x="453.2" y="295.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-01-naming-dtes/commons_dtes-aerial.jpg" x="435.9" y="295.4" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="496.8" y1="314.5" x2="503.3" y2="314.5" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="496.8" cy="314.5" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="503.3" cy="314.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-02-fire-bylaw/06_item-sgn-123-tremont-hotel-on-carrall-street-betwe_sgn-123-edition.jpg" x="473.7" y="308.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_166-east-hastings-molson.jpg" x="456.4" y="308.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_vancouver-pennsylvania-hotel-woods-hotel-2011.jpg" x="439.1" y="308.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="516.4" cy="327.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-03-carnegie-reopens/01_item-cva-677-711-5-city-museum-art-gallery-and-lib_cva-677-711-5-edition.jpg" x="493.3" y="322.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-03-carnegie-reopens/06_item-str-n47-1-hotels-on-south-side-of-hastings-st_str-n47-1-edition.jpg" x="476.0" y="322.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-03-carnegie-reopens/commons_41551-vancouver-37509844511-.jpg" x="458.7" y="322.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="537.4" cy="341.1" r="2.2" fill="#2b2b2b"/>
+<circle cx="536.2" cy="354.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-05-evicted-for-fair/01_item-cva-99-187-hotel-patricia-east-hastings_cva-99-187-edition.jpg" x="513.1" y="348.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-05-evicted-for-fair/02_item-lgn-1185-5-illuminated-sign-for-patricia-lodg_lgn-1185-5-edition.jpg" x="495.8" y="348.6" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="17" y1="363.6" x2="678" y2="363.6" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="372.7" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="375.1" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 6</text>
+<text x="17" y="386.2" font-size="9" font-weight="600" fill="#2b2b2b">Compounding crises</text>
+<line x1="571.2" y1="372.7" x2="590.6" y2="372.7" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="571.2" cy="372.7" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="590.6" cy="372.7" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/6-01-health-emergency/02_item-arch-p6-1-japanese-arch-at-hastings-and-main-_arch-p6-1-edition.jpg" x="548.1" y="366.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-01-health-emergency/04_item-cva-447-294-northeast-corner-hastings-and-mai_cva-447-294-edition.jpg" x="530.8" y="366.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-01-health-emergency/site_womens-memorial-march-2010_commons-kim-kim.jpg" x="513.5" y="366.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="590.1" cy="386.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/6-02-woodsquat/01_item-cva-99-4041-trucks-at-woodward-s_cva-99-4041-edition.jpg" x="567.0" y="380.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-02-woodsquat/03_item-cva-99-4848-woodward-s-fleet_cva-99-4848-edition.jpg" x="549.7" y="380.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-02-woodsquat/site_woodwards-empty-2005_commons-zhatt.jpg" x="532.4" y="380.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="593.2" cy="399.3" r="2.2" fill="#2b2b2b"/>
+<line x1="17" y1="408.4" x2="678" y2="408.4" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="417.6" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="420.0" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 7</text>
+<text x="17" y="431.1" font-size="9" font-weight="600" fill="#2b2b2b">Speculation and loss</text>
+<circle cx="604.6" cy="417.6" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-01-province-buys-hotels/01_item-bu-n128-international-hotel-and-savoy-restaur_bu-n128-edition.jpg" x="581.5" y="411.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-01-province-buys-hotels/03_item-bu-n144-building-at-133-139-cordova-street-ho_bu-n144-edition.jpg" x="564.2" y="411.7" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="590.6" y1="430.9" x2="613.3" y2="430.9" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="590.6" cy="430.9" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="613.3" cy="430.9" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-02-woodwards-rebuilt/site_woodwards-building-2015_commons-xicotencatl.jpg" x="567.5" y="425.0" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="626.9" cy="444.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-03-dtes-plan/01_item-cva-20-51-122-east-hastings-street-east-wall_cva-20-51-edition.jpg" x="603.8" y="438.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-03-dtes-plan/02_item-str-n258-hastings-street-looking-east_str-n258-edition.jpg" x="586.5" y="438.3" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<circle cx="633.7" cy="457.5" r="2.2" fill="#2b2b2b"/>
+<circle cx="656.2" cy="470.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-05-tents-on-hastings/03_item-str-n74-hastings-street_str-n74-edition.jpg" x="633.1" y="464.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-05-tents-on-hastings/04_item-cva-677-640-carrall-street-at-hastings-street_cva-677-640-edition.jpg" x="615.8" y="464.9" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="658.6" y1="484.1" x2="665.1" y2="484.1" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="658.6" cy="484.1" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="665.1" cy="484.1" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-06-rooms-today/03_item-hot-p40-1-the-bar-in-the-regent-hotel-162-eas_hot-p40-1-edition.jpg" x="635.5" y="478.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_alexander-residence_commons-xiao23.jpg" x="618.2" y="478.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_europe-hotel_commons-ymblanter.jpg" x="600.9" y="478.2" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<line x1="483.9" y1="497.4" x2="655.4" y2="497.4" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="483.9" cy="497.4" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="655.4" cy="497.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-07-what-remains/01_item-cva-586-13823-balmoral-hotel_cva-586-13823-edition.jpg" x="460.8" y="491.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-07-what-remains/02_item-cva-1184-3337-exterior-of-the-hotel-balmoral_cva-1184-3337-edition.jpg" x="443.5" y="491.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-07-what-remains/03_item-cva-1184-3340-interior-of-the-bar-and-lounge-_cva-1184-3340-edition.jpg" x="426.2" y="491.5" width="15.9" height="11.7" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+</g></svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 288" width="12in" height="4in" font-family="'DIN 2014','din-2014','DIN Alternate',sans-serif">
+<g id="line">
+<line x1="10" y1="214" x2="796" y2="214" stroke="#2b2b2b" stroke-width="1" stroke-dasharray=".1 4" stroke-linecap="round"/>
+</g>
+<g id="chapters">
+<circle cx="10.0" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="127.9" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="226.1" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="344.0" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="461.9" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="579.8" cy="214" r="4.4" fill="#2b2b2b"/>
+<circle cx="658.4" cy="214" r="4.4" fill="#2b2b2b"/>
+</g>
+<g id="cards">
+<circle cx="29.6" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="49.3" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="68.9" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="88.6" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="108.2" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="147.5" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="167.2" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="186.8" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="206.5" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="245.8" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="265.4" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="285.1" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="304.8" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="324.4" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="363.7" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="383.3" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="403.0" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="422.6" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="442.3" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="481.6" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="501.2" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="520.9" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="540.5" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="560.2" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="599.5" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="619.1" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="638.8" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="678.1" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="697.8" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="717.4" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="737.0" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="756.7" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="776.3" cy="214" r="2" fill="#2b2b2b"/>
+<circle cx="796.0" cy="214" r="2" fill="#2b2b2b"/>
+</g>
+<g id="card-labels">
+<text transform="translate(31.1 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The inlet<tspan dx="5" font-size="6.6" font-weight="200">Before 1865</tspan></text>
+<text transform="translate(50.8 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The mill<tspan dx="5" font-size="6.6" font-weight="200">1865 to 1867</tspan></text>
+<text transform="translate(70.4 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Gastown<tspan dx="5" font-size="6.6" font-weight="200">1867 to 1885</tspan></text>
+<text transform="translate(90.1 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Fire, then the rebuild<tspan dx="5" font-size="6.6" font-weight="200">1886</tspan></text>
+<text transform="translate(109.8 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The first train<tspan dx="5" font-size="6.6" font-weight="200">23 May 1887</tspan></text>
+<text transform="translate(149.0 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Hastings becomes the centre<tspan dx="5" font-size="6.6" font-weight="200">1890s to 1903</tspan></text>
+<text transform="translate(168.7 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The hotels go up<tspan dx="5" font-size="6.6" font-weight="200">1900 to 1914</tspan></text>
+<text transform="translate(188.3 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The interurban terminal<tspan dx="5" font-size="6.6" font-weight="200">1911</tspan></text>
+<text transform="translate(208.0 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The boom ends<tspan dx="5" font-size="6.6" font-weight="200">1913 to 1945</tspan></text>
+<text transform="translate(247.3 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Three neighbourhoods<tspan dx="5" font-size="6.6" font-weight="200">1900 to 1941</tspan></text>
+<text transform="translate(266.9 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The riot<tspan dx="5" font-size="6.6" font-weight="200">7 September 1907</tspan></text>
+<text transform="translate(286.6 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Exclusion<tspan dx="5" font-size="6.6" font-weight="200">1 July 1923</tspan></text>
+<text transform="translate(306.2 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Depression<tspan dx="5" font-size="6.6" font-weight="200">1931 to 1935</tspan></text>
+<text transform="translate(325.9 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Paueru Gai emptied<tspan dx="5" font-size="6.6" font-weight="200">24 February 1942</tspan></text>
+<text transform="translate(365.2 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The rooms become homes<tspan dx="5" font-size="6.6" font-weight="200">1940s</tspan></text>
+<text transform="translate(384.8 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Skid Road<tspan dx="5" font-size="6.6" font-weight="200">1950s</tspan></text>
+<text transform="translate(404.5 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The trains and the library go<tspan dx="5" font-size="6.6" font-weight="200">1955 to 1958</tspan></text>
+<text transform="translate(424.1 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Strathcona cleared<tspan dx="5" font-size="6.6" font-weight="200">1958 to 1967</tspan></text>
+<text transform="translate(443.8 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The freeway and the viaducts<tspan dx="5" font-size="6.6" font-weight="200">1967 to 1972</tspan></text>
+<text transform="translate(483.1 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Naming the Downtown Eastside<tspan dx="5" font-size="6.6" font-weight="200">1973</tspan></text>
+<text transform="translate(502.7 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Fire By-law<tspan dx="5" font-size="6.6" font-weight="200">1974 to 1976</tspan></text>
+<text transform="translate(522.4 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Carnegie reopens<tspan dx="5" font-size="6.6" font-weight="200">20 January 1980</tspan></text>
+<text transform="translate(542.0 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">A world’s fair<tspan dx="5" font-size="6.6" font-weight="200">2 May to 13 October 1986</tspan></text>
+<text transform="translate(561.7 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Evicted for the fair<tspan dx="5" font-size="6.6" font-weight="200">February and March 1986</tspan></text>
+<text transform="translate(601.0 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">A public health emergency<tspan dx="5" font-size="6.6" font-weight="200">1997 to 2003</tspan></text>
+<text transform="translate(620.6 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Woodsquat<tspan dx="5" font-size="6.6" font-weight="200">14 September to 12 December 2002</tspan></text>
+<text transform="translate(640.3 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Single Room Accommodation By-law<tspan dx="5" font-size="6.6" font-weight="200">October 2003</tspan></text>
+<text transform="translate(679.6 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Province buys hotels<tspan dx="5" font-size="6.6" font-weight="200">April 2007</tspan></text>
+<text transform="translate(699.2 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">Woodward’s rebuilt<tspan dx="5" font-size="6.6" font-weight="200">2003 to 2010</tspan></text>
+<text transform="translate(718.9 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The Downtown Eastside Plan<tspan dx="5" font-size="6.6" font-weight="200">March 2014</tspan></text>
+<text transform="translate(738.5 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">A second emergency<tspan dx="5" font-size="6.6" font-weight="200">April 2016</tspan></text>
+<text transform="translate(758.2 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The tents on Hastings<tspan dx="5" font-size="6.6" font-weight="200">5 April 2023</tspan></text>
+<text transform="translate(777.8 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">The rooms today<tspan dx="5" font-size="6.6" font-weight="200">2024 to 2026</tspan></text>
+<text transform="translate(797.5 205) rotate(-62)" font-size="7.6" font-weight="600" fill="#2b2b2b">What remains<tspan dx="5" font-size="6.6" font-weight="200">1970 to 2023</tspan></text>
+</g>
+<g id="chapter-labels">
+<g id="chapter-1-label"><text x="6.0" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 1</text><text x="6.0" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">Mill and terminus</text><text x="6.0" y="258" font-size="7.5" font-weight="200" fill="#2b2b2b">1865 to 1887</text></g>
+<g id="chapter-2-label"><text x="123.9" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 2</text><text x="123.9" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">The hotel boom</text><text x="123.9" y="258" font-size="7.5" font-weight="200" fill="#2b2b2b">1890 to 1914</text></g>
+<g id="chapter-3-label"><text x="222.1" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 3</text><text x="222.1" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">Neighbours and</text><text x="222.1" y="258" font-size="9.5" font-weight="600" fill="#2b2b2b">exclusion</text><text x="222.1" y="269" font-size="7.5" font-weight="200" fill="#2b2b2b">1907 to 1949</text></g>
+<g id="chapter-4-label"><text x="340.0" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 4</text><text x="340.0" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">The centre moves west</text><text x="340.0" y="258" font-size="7.5" font-weight="200" fill="#2b2b2b">1945 to 1972</text></g>
+<g id="chapter-5-label"><text x="457.9" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 5</text><text x="457.9" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">Naming the Downtown</text><text x="457.9" y="258" font-size="9.5" font-weight="600" fill="#2b2b2b">Eastside</text><text x="457.9" y="269" font-size="7.5" font-weight="200" fill="#2b2b2b">1973 to 1986</text></g>
+<g id="chapter-6-label"><text x="575.8" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 6</text><text x="575.8" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">Compounding</text><text x="575.8" y="258" font-size="9.5" font-weight="600" fill="#2b2b2b">crises</text><text x="575.8" y="269" font-size="7.5" font-weight="200" fill="#2b2b2b">1987 to 2003</text></g>
+<g id="chapter-7-label"><text x="654.4" y="234" font-size="7.5" font-weight="200" letter-spacing="1" fill="#2b2b2b">CHAPTER 7</text><text x="654.4" y="247" font-size="9.5" font-weight="600" fill="#2b2b2b">Speculation and loss</text><text x="654.4" y="258" font-size="7.5" font-weight="200" fill="#2b2b2b">2003 to today</text></g>
+</g>
+</svg>

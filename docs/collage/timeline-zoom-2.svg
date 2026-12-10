@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="10in" height="7.5in" font-family="'DIN 2014','din-2014','DIN Alternate',sans-serif">
+<defs><filter id="bw"><feColorMatrix type="saturate" values="0"/></filter></defs>
+<g transform="translate(18,18)">
+<line x1="162.5" y1="17" x2="162.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="162.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1900</text>
+<line x1="231.5" y1="17" x2="231.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="231.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1910</text>
+<line x1="300.5" y1="17" x2="300.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="300.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1920</text>
+<line x1="369.5" y1="17" x2="369.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="369.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1930</text>
+<line x1="438.5" y1="17" x2="438.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="438.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1940</text>
+<line x1="507.5" y1="17" x2="507.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="507.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1950</text>
+<line x1="576.5" y1="17" x2="576.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="576.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1960</text>
+<line x1="645.5" y1="17" x2="645.5" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="645.5" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1970</text>
+<line x1="6" y1="30" x2="6" y2="500" stroke="#2b2b2b" stroke-width=".7" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="6" cy="30.0" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="32.4" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 3</text>
+<text x="17" y="43.5" font-size="9" font-weight="600" fill="#2b2b2b">Neighbours and exclusion</text>
+<line x1="162.5" y1="64.5" x2="445.4" y2="64.5" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="162.5" cy="64.5" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="445.4" cy="64.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-01-three-neighbourhoods/02_item-cva-677-530-view-of-dupont-street-later-pende_cva-677-530-edition.jpg" x="160.3" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/site_dupont-street-unit-block-c1907_cva-1376-506.jpg" x="211.9" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/site_japanese-language-school-c1929_cva-99-2468.jpg" x="263.6" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/04_item-cva-260-454-parade-in-chinatown_cva-260-454-edition.jpg" x="315.2" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/05_item-cva-260-453-parade-in-chinatown_cva-260-453-edition.jpg" x="366.9" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-01-three-neighbourhoods/01_item-cva-789-46-pender-street-in-chinatown_cva-789-46-edition.jpg" x="418.5" y="22.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="473.1" y="40.2" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">Three neighbourhoods</text>
+<text x="473.1" y="48.8" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">1900 TO 1941</text>
+<circle cx="215.6" cy="112.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-02-riot/site_chinatown-riot-damage-1907_vpl-940.jpg" x="213.4" y="69.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-02-riot/commons_damage-done-by-the-asiatic-exclusion-league.jpg" x="265.1" y="69.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="319.7" y="87.8" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">The riot</text>
+<text x="319.7" y="96.2" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">7 SEPTEMBER 1907</text>
+<circle cx="324.6" cy="159.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-03-exclusion/01_item-2025-023-09-wong-ng-chee-archie-and-relatives_2025-023-09-edition-area.jpg" x="322.4" y="117.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-03-exclusion/03_item-2021-034-368-soo-wing-chor_2021-034-368-edition-area.jpg" x="374.1" y="117.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-03-exclusion/02_item-2021-034-508-young-norman-and-elsie-wedding-1_2021-034-508-edition-area.jpg" x="425.7" y="117.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-03-exclusion/site_pender-street-chinatown-191x_cva-789-46.jpg" x="477.4" y="117.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="317.4" y="135.2" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Exclusion</text>
+<text x="317.4" y="143.8" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1 JULY 1923</text>
+<line x1="376.4" y1="207.0" x2="404.0" y2="207.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="376.4" cy="207.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="404.0" cy="207.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-04-depression/site_may-day-powell-grounds-c1932_cva-99-2642.jpg" x="372.2" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/site_strikers-city-museum-1935_re-p7.jpg" x="423.8" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/site_mounted-police-powell-street-riot-1935_cva-371-1130.jpg" x="475.4" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/02_item-cva-417-9-relief-camp-workers-union-at-the-un_cva-417-9-edition.jpg" x="527.1" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/commons_kamloops-on-to-ottawa.jpg" x="578.7" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-04-depression/commons_post-office-1938.jpg" x="630.4" y="164.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="367.2" y="182.8" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The Depression</text>
+<text x="367.2" y="191.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1931 TO 1935</text>
+<circle cx="453.3" cy="254.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/3-05-paueru-gai-emptied/site_train-window-1942_cva-1184-13.jpg" x="451.1" y="212.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-05-paueru-gai-emptied/site_uchida-store-1942_cva-1184-1534.jpg" x="502.8" y="212.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/3-05-paueru-gai-emptied/commons_notice-to-all-japanese-persons-and-persons-of-japanese-racia.jpg" x="554.4" y="212.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="446.1" y="230.2" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Paueru Gai emptied</text>
+<text x="446.1" y="238.8" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">24 FEBRUARY 1942</text>
+<line x1="17" y1="263.0" x2="680" y2="263.0" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="274.5" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="276.9" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 4</text>
+<text x="17" y="288.0" font-size="9" font-weight="600" fill="#2b2b2b">The centre moves west</text>
+<line x1="438.5" y1="309.0" x2="507.5" y2="309.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="438.5" cy="309.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="507.5" cy="309.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-01-rooms-become-homes/01_item-cva-1184-3344-interior-of-a-room-at-the-hotel_cva-1184-3344-edition.jpg" x="436.3" y="266.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/4-01-rooms-become-homes/03_item-cva-1184-3341-interior-of-a-room-at-the-hotel_cva-1184-3341-edition.jpg" x="487.9" y="266.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-07-what-remains/02_item-cva-1184-3337-exterior-of-the-hotel-balmoral_cva-1184-3337-edition.jpg" x="539.6" y="266.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="431.3" y="284.8" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The rooms become homes</text>
+<text x="431.3" y="293.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1940S</text>
+<line x1="507.5" y1="356.5" x2="576.5" y2="356.5" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="507.5" cy="356.5" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="576.5" cy="356.5" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-02-skid-road/01_item-cva-1184-1018-group-seated-in-a-beer-parlour_cva-1184-1018-edition.jpg" x="505.3" y="314.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-07-what-remains/03_item-cva-1184-3340-interior-of-the-bar-and-lounge-_cva-1184-3340-edition.jpg" x="556.9" y="314.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-07-what-remains/01_item-cva-586-13823-balmoral-hotel_cva-586-13823-edition.jpg" x="608.6" y="314.0" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="500.3" y="332.2" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Skid Road</text>
+<text x="500.3" y="340.8" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1950S</text>
+<line x1="542.0" y1="404.0" x2="562.7" y2="404.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="542.0" cy="404.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="562.7" cy="404.0" r="2.2" fill="#2b2b2b"/>
+<text x="535.0" y="396.5" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The trains and the library go</text>
+<text x="535.0" y="405.0" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1955 TO 1958</text>
+<line x1="562.7" y1="451.5" x2="624.8" y2="451.5" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="562.7" cy="451.5" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="624.8" cy="451.5" r="2.2" fill="#2b2b2b"/>
+<text x="555.7" y="444.0" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Strathcona cleared</text>
+<text x="555.7" y="452.5" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1958 TO 1967</text>
+<line x1="624.8" y1="499.0" x2="659.3" y2="499.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="624.8" cy="499.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="659.3" cy="499.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/4-05-freeway-viaducts/commons_cn-6512-at-vancouver-s-cn-station-looking-east-in-october-19.jpg" x="622.6" y="456.5" width="49.6" height="36.5" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="617.6" y="474.8" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The freeway and the viaducts</text>
+<text x="617.6" y="483.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1967 TO 1972</text>
+</g></svg>

@@ -10,3 +10,8 @@ node_modules
 dist
 *.local
 *.log
+
+# the recorded walk-through: too large for GitHub
+docs/demo-narrative.mp4
+docs/add-to-the-story.mp4
+docs/add-to-the-story-indesign.mp4

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" width="10in" height="7.5in" font-family="'DIN 2014','din-2014','DIN Alternate',sans-serif">
+<defs><filter id="bw"><feColorMatrix type="saturate" values="0"/></filter></defs>
+<g transform="translate(18,18)">
+<line x1="146.4" y1="17" x2="146.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="146.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1970</text>
+<line x1="238.4" y1="17" x2="238.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="238.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1980</text>
+<line x1="330.4" y1="17" x2="330.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="330.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">1990</text>
+<line x1="422.4" y1="17" x2="422.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="422.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">2000</text>
+<line x1="514.4" y1="17" x2="514.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="514.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">2010</text>
+<line x1="606.4" y1="17" x2="606.4" y2="504" stroke="#8a8a86" stroke-width=".4" stroke-dasharray=".1 2.6" stroke-linecap="round"/>
+<text x="606.4" y="9" font-size="7.5" fill="#8a8a86" text-anchor="middle" letter-spacing=".6">2020</text>
+<line x1="6" y1="30" x2="6" y2="500" stroke="#2b2b2b" stroke-width=".7" stroke-dasharray=".1 3" stroke-linecap="round"/>
+<circle cx="6" cy="30.0" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="32.4" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 5</text>
+<text x="17" y="43.5" font-size="9" font-weight="600" fill="#2b2b2b">Naming the</text>
+<text x="17" y="54.0" font-size="9" font-weight="600" fill="#2b2b2b">Downtown Eastside</text>
+<circle cx="174.0" cy="48.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-01-naming-dtes/commons_vancouver-circa-1969.jpg" x="171.8" y="22.0" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="204.3" y="32.1" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">Naming the Downtown Eastside</text>
+<text x="204.3" y="40.6" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">1973</text>
+<line x1="183.2" y1="79.4" x2="201.6" y2="79.4" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="183.2" cy="79.4" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="201.6" cy="79.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-02-fire-bylaw/commons_skyline-of-downtown-vancouver-1974.jpg" x="181.0" y="53.2" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_waterfront-station-vancouver-1974.jpg" x="210.5" y="53.2" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_vancouver-trolleybus-2646-eastbound-on-robson-street-late-19.jpg" x="239.9" y="53.2" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_vancouver-no-22-v-f-d-1976-engines-bc.jpg" x="269.4" y="53.2" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="301.9" y="63.3" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">The Fire By-law</text>
+<text x="301.9" y="71.8" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">1974 TO 1976</text>
+<circle cx="238.9" cy="110.6" r="2.2" fill="#2b2b2b"/>
+<text x="245.9" y="103.1" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">The Carnegie reopens</text>
+<text x="245.9" y="111.6" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">20 JANUARY 1980</text>
+<circle cx="298.7" cy="141.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-04-worlds-fair/commons_cambie-br-in-1986-street-level-view.jpg" x="296.5" y="115.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-04-worlds-fair/commons_steam-tractors-at-expo-86-1.jpg" x="326.0" y="115.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-05-evicted-for-fair/commons_tom-thumb-at-steam-expo-vancouver-bc-in-may-23-1986-r05-3194.jpg" x="355.4" y="115.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="291.5" y="125.7" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">A world's fair</text>
+<text x="291.5" y="134.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">2 MAY TO 13 OCTOBER 1986</text>
+<circle cx="295.1" cy="173.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/5-05-evicted-for-fair/commons_ccf-brill-trolleybus-on-pender-street-with-sun-tower-1984.jpg" x="292.9" y="146.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="287.9" y="156.9" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Evicted for the fair</text>
+<text x="287.9" y="165.4" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">FEBRUARY AND MARCH 1986</text>
+<line x1="17" y1="181.5" x2="680" y2="181.5" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="193.0" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="195.4" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 6</text>
+<text x="17" y="206.5" font-size="9" font-weight="600" fill="#2b2b2b">Compounding crises</text>
+<line x1="394.8" y1="211.2" x2="450.0" y2="211.2" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="394.8" cy="211.2" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="450.0" cy="211.2" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/6-01-health-emergency/commons_insite-church-sign.jpg" x="392.6" y="185.0" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="387.6" y="195.1" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">A public health emergency</text>
+<text x="387.6" y="203.6" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">1997 TO 2003</text>
+<circle cx="448.4" cy="242.4" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/6-02-woodsquat/site_woodwards-empty-2005_commons-zhatt.jpg" x="446.2" y="216.2" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="441.2" y="226.3" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Woodsquat</text>
+<text x="441.2" y="234.8" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">14 SEPTEMBER TO 12 DECEMBER 2002</text>
+<circle cx="457.4" cy="273.6" r="2.2" fill="#2b2b2b"/>
+<text x="450.4" y="266.1" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The Single Room Accommodation By-law</text>
+<text x="450.4" y="274.6" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">OCTOBER 2003</text>
+<line x1="17" y1="282.1" x2="680" y2="282.1" stroke="#8a8a86" stroke-width=".3" opacity=".6"/>
+<circle cx="6" cy="293.6" r="4.2" fill="#2b2b2b"/>
+<text x="17" y="296.0" font-size="6.5" font-weight="200" fill="#2b2b2b" letter-spacing=".9">CHAPTER 7</text>
+<text x="17" y="307.1" font-size="9" font-weight="600" fill="#2b2b2b">Speculation and loss</text>
+<circle cx="489.6" cy="311.8" r="2.2" fill="#2b2b2b"/>
+<text x="482.6" y="304.3" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The Province buys hotels</text>
+<text x="482.6" y="312.8" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">APRIL 2007</text>
+<line x1="450.0" y1="343.0" x2="514.4" y2="343.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="450.0" cy="343.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="514.4" cy="343.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/6-02-woodsquat/commons_woodward-s-building-demolition-vancouver-2006.jpg" x="447.8" y="316.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-02-woodsquat/commons_woodwards-building-vancouver-demolition-1.jpg" x="477.3" y="316.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/6-02-woodsquat/commons_woodwards-building-vancouver-demolition-2.jpg" x="506.7" y="316.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="442.8" y="326.9" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">Woodward's rebuilt</text>
+<text x="442.8" y="335.4" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">2003 TO 2010</text>
+<circle cx="553.0" cy="374.2" r="2.2" fill="#2b2b2b"/>
+<text x="546.0" y="366.7" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The Downtown Eastside Plan</text>
+<text x="546.0" y="375.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">MARCH 2014</text>
+<circle cx="572.4" cy="405.4" r="2.2" fill="#2b2b2b"/>
+<text x="565.4" y="397.9" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">A second emergency</text>
+<text x="565.4" y="406.4" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">APRIL 2016</text>
+<circle cx="636.4" cy="436.6" r="2.2" fill="#2b2b2b"/>
+<text x="629.4" y="429.1" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The tents on Hastings</text>
+<text x="629.4" y="437.6" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">5 APRIL 2023</text>
+<line x1="643.2" y1="467.8" x2="661.6" y2="467.8" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="643.2" cy="467.8" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="661.6" cy="467.8" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-06-rooms-today/site_regal-hotel_commons-canadian2006.jpg" x="505.2" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_hildon-hotel_commons-canadian2006.jpg" x="534.6" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_ivanhoe-hotel_commons-canadian2006.jpg" x="564.1" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_st-helen-s-hotel_commons-canadian2006.jpg" x="593.6" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_pennsylvania-hotel_commons-canadian2006.jpg" x="623.1" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/7-06-rooms-today/site_dominion-hotel_commons-canadian2006.jpg" x="652.5" y="441.6" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="500.2" y="451.7" text-anchor="end" font-size="8" font-weight="600" fill="#2b2b2b">The rooms today</text>
+<text x="500.2" y="460.2" text-anchor="end" font-size="6" fill="#8a8a86" letter-spacing=".7">2024 TO 2026</text>
+<line x1="146.4" y1="499.0" x2="634.0" y2="499.0" stroke="#2b2b2b" stroke-width=".9" stroke-dasharray=".1 2.4" stroke-linecap="round"/>
+<circle cx="146.4" cy="499.0" r="2.2" fill="#fff" stroke="#2b2b2b" stroke-width=".75"/>
+<circle cx="634.0" cy="499.0" r="2.2" fill="#2b2b2b"/>
+<image href="timeline/7-07-what-remains/site_balmoral-hotel-2012_commons-canadian2006.jpg" x="144.2" y="472.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<image href="timeline/5-02-fire-bylaw/commons_166-east-hastings-molson.jpg" x="173.7" y="472.8" width="27.5" height="20.2" preserveAspectRatio="xMidYMid slice" filter="url(#bw)"/>
+<text x="206.1" y="482.9" text-anchor="start" font-size="8" font-weight="600" fill="#2b2b2b">What remains</text>
+<text x="206.1" y="491.4" text-anchor="start" font-size="6" fill="#8a8a86" letter-spacing=".7">1970 TO 2023</text>
+</g></svg>
