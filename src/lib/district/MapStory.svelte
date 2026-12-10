@@ -540,7 +540,7 @@
   const studyUrl: string = import.meta.env.VITE_STUDY_URL || (import.meta.env.DEV ? '/api/study' : '')
   // The question box, beside the study of a photograph (src/lib/study). false switches it off; the box,
   // its server and everything that answers it here are kept either way.
-  const ASK_BOX = true
+  const ASK_BOX = false
   const TODAY = 'rooms-today'   // the card of today's hotels, all drawn, near the end of chapter 7
   const TODAY_CARDS = new Set(['rooms-today', 'what-remains', 'hotels-up-close'])
   const ASK_RED = '#8e4233'
